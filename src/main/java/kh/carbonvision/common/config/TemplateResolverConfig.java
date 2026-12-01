@@ -21,4 +21,16 @@ public class TemplateResolverConfig {
 		return mResolver;
 	}
 	
+	@Bean
+	public ClassLoaderTemplateResolver boardResolver() {
+		ClassLoaderTemplateResolver bResolver = new ClassLoaderTemplateResolver();
+		bResolver.setPrefix("templates/views/board/");
+		bResolver.setSuffix(".html");
+		bResolver.setTemplateMode(TemplateMode.HTML);
+		bResolver.setCharacterEncoding("UTF-8");
+		bResolver.setCacheable(false);
+		bResolver.setCheckExistence(true);
+
+		return bResolver;
+	}
 }
