@@ -20,5 +20,9 @@ public class MemberViewController {
 		session.invalidate();
 		return "index";
 	}
-
+	
+	@GetMapping("enroll")
+	public String enroll() {
+		return "enroll";
+	}
 }

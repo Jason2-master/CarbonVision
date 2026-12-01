@@ -1,20 +1,75 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <title>로그인</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        #loginPage {
+            width: 420px;
+            margin: 40px auto;
+        }
+
+        #loginPage h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        #loginForm {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 36px;
+            padding: 0 8px;
+        }
+
+        #errorMsg {
+            margin: 0;
+            text-align: center;
+        }
+
+        #loginBtn,
+        #kakaoLoginBtn {
+            width: 100%;
+            height: 40px;
+        }
+
+        #socialLogin {
+            margin-top: 8px;
+        }
+
+        #loginLinks {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+        }
+    </style>
 </head>
 <body>
-    <main>
+    <main id="loginPage">
         <h1>로그인</h1>
 
-        <form>
-            <div>
+        <form id="loginForm">
+            <div class="field">
                 <label for="id">아이디</label>
                 <input type="text" id="id">
             </div>
 
-            <div>
+            <div class="field">
                 <label for="pwd">비밀번호</label>
                 <input type="password" id="pwd">
             </div>
@@ -35,48 +90,48 @@
             <a id="findIdPwLink" href="/member/findIDPW">아이디 / 비밀번호 찾기</a>
         </div>
     </main>
-    
+
     <script>
-    const id = document.getElementById("id");
-    const pwd = document.getElementById("pwd");
-    const errorMsg = document.getElementById('errorMsg');
+        const id = document.getElementById("id");
+        const pwd = document.getElementById("pwd");
+        const errorMsg = document.getElementById('errorMsg');
 
-    const login = () => {
-        fetch('/rest/member/logIn', {
-            method: 'post',
-            headers: { 'content-type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({
-                memberId: id.value.trim(),
-                memberPwd: pwd.value.trim()
+        const login = () => {
+            fetch('/rest/member/logIn', {
+                method: 'post',
+                headers: { 'content-type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    memberId: id.value.trim(),
+                    memberPwd: pwd.value.trim()
+                })
             })
-        })
-        .then(res => res.text())
-        .then(data => {
-            if (data.trim() === 'success') {
-                location.href = '/';
-            } else {
-                pwd.value = '';
-                pwd.focus();
-                errorMsg.style.color = 'red';
-                errorMsg.textContent = '아이디 또는 비밀번호가 일치하지 않습니다';
-            }
-        })
-        .catch(err => console.log(err));
-    };
+            .then(res => res.text())
+            .then(data => {
+                if (data.trim() === 'success') {
+                    location.href = '/';
+                } else {
+                    pwd.value = '';
+                    pwd.focus();
+                    errorMsg.style.color = 'red';
+                    errorMsg.textContent = '아이디 또는 비밀번호가 일치하지 않습니다';
+                }
+            })
+            .catch(err => console.log(err));
+        };
 
-    window.addEventListener("load", () => {
-        document.getElementById("loginBtn").addEventListener("click", login);
+        window.addEventListener("load", () => {
+            document.getElementById("loginBtn").addEventListener("click", login);
 
-        pwd.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                login();
-            }
-        });
+            pwd.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    login();
+                }
+            });
 
-        pwd.addEventListener("input", (e) => {
+            pwd.addEventListener("input", () => {
                 errorMsg.textContent = '';
+            });
         });
-    });
-</script>
+    </script>
 </body>
 </html>
