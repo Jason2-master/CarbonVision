@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.ranking.mapper.RankingMapper">
+
+    <select id="selectRankingList" resultType="kh.carbonvision.ranking.model.Ranking">
+        SELECT
+            DENSE_RANK() OVER (
+                ORDER BY NVL(SUM(P.POINT_AMOUNT), 0) DESC
+            ) AS RANKING,
+            M.MEMBER_NO AS MEMBER_NO,
+            M.NICKNAME AS NICKNAME,
+            NVL(SUM(P.POINT_AMOUNT), 0) AS TOTAL_POINT
+        FROM MEMBER M
+        LEFT JOIN POINT_HISTORY P
+            ON M.MEMBER_NO = P.MEMBER_NO
+        WHERE M.MEMBER_STATUS = 'Y'
+          AND M.MEMBER_ROLE = 'USER'
+        GROUP BY M.MEMBER_NO, M.NICKNAME
+        ORDER BY TOTAL_POINT DESC, M.MEMBER_NO
+    </select>
+
+</mapper>
