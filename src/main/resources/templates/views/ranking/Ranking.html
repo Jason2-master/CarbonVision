@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>랭킹 - CarbonVision</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #222222;
+      font-family: 'Malgun Gothic', sans-serif;
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 22px;
+      border-bottom: 2px solid #222;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    .desc { color: #666; font-size: 14px; margin-bottom: 20px; }
+    .my-rank {
+      background: #f1f8f1;
+      border: 1px solid #b7dcb7;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e5e5e5; text-align: left; }
+    th { background: #f7f7f7; font-size: 14px; }
+    td.num, th.num { text-align: right; }
+    tr.me { background: #fffbe6; font-weight: bold; }
+    .rank-badge {
+      display: inline-block; min-width: 28px; text-align: center;
+      border-radius: 14px; padding: 2px 6px; background: #eee;
+    }
+    .rank-1 { background: #ffd54f; }
+    .rank-2 { background: #cfd8dc; }
+    .rank-3 { background: #ffcc80; }
+    .empty { text-align: center; color: #888; padding: 30px 0; }
+    .back { display: inline-block; margin-top: 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs a {
+      padding: 6px 14px; border: 1px solid #ccc; border-radius: 16px;
+      color: #333; text-decoration: none; font-size: 14px;
+    }
+    .tabs a.active { background: #222; border-color: #222; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <h1 th:text="${period == 'MONTH' ? '이번 달 포인트 랭킹' : (period == 'YEAR' ? '올해 포인트 랭킹' : '전체 포인트 랭킹')}">포인트 랭킹</h1>
+  <p class="desc" th:text="${period == 'MONTH' ? '이번 달에 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : (period == 'YEAR' ? '올해 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : '회원별 누적 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.')}">설명</p>
+
+  <nav class="tabs">
+    <a th:href="@{/ranking/list(period='ALL')}" th:classappend="${period == 'ALL'} ? 'active'">전체</a>
+    <a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${period == 'MONTH'} ? 'active'">이번 달</a>
+    <a th:href="@{/ranking/list(period='YEAR')}" th:classappend="${period == 'YEAR'} ? 'active'">올해</a>
+  </nav>
+
+  <th:block th:if="${session.loginUser != null}">
+    <div class="my-rank" th:each="r : ${list}" th:if="${r.memberNo == session.loginUser.memberNo}">
+      <strong th:text="${session.loginUser.nickname}">닉네임</strong>님은
+      <strong th:text="|${r.ranking}위|">1위</strong>,
+      <span th:text="${period == 'MONTH' ? '이번 달' : (period == 'YEAR' ? '올해' : '누적')}">누적</span> <strong th:text="|${#numbers.formatInteger(r.totalPoint, 1, 'COMMA')}P|">0P</strong> 입니다.
+    </div>
+  </th:block>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 90px">순위</th>
+        <th>닉네임</th>
+        <th class="num" style="width: 160px">포인트</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:if="${#lists.isEmpty(list)}">
+        <td colspan="3" class="empty">아직 랭킹에 표시할 회원이 없습니다.</td>
+      </tr>
+
+      <tr th:each="r : ${list}"
+          th:classappend="${session.loginUser != null and r.memberNo == session.loginUser.memberNo} ? 'me'">
+        <td>
+          <span class="rank-badge"
+                th:classappend="${r.ranking <= 3} ? ('rank-' + ${r.ranking})"
+                th:text="${r.ranking}">1</span>
+        </td>
+        <td th:text="${r.nickname}">닉네임</td>
+        <td class="num" th:text="|${#numbers.formatInteger(r.totalPoint, 1, 'COMMA')}P|">0P</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a class="back" href="/">메인 테스트 페이지로 돌아가기</a>
+
+</body>
+</html>

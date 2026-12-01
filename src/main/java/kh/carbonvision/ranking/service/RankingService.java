@@ -14,9 +14,9 @@ public class RankingService {
     @Autowired
     private RankingMapper rankingMapper;
 
-    public ArrayList<Ranking> selectRankingList() {
+    public ArrayList<Ranking> selectRankingList(String period) {
 
-        return rankingMapper.selectRankingList();
+        return rankingMapper.selectRankingList(period);
 
     }
 

@@ -15,8 +15,20 @@
         FROM MEMBER M
         LEFT JOIN POINT_HISTORY P
             ON M.MEMBER_NO = P.MEMBER_NO
+        <if test="period == 'MONTH'">
+           AND P.POINT_DATE &gt;= TRUNC(SYSDATE, 'MM')
+           AND P.POINT_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+        </if>
+        <if test="period == 'YEAR'">
+           AND P.POINT_DATE &gt;= TRUNC(SYSDATE, 'YYYY')
+           AND P.POINT_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'YYYY'), 12)
+        </if>
         WHERE M.MEMBER_STATUS = 'Y'
           AND M.MEMBER_ROLE = 'USER'
+          AND (
+              M.SUSPEND_END_DATE IS NULL
+              OR TRUNC(M.SUSPEND_END_DATE) &lt; TRUNC(SYSDATE)
+          )
         GROUP BY M.MEMBER_NO, M.NICKNAME
         ORDER BY TOTAL_POINT DESC, M.MEMBER_NO
     </select>
