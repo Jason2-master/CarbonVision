@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>커뮤니티 게시판 - CarbonVision</title>
+</head>
+<body>
+	<h1>커뮤니티 게시판</h1>
+
+	<div class="toolbar">
+		<div class="categories">
+			<a th:href="@{/board/list}" class="active">전체</a>
+			<a th:href="@{/board/list(category='notice')}">공지</a>
+			<a th:href="@{/board/list(category='free')}">자유</a>
+			<a th:href="@{/board/list(category='tip')}">절약팁</a>
+		</div>
+
+		<form class="search-form" th:action="@{/board/list}" method="get">
+			<select name="condition">
+				<option value="title">제목</option>
+				<option value="content">내용</option>
+				<option value="writer">작성자</option>
+			</select>
+			<input type="text" name="keyword" placeholder="검색어를 입력하세요">
+			<button type="submit">검색</button>
+		</form>
+	</div>
+
+	<table>
+		<thead>
+			<tr>
+				<th style="width: 70px;">번호</th>
+				<th style="width: 100px;">카테고리</th>
+				<th>제목</th>
+				<th style="width: 120px;">작성자</th>
+				<th style="width: 120px;">작성일</th>
+				<th style="width: 80px;">조회수</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td colspan="6" style="padding: 40px 0; color: #888;">등록된 게시글이 없습니다.</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="bottom-bar">
+		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
+	</div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>CarbonVision 서비스 소개</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5faf6;
+            color: #333;
+        }
+
+        header {
+            background: white;
+            padding: 20px 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #29965b;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 20px;
+        }
+
+        .main {
+            text-align: center;
+            padding: 90px 20px;
+            background: #e5f5e9;
+        }
+
+        .main h1 {
+            font-size: 38px;
+            color: #21834d;
+            margin-bottom: 20px;
+        }
+
+        .main p {
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .content {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .content h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-list {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 220px;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .card h3 {
+            color: #29965b;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>CarbonVision</h2>
+
+        <nav>
+            <a href="/home">홈</a>
+            <a href="/about">서비스 소개</a>
+        </nav>
+    </header>
+
+    <section class="main">
+        <h1>탄소중립을 위한 작은 실천</h1>
+
+        <p>
+            CarbonVision은 에너지 사용량을 확인하고<br>
+            절약 실천을 통해 환경 보호에 참여하는 서비스입니다.
+        </p>
+    </section>
+
+    <section class="content">
+        <h2>CarbonVision 주요 서비스</h2>
+
+        <div class="card-list">
+
+            <div class="card">
+                <h3>AI 고지서 분석</h3>
+                <p>
+                    전기요금 고지서 이미지를 업로드하면
+                    AI가 에너지 사용 정보를 분석합니다.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>에너지 절감 확인</h3>
+                <p>
+                    과거 사용량과 현재 사용량을 비교하여
+                    에너지 절감 여부를 확인합니다.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>포인트 혜택</h3>
+                <p>
+                    에너지 절약 실적을 확인하고
+                    포인트 혜택으로 연결합니다.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        CarbonVision | 함께 만드는 탄소중립
+    </footer>
+
+</body>
+</html>
