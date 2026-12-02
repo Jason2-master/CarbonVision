@@ -13,6 +13,17 @@
         <result property="category" column="CATEGORY"/>
     </resultMap>
 
+    <resultMap id="attachmentResultMap" type="kh.carbonvision.infoboard.model.vo.Attachment">
+        <id property="fileNo" column="FILE_NO"/>
+        <result property="refCategory" column="REF_CATEGORY"/>
+        <result property="refNo" column="REF_NO"/>
+        <result property="originalName" column="ORIGINAL_NAME"/>
+        <result property="changeName" column="CHANGE_NAME"/>
+        <result property="filePath" column="FILE_PATH"/>
+        <result property="uploadDate" column="UPLOAD_DATE"/>
+        <result property="fileStatus" column="FILE_STATUS"/>
+    </resultMap>
+
     <select id="selectInfoBoardList" resultMap="infoBoardResultMap">
         SELECT RESOURCE_NO,
                VIEW_COUNT,
@@ -67,61 +78,60 @@
         DELETE FROM INFO_BOARD
          WHERE RESOURCE_NO = #{resourceNo}
     </delete>
-    <resultMap id="attachmentResultMap" type="kh.carbonvision.infoboard.model.vo.Attachment">
-    <id property="fileNo" column="FILE_NO"/>
-    <result property="refCategory" column="REF_CATEGORY"/>
-    <result property="refNo" column="REF_NO"/>
-    <result property="originalName" column="ORIGINAL_NAME"/>
-    <result property="changeName" column="CHANGE_NAME"/>
-    <result property="filePath" column="FILE_PATH"/>
-    <result property="uploadDate" column="UPLOAD_DATE"/>
-    <result property="fileStatus" column="FILE_STATUS"/>
-	</resultMap>
-	
-	<select id="selectLastResourceNo" resultType="int">
-	    SELECT NVL(MAX(RESOURCE_NO), 0) FROM INFO_BOARD
-	</select>
-	
-	<insert id="insertAttachment" parameterType="kh.carbonvision.infoboard.model.vo.Attachment">
-	    INSERT INTO ATTACHMENT (
-	        FILE_NO,
-	        REF_CATEGORY,
-	        REF_NO,
-	        ORIGINAL_NAME,
-	        CHANGE_NAME,
-	        FILE_PATH,
-	        UPLOAD_DATE,
-	        FILE_STATUS
-	    ) VALUES (
-	        (SELECT NVL(MAX(FILE_NO), 0) + 1 FROM ATTACHMENT),
-	        #{refCategory},
-	        #{refNo},
-	        #{originalName},
-	        #{changeName},
-	        #{filePath},
-	        SYSDATE,
-	        #{fileStatus}
-	    )
-	</insert>
-	
-	<select id="selectAttachmentByRef" parameterType="map" resultMap="attachmentResultMap">
-	    SELECT FILE_NO,
-	           REF_CATEGORY,
-	           REF_NO,
-	           ORIGINAL_NAME,
-	           CHANGE_NAME,
-	           FILE_PATH,
-	           UPLOAD_DATE,
-	           FILE_STATUS
-	      FROM ATTACHMENT
-	     WHERE REF_CATEGORY = #{refCategory}
-	       AND REF_NO = #{refNo}
-	       AND FILE_STATUS = 'Y'
-	</select>
-	
-	<delete id="deleteAttachmentByRef" parameterType="map">
-	    DELETE FROM ATTACHMENT
-	     WHERE REF_CATEGORY = #{refCategory}
-	       AND REF_NO = #{refNo}
-	</delete>
+
+    <update id="updateInfoBoard" parameterType="kh.carbonvision.infoboard.model.vo.InfoBoard">
+        UPDATE INFO_BOARD
+           SET CATEGORY = #{category},
+               TITLE = #{title},
+               CONTENT = #{content}
+         WHERE RESOURCE_NO = #{resourceNo}
+    </update>
+
+    <select id="selectLastResourceNo" resultType="int">
+        SELECT NVL(MAX(RESOURCE_NO), 0) FROM INFO_BOARD
+    </select>
+
+    <insert id="insertAttachment" parameterType="kh.carbonvision.infoboard.model.vo.Attachment">
+        INSERT INTO ATTACHMENT (
+            FILE_NO,
+            REF_CATEGORY,
+            REF_NO,
+            ORIGINAL_NAME,
+            CHANGE_NAME,
+            FILE_PATH,
+            UPLOAD_DATE,
+            FILE_STATUS
+        ) VALUES (
+            (SELECT NVL(MAX(FILE_NO), 0) + 1 FROM ATTACHMENT),
+            #{refCategory},
+            #{refNo},
+            #{originalName},
+            #{changeName},
+            #{filePath},
+            SYSDATE,
+            #{fileStatus}
+        )
+    </insert>
+
+    <select id="selectAttachmentByRef" parameterType="map" resultMap="attachmentResultMap">
+        SELECT FILE_NO,
+               REF_CATEGORY,
+               REF_NO,
+               ORIGINAL_NAME,
+               CHANGE_NAME,
+               FILE_PATH,
+               UPLOAD_DATE,
+               FILE_STATUS
+          FROM ATTACHMENT
+         WHERE REF_CATEGORY = #{refCategory}
+           AND REF_NO = #{refNo}
+           AND FILE_STATUS = 'Y'
+    </select>
+
+    <delete id="deleteAttachmentByRef" parameterType="map">
+        DELETE FROM ATTACHMENT
+         WHERE REF_CATEGORY = #{refCategory}
+           AND REF_NO = #{refNo}
+    </delete>
+
 </mapper>

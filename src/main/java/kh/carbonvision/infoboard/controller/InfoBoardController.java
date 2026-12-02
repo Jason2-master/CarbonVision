@@ -4,12 +4,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -189,5 +193,74 @@ public class InfoBoardController {
                 .headers(headers)
                 .contentLength(filePath.toFile().length())
                 .body(resource);
+    }
+
+    @GetMapping("/edit")
+    public String infoBoardEditPage(@RequestParam("resourceNo") int resourceNo, HttpSession session, Model model) {
+        if (!isAdminUser(session)) {
+            return "redirect:/info-board/list";
+        }
+        InfoBoard post = infoBoardService.selectInfoBoardForEdit(resourceNo);
+        if (post == null) {
+            return "redirect:/info-board/list";
+        }
+        populateFileMeta(post);
+        model.addAttribute("post", post);
+        model.addAttribute("isAdmin", true);
+        return "views/infoboard/InfoBoardEdit";
+    }
+
+    @PostMapping("/edit")
+    public String updateInfoBoard(
+            @RequestParam("resourceNo") int resourceNo,
+            @RequestParam("category") String category,
+            @RequestParam("title") String title,
+            @RequestParam("content") String content,
+            @RequestParam(value = "uploadFile", required = false) MultipartFile uploadFile,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        if (!isAdminUser(session)) {
+            return "redirect:/info-board/list";
+        }
+
+        if (!"POLICY".equals(category) && !"GUIDE".equals(category)) {
+            redirectAttributes.addFlashAttribute("msg", "분류를 선택해주세요.");
+            return "redirect:/info-board/edit?resourceNo=" + resourceNo;
+        }
+
+        InfoBoard board = new InfoBoard();
+        board.setResourceNo(resourceNo);
+        board.setCategory(category);
+        board.setTitle(title);
+        board.setContent(content);
+
+        try {
+            int result = infoBoardService.updateInfoBoardWithFile(board, uploadFile);
+            if (result > 0) {
+                redirectAttributes.addFlashAttribute("msg", "자료가 수정되었습니다.");
+            } else {
+                redirectAttributes.addFlashAttribute("msg", "자료 수정에 실패했습니다.");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("msg", "첨부파일 수정 중 오류가 발생했습니다.");
+        }
+        return "redirect:/info-board/detail?resourceNo=" + resourceNo;
+    }
+
+    @PostMapping("/delete-file")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> deleteInfoBoardFile(
+            @RequestParam("resourceNo") int resourceNo,
+            HttpSession session) {
+        Map<String, Object> body = new HashMap<>();
+        if (!isAdminUser(session)) {
+            body.put("success", false);
+            body.put("message", "권한이 없습니다.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
+        }
+        infoBoardService.deleteInfoBoardAttachment(resourceNo);
+        body.put("success", true);
+        return ResponseEntity.ok(body);
     }
 }

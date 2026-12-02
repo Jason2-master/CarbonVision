@@ -371,11 +371,17 @@ footer {
 <!-- 통계 카드 -->
 <div class="summary-bar">
 
-    <!-- 전체 회원 수 -->
-    <div class="summary-item">
-        <div class="label">🌱 전체 회원 수</div> <!-- 멤버가 완성되면 수정 할 예정 -->
-        <div class="num">1,234만 명</div>
+<!-- 전체 회원 수 -->
+<div class="summary-item">
+
+    <div class="label">
+        🌱 전체 회원 수
     </div>
+    <div class="num">
+        <span th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
+    </div>
+
+</div>
 
     <!-- 누적 탄소 절감량 -->
     <div class="summary-item">
