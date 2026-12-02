@@ -2,22 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.carbonvision.board.mapper.BoardMapper">
 
-	<select id="selectBoardList" parameterType="map" resultType="kh.carbonvision.board.vo.Board">
-		SELECT B.BOARD_NO,
-		       B.MEMBER_NO,
-		       B.BOARD_TITLE,
-		       B.VIEW_COUNT,
-		       B.IS_NOTICE,
-		       B.CREATED_AT,
-		       B.UPDATE_AT,
-		       B.BOARD_STATUS,
-		       B.ALLOW_COMMENT,
-		       B.CATEGORY_NO,
-		       M.NICKNAME AS WRITER_NICKNAME
+	<select id="selectBoardCount" resultType="_int">
+		SELECT COUNT(*)
 		  FROM BOARD B
 		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 		 WHERE B.BOARD_STATUS = 'Y'
-		<if test="categoryNo != null and categoryNo > 0">
+		<if test="categoryNo != null and categoryNo != 0">
 		   AND B.CATEGORY_NO = #{categoryNo}
 		</if>
 		<if test="keyword != null and keyword != ''">
@@ -33,10 +23,48 @@
 				</when>
 			</choose>
 		</if>
-		 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
 	</select>
-	
-		<update id="updateViewCount" parameterType="long">
+
+	<select id="selectBoardList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT B.BOARD_NO,
+				       B.MEMBER_NO,
+				       B.BOARD_TITLE,
+				       B.VIEW_COUNT,
+				       B.IS_NOTICE,
+				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+				       B.UPDATE_AT,
+				       B.BOARD_STATUS,
+				       B.ALLOW_COMMENT,
+				       B.CATEGORY_NO,
+				       M.NICKNAME AS WRITER_NICKNAME
+				  FROM BOARD B
+				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+				 WHERE B.BOARD_STATUS = 'Y'
+				<if test="categoryNo != null and categoryNo != 0">
+				   AND B.CATEGORY_NO = #{categoryNo}
+				</if>
+				<if test="keyword != null and keyword != ''">
+					<choose>
+						<when test="condition == 'title'">
+							AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+						</when>
+						<when test="condition == 'content'">
+							AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%'
+						</when>
+						<when test="condition == 'writer'">
+							AND M.NICKNAME LIKE '%' || #{keyword} || '%'
+						</when>
+					</choose>
+				</if>
+				 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="updateViewCount" parameterType="long">
 		UPDATE BOARD
 		   SET VIEW_COUNT = VIEW_COUNT + 1
 		 WHERE BOARD_NO = #{boardNo}
@@ -113,10 +141,47 @@
 			ORIGINAL_NAME, CHANGE_NAME, FILE_PATH,
 			UPLOAD_DATE, FILE_STATUS
 		) VALUES (
-			SEQ_ATTACHMENT_NO.NEXTVAL, 'BOARD', #{refNo},
+			(SELECT NVL(MAX(FILE_NO), 0) + 1 FROM ATTACHMENT), 'BOARD', #{refNo},
 			#{originalName}, #{changeName}, #{filePath},
 			SYSDATE, 'Y'
 		)
 	</insert>
+	
+		<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
+		UPDATE BOARD
+		   SET CATEGORY_NO = #{categoryNo},
+		       BOARD_TITLE = #{boardTitle},
+		       BOARD_CONTENT = #{boardContent},
+		       IS_NOTICE = #{isNotice},
+		       ALLOW_COMMENT = #{allowComment},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND BOARD_STATUS = 'Y'
+	</update>
+
+	<update id="deleteAttachment">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = 'N'
+		 WHERE FILE_NO = #{fileNo}
+		   AND REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+		   AND FILE_STATUS = 'Y'
+	</update>
+
+	<update id="deleteBoard" parameterType="long">
+		UPDATE BOARD
+		   SET BOARD_STATUS = 'N',
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND BOARD_STATUS = 'Y'
+	</update>
+
+	<update id="deleteBoardAttachments" parameterType="long">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = 'N'
+		 WHERE REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+		   AND FILE_STATUS = 'Y'
+	</update>
 
 </mapper>
