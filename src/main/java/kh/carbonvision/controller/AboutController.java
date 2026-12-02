@@ -1,4 +1,4 @@
-package kh.carbonvision.member.contoller;
+package kh.carbonvision.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
