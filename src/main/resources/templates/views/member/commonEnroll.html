@@ -180,15 +180,20 @@
     	const verifyNum = document.getElementById('verifyNum');
     	const verifyMsg = document.getElementById('verifyMsg')
     	const verifyBtn = document.getElementById('verifyBtn');
+    	let fullEmail;
+    	let isIdValid = false;
     	let isPwdConfirmValid = false;
     	let isPwdValid = false;
+    	let isNicknameValid = false;
     	let isEmailVerified = false;
-    	let EmailConfirmData;
     	
     	
     	window.addEventListener('load',()=>{
     		memberId.addEventListener('focusout',()=>checkDuplicate(memberId));
-    		memberId.addEventListener('input',function(){this.value = this.value.replace(/[^\w]/g, '')})
+    		memberId.addEventListener('input',function(){
+				this.value = this.value.replace(/[^\w]/g, '')
+				isIdValid = false;
+    		});
     		memberPwd.addEventListener('input',(e)=>{
 				const msg = document.getElementById('pwdMsg');
 				const val = e.target.value.trim()
@@ -213,6 +218,9 @@
     		});
     		pwdConfirm.addEventListener('input',()=>validatePwdConfirm());
     		nickname.addEventListener('focusout',()=>checkDuplicate(nickname))
+    		nickname.addEventListener('input', () =>isNicknameValid = false);
+    		emailId.addEventListener('input', resetEmailVerification);
+    		emailDomainDirect.addEventListener('input', resetEmailVerification);
     		emailDomain.addEventListener('change', () => {
 			    if (emailDomain.value === 'direct') {
 			        emailDomainDirect.style.display = 'block';
@@ -221,8 +229,10 @@
 			        emailDomainDirect.style.display = 'none';
 			        emailDomainDirect.value = '';
 			    }
+			    resetEmailVerification();
 			});
     		document.getElementById('sendEmailBtn').addEventListener('click',()=>{
+    			resetEmailVerification();
 				const msg = document.getElementById('emailMsg');
 				const directDomain = document.getElementById('emailDomainDirect');
 				const id = emailId.value.trim();
@@ -245,7 +255,7 @@
 					return;
 				}
 				
-				const fullEmail = `${id}@${domain}`;
+				fullEmail = `${id}@${domain}`;
 				msg.innerText = '인증번호 발송 중...';
 				msg.style.color = 'gray';
 				
@@ -260,8 +270,8 @@
 					if(data === "1"){
 						msg.innerText = '사용중인 이메일 입니다.';
 						msg.style.color = 'red';
+						verifyBox.style.display = 'none';
 					}else{
-						EmailConfirmData = data;
 						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
 						msg.style.color = 'black';
 						
@@ -278,24 +288,53 @@
     		});
     		
     		verifyBtn.addEventListener('click', () => {
-				
-    			if(verifyNum.value.trim() === ''){
+				const code = verifyNum.value.trim()
+    			if(code === ''){
     				isEmailVerified = false;
     				verifyMsg.innerText = '인증번호를 입력해주세요'
    					verifyMsg.style.color = 'red'
-    			}else{
-					if(verifyNum.value.trim() !== EmailConfirmData){
-						isEmailVerified = false;
-						verifyMsg.innerText = '인증번호가 일치하지 않습니다. 다시 시도해 주세요'
-						verifyMsg.style.color = 'red'
-					}else{
-						isEmailVerified = true;
-						verifyMsg.innerText = '이메일이 확인되었습니다'
-						verifyMsg.style.color = 'green'
-						verifyNum.disabled = true;
-						verifyBtn.disabled = true;
-					}			
+   					verifyNum.focus();
+    				return;
     			}
+				
+				verifyMsg.innerText = '인증번호 확인 중...';
+			    verifyMsg.style.color = 'gray';
+				
+			    fetch('rest/member/verifyEmail',{
+					method: 'post',
+					headers: {'content-type' : 'application/x-www-form-urlencoded'},
+					body: new URLSearchParams({
+						email: fullEmail,
+						code : code
+					})
+			    })
+			    .then(res => res.text())
+			    .then(data => {
+			    	const status = data.trim();
+
+			        if (status === 'matched') {
+			            isEmailVerified = true;
+			            verifyMsg.innerText = '이메일이 확인되었습니다';
+			            verifyMsg.style.color = 'green';
+			            verifyNum.disabled = true;
+			            verifyBtn.disabled = true;
+			        } else if (status === 'expired') {
+			            isEmailVerified = false;
+			            verifyMsg.innerText = '인증번호가 만료되었습니다. 다시 시도해 주세요';
+			            verifyMsg.style.color = 'red';
+			        } else {
+			            isEmailVerified = false;
+			            verifyMsg.innerText = '인증번호가 일치하지 않습니다. 다시 시도해 주세요';
+			            verifyMsg.style.color = 'red';
+			        }
+			    })
+			    .catch(err => {
+			        console.log(err);
+			        isEmailVerified = false;
+			        verifyMsg.innerText = '인증 확인 중 오류가 발생했습니다';
+			        verifyMsg.style.color = 'red';
+			    });
+    			
     		});
     		
     		document.getElementById('enrollBtn').addEventListener('click', () => {
@@ -308,21 +347,35 @@
    		const checkDuplicate =(obj)=>{
 			const resultSpan = obj.nextElementSibling;
 			const column = obj.dataset.column || obj.id
+			
+			const setValidState = (isValid) => {
+				if(obj.id === 'memberId') isIdValid = isValid;
+				if(obj.id === 'nickname') isNicknameValid = isValid;
+			}
+			
 			if(obj.value.trim() == ''){
 				resultSpan.innerText = '';
-			}else{
+				setValidState(false);
+				return;
+			}
+			
 			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
 			.then(res=> res.json())
 			.then(data => {
 				if(data == 1){
 					resultSpan.innerText = '이미 사용 중입니다.';
 					resultSpan.style.color = 'red';
+					setValidState(false);
 				}else{
 					resultSpan.innerText = '';
+					setValidState(true);
 				}
 			})
-			.catch(err=>console.log(err))
-			}
+			.catch(err=>{
+				console.log(err)
+				setValidState(false);
+			});
+			
    		}
    		
    		const isValidPwd = (pwd) => {

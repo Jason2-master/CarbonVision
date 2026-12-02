@@ -46,12 +46,24 @@ public class MemberRestController {
 	}
 	
 	@PostMapping("email")
-	public String checkEmail(@RequestParam("email") String email) {
+	public String checkEmail(@RequestParam("email") String email, HttpSession session) {
 		
 		int count = mService.checkEmail(email);
 		if(count > 0) {
 			return "1";
 		}else {
+			
+			StringBuilder random = new StringBuilder();
+			for (int i = 0; i < 6; i++) {
+				random.append((int) (Math.random() * 10));
+			}
+			
+			String code = random.toString();
+			
+			session.setAttribute("emailVerifyCode", code);
+			session.setAttribute("targetEmail", email);
+			session.setAttribute("expireAt", System.currentTimeMillis() + (3 * 60 * 1000));
+			
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			
 			String subject = "[CarbonVision] 이메일 인증번호 안내";
@@ -61,14 +73,8 @@ public class MemberRestController {
 			sb.append("<div style='border: 3px solid skyblue; text-align: center; font-size: 15px; padding: 20px; width: 500px; margin: 0 auto;'>");
 			sb.append("본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br>");
 			sb.append("아래 인증번호를 인증번호 입력란에 작성하여 확인해 주시기 바랍니다.<br><br>");
-			
-			StringBuilder random = new StringBuilder();
-			for (int i = 0; i < 6; i++) {
-				random.append((int) (Math.random() * 10));
-			}
-			
 			sb.append("<span style='font-size: 30px; font-weight: bold; text-decoration: underline;'>");
-			sb.append(random);
+			sb.append(code);
 			sb.append("</span><br>");
 			sb.append("</div>");
 			
@@ -87,8 +93,13 @@ public class MemberRestController {
 			
 			mailSender.send(mimeMessage);
 			
-			return random.toString();
+			return "sent";
 		}
+	}
+	
+	@PostMapping("verifyEmail")
+	public String verifyEmail() {
 		
+		return null;
 	}
 }
