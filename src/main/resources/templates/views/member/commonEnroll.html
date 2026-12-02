@@ -89,13 +89,13 @@
         <form id="enrollForm" enctype="multipart/form-data">
             <div class="field">
                 <label for="memberId">아이디</label>
-                <input type="text" id="memberId" name="memberId" maxlength="50" required>
+                <input type="text" placeholder="영문·숫자·_ 조합 (띄어쓰기·특수문자 제외)" id="memberId" name="memberId" data-column="MEMBER_ID" maxlength="30" required>
                 <span id="idMsg"></span>
             </div>
 
             <div class="field">
                 <label for="memberPwd">비밀번호</label>
-                <input type="password" id="memberPwd" name="memberPwd"  required>
+                <input type="password" id="memberPwd" name="memberPwd" maxlength="30"  required>
                 <span id="pwdMsg"></span>
             </div>
 
@@ -170,21 +170,31 @@
     <script>
     	const memberId = document.getElementById("memberId");
     	const memberPwd = document.getElementById("memberPwd");
-    	const memberPwdConfirm = document.getElementById("memberPwdConfirm");
+    	const pwdConfirm = document.getElementById("memberPwdConfirm");
     	const name = document.getElementById("name");
     	const nickname = document.getElementById("nickname");
     	const emailId = document.getElementById("emailId");
     	const emailDomain = document.getElementById("emailDomain");
     	const phone = document.getElementById("phone");
     	const profile = document.getElementById("profile");
+    	let isPwdConfirmValid = false;
+    	let isPwdValid = false;
+    	
     	
     	window.addEventListener('load',()=>{
-    		memberId.addEventListener('focusout',()=>{
-				fetch(`/rest/member/id?memberId=${memberId.value.trim()}`)
-				.then(res=> res.json())
-				.then(data => console.log(data))
-				.catch(err=>console.log(err))
-    		})
+    		memberId.addEventListener('focusout',()=>checkDuplicate(memberId));
+    		memberId.addEventListener('input',function(){this.value = this.value.replace(/[^\w]/g, '')})
+    		
+    		memberPwd.addEventListener('input',(e)=>{
+				const regExp = /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]{6,}$/;
+				const msg = document.getElementById('pwdMsg');
+				if(e.value === ''){
+					isPwdValid = false;
+				}
+				
+    		});
+    		
+    		pwdConfirm.addEventListener('input',()=>validatePwdConfirm());
     		
     		document.getElementById('enrollBtn').addEventListener("click", () => {
     		    if (!enrollForm.reportValidity()) return; // required, pattern 검사 실행
@@ -194,6 +204,48 @@
     	
     	
     	});
+    		
+   		const checkDuplicate =(obj)=>{
+			const resultSpan = obj.nextElementSibling;
+			const column = obj.dataset.column || obj.id
+			if(obj.value.trim() == ''){
+				resultSpan.innerText = '';
+			}else{
+			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
+			.then(res=> res.json())
+			.then(data => {
+				if(data == 1){
+					resultSpan.innerText = '이미 사용 중입니다.';
+					resultSpan.style.color = 'red';
+				}else{
+					resultSpan.innerText = '';
+				}
+			})
+			.catch(err=>console.log(err))
+			}
+   		}
+   		
+   		const validatePwdConfirm = ()=>{
+			const msg = document.getElementById('pwdConfirmMsg');
+			
+			if(pwdConfirm.value === ''){
+				isPwdConfirmValid = false;
+				msg.innerText = ''
+				return;
+			}
+			
+			if(pwdConfirm.value === memberPwd.value){
+				isPwdConfirmValid = true;
+				msg.innerText = '비밀번호가 일치합니다'
+				msg.style.color = 'green'
+			}else{
+				isPwdConfirmValid = false;
+				pwdConfirm.focus()
+				msg.innerText = '비밀번호가 일치하지 않습니다'
+				msg.style.color = 'red'
+			}
+		
+		}
     	
     </script>
 </body>

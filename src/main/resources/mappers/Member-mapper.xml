@@ -7,9 +7,9 @@
 		where member_id=#{memberId} and member_status='Y'
 	</select>
 	
-	<select id="idCheck" resultType="_int">
+	<select id="checkDuplicate" resultType="_int">
 		select count(*)
 		from member
-		where memberId=#{memberId}
+		where ${column}=#{value}
 	</select>
 </mapper>

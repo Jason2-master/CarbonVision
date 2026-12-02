@@ -1,5 +1,7 @@
 package kh.carbonvision.member.contoller;
 
+import java.util.HashMap;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,9 +34,9 @@ public class MemberRestController {
 		}
 	}
 	
-	@GetMapping("id")
-	public int idCheck(@RequestParam("memberId") String memberId) {
-		int count = mService.idCheck(memberId);
+	@GetMapping("checkDuplicate")
+	public int checkDuplicate(@RequestParam HashMap<String,String> map) {
+		int count = mService.checkDuplicate(map);
 		return count;
 	}
 }

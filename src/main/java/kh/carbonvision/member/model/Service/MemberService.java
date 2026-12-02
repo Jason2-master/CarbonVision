@@ -1,5 +1,7 @@
 package kh.carbonvision.member.model.Service;
 
+import java.util.HashMap;
+
 import org.springframework.stereotype.Service;
 
 import kh.carbonvision.member.model.mapper.MemberMapper;
@@ -16,7 +18,8 @@ public class MemberService {
 		return mapper.logIn(m);
 	}
 
-	public int idCheck(String memberId) {
-		return mapper.idCheck(memberId);
+	public int checkDuplicate(HashMap<String, String> map) {
+		return mapper.checkDuplicate(map);
 	}
+
 }
