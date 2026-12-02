@@ -19,4 +19,9 @@ public class MemberService {
 	public int idCheck(String memberId) {
 		return mapper.idCheck(memberId);
 	}
+
+	public int getTotalMemberCount() {
+		// TODO Auto-generated method stub
+		return 0;
+	}
 }

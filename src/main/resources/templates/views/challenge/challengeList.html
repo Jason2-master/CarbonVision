@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>개인 챌린지</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
+    h2 { text-align: center; margin-bottom: 30px; }
+    .top-area { display: flex; justify-content: flex-end; margin-bottom: 15px; }
+    .enroll-btn { display: inline-block; padding: 10px 20px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; font-size: 15px; }
+    .enroll-btn:hover { background-color: #38865c; }
+    table { width: 100%; border-collapse: collapse; background-color: white; }
+    th, td { padding: 14px; border: 1px solid #ddd; text-align: center; }
+    th { background-color: #e8f3ed; }
+    .empty { padding: 30px; text-align: center; color: #777; }
+</style>
+</head>
+	<body>
+	
+	<h2>나의 개인 챌린지</h2>
+	
+	<div class="top-area">
+	    <a th:href="@{/challenge/enrollForm}" class="enroll-btn">+ 챌린지 등록</a>
+	</div>
+	
+	<table>
+	    <thead>
+	        <tr>
+	            <th>챌린지 번호</th>
+	            <th>챌린지 이름</th>
+	            <th>목표 수치</th>
+	            <th>단위</th>
+	            <th>시작일</th>
+	            <th>종료일</th>
+	            <th>달성 수치</th>
+	            <th>절감량</th>
+	            <th>상태</th>
+	        </tr>
+	    </thead>
+	    <tbody>
+	        <tr th:each="challenge : ${list}">
+	            <td th:text="${challenge.personalChallengeNo}"></td>
+	            <td th:text="${challenge.challengeName}"></td>
+	            <td th:text="${challenge.targetValue}"></td>
+	            <td th:text="${challenge.targetUnit}"></td>
+	            <td th:text="${challenge.startDate}"></td>
+	            <td th:text="${challenge.endDate}"></td>
+	            <td th:text="${challenge.achievedValue}"></td>
+	            <td th:text="${challenge.achievedAmount}"></td>
+	            <td th:text="${challenge.status}"></td>
+	        </tr>
+	        <tr th:if="${#lists.isEmpty(list)}">
+	            <td colspan="9" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
+	        </tr>
+	    </tbody>
+	</table>	
+	</body>
+</html>
