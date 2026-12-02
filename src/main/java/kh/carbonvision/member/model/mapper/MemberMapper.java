@@ -9,4 +9,6 @@ public interface MemberMapper {
 
 	Member logIn(Member m);
 
+	int idCheck(String memberId);
+
 }

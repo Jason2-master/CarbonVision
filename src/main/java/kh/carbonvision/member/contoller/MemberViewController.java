@@ -11,18 +11,25 @@ import jakarta.servlet.http.HttpSession;
 public class MemberViewController {
 
 	@GetMapping("logIn")
-	public String signInPage() {
+	public String logInPage() {
 		return "logIn";
 	}
 	
 	@GetMapping("logout")
 	public String logout(HttpSession session) {
 		session.invalidate();
-		return "index";
+		return "redirect:/";
 	}
 	
 	@GetMapping("enroll")
 	public String enroll() {
-		return "enroll";
+		return "enrollSelect";
 	}
+	
+	@GetMapping("commonEnroll")
+	public String commonEnroll() {
+		return "commonEnroll";
+	}
+	
+	
 }
