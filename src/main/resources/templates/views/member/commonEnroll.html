@@ -95,7 +95,7 @@
 
             <div class="field">
                 <label for="memberPwd">비밀번호</label>
-                <input type="password" id="memberPwd" name="memberPwd" maxlength="30"  required>
+                <input type="password" placeholder="영문·숫자·특수문자 중 3가지 이상 조합 (6자 이상)" id="memberPwd" name="memberPwd" maxlength="30"  required>
                 <span id="pwdMsg"></span>
             </div>
 
@@ -184,17 +184,30 @@
     	window.addEventListener('load',()=>{
     		memberId.addEventListener('focusout',()=>checkDuplicate(memberId));
     		memberId.addEventListener('input',function(){this.value = this.value.replace(/[^\w]/g, '')})
-    		
     		memberPwd.addEventListener('input',(e)=>{
-				const regExp = /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]{6,}$/;
 				const msg = document.getElementById('pwdMsg');
-				if(e.value === ''){
+				const val = e.target.value
+				const count = isValidPwd(val);
+				
+				if(val === ''){
 					isPwdValid = false;
+					msg.innerText = '';
+				}else if(count){
+					isPwdValid = true;
+					msg.innerText = '사용 가능한 비밀번호 입니다';
+					msg.style.color = 'green';
+				}else{
+					isPwdValid = false;
+					msg.innerText = '비밀번호 형식이 올바르지 않습니다';
+					msg.style.color = 'red';
 				}
 				
+				if(pwdConfirm.value !== ''){
+					validatePwdConfirm();
+				}
     		});
-    		
     		pwdConfirm.addEventListener('input',()=>validatePwdConfirm());
+    		nickname.addEventListener('focusout',()=>checkDuplicate(nickname))
     		
     		document.getElementById('enrollBtn').addEventListener("click", () => {
     		    if (!enrollForm.reportValidity()) return; // required, pattern 검사 실행
@@ -225,6 +238,21 @@
 			}
    		}
    		
+   		const isValidPwd = (pwd) => {
+   		    const regExp = /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]{6,}$/;
+   		    if (!regExp.test(pwd)) {
+   		        return false;
+   		    }
+
+   		    let matchCount = 0;
+   		    if (/[A-Z]/.test(pwd)) matchCount++;
+   		    if (/[a-z]/.test(pwd)) matchCount++;
+   		    if (/[0-9]/.test(pwd)) matchCount++;
+   		    if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]/.test(pwd)) matchCount++;
+
+   		    return matchCount >= 3;
+   		};
+   		
    		const validatePwdConfirm = ()=>{
 			const msg = document.getElementById('pwdConfirmMsg');
 			
@@ -240,7 +268,6 @@
 				msg.style.color = 'green'
 			}else{
 				isPwdConfirmValid = false;
-				pwdConfirm.focus()
 				msg.innerText = '비밀번호가 일치하지 않습니다'
 				msg.style.color = 'red'
 			}
