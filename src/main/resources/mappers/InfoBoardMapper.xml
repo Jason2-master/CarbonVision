@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kh.carbonvision.infoboard.model.mapper.InfoBoardMapper">
+
+    <resultMap id="infoBoardResultMap" type="kh.carbonvision.infoboard.model.vo.InfoBoard">
+        <id property="resourceNo" column="RESOURCE_NO"/>
+        <result property="viewCount" column="VIEW_COUNT"/>
+        <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="regDate" column="REG_DATE"/>
+        <result property="memberNo" column="MEMBER_NO"/>
+        <result property="category" column="CATEGORY"/>
+    </resultMap>
+
+    <select id="selectInfoBoardList" resultMap="infoBoardResultMap">
+        SELECT RESOURCE_NO,
+               VIEW_COUNT,
+               TITLE,
+               CONTENT,
+               REG_DATE,
+               MEMBER_NO,
+               CATEGORY
+          FROM INFO_BOARD
+         ORDER BY RESOURCE_NO DESC
+    </select>
+
+    <select id="selectInfoBoardDetail" parameterType="int" resultMap="infoBoardResultMap">
+        SELECT RESOURCE_NO,
+               VIEW_COUNT,
+               TITLE,
+               CONTENT,
+               REG_DATE,
+               MEMBER_NO,
+               CATEGORY
+          FROM INFO_BOARD
+         WHERE RESOURCE_NO = #{resourceNo}
+    </select>
+
+    <update id="updateViewCount" parameterType="int">
+        UPDATE INFO_BOARD
+           SET VIEW_COUNT = VIEW_COUNT + 1
+         WHERE RESOURCE_NO = #{resourceNo}
+    </update>
+
+    <insert id="insertInfoBoard" parameterType="kh.carbonvision.infoboard.model.vo.InfoBoard">
+        INSERT INTO INFO_BOARD (
+            RESOURCE_NO,
+            VIEW_COUNT,
+            TITLE,
+            CONTENT,
+            REG_DATE,
+            MEMBER_NO,
+            CATEGORY
+        ) VALUES (
+            (SELECT NVL(MAX(RESOURCE_NO), 0) + 1 FROM INFO_BOARD),
+            0,
+            #{title},
+            #{content},
+            SYSDATE,
+            #{memberNo},
+            #{category}
+        )
+    </insert>
+
+    <delete id="deleteInfoBoard" parameterType="int">
+        DELETE FROM INFO_BOARD
+         WHERE RESOURCE_NO = #{resourceNo}
+    </delete>
+    <resultMap id="attachmentResultMap" type="kh.carbonvision.infoboard.model.vo.Attachment">
+    <id property="fileNo" column="FILE_NO"/>
+    <result property="refCategory" column="REF_CATEGORY"/>
+    <result property="refNo" column="REF_NO"/>
+    <result property="originalName" column="ORIGINAL_NAME"/>
+    <result property="changeName" column="CHANGE_NAME"/>
+    <result property="filePath" column="FILE_PATH"/>
+    <result property="uploadDate" column="UPLOAD_DATE"/>
+    <result property="fileStatus" column="FILE_STATUS"/>
+	</resultMap>
+	
+	<select id="selectLastResourceNo" resultType="int">
+	    SELECT NVL(MAX(RESOURCE_NO), 0) FROM INFO_BOARD
+	</select>
+	
+	<insert id="insertAttachment" parameterType="kh.carbonvision.infoboard.model.vo.Attachment">
+	    INSERT INTO ATTACHMENT (
+	        FILE_NO,
+	        REF_CATEGORY,
+	        REF_NO,
+	        ORIGINAL_NAME,
+	        CHANGE_NAME,
+	        FILE_PATH,
+	        UPLOAD_DATE,
+	        FILE_STATUS
+	    ) VALUES (
+	        (SELECT NVL(MAX(FILE_NO), 0) + 1 FROM ATTACHMENT),
+	        #{refCategory},
+	        #{refNo},
+	        #{originalName},
+	        #{changeName},
+	        #{filePath},
+	        SYSDATE,
+	        #{fileStatus}
+	    )
+	</insert>
+	
+	<select id="selectAttachmentByRef" parameterType="map" resultMap="attachmentResultMap">
+	    SELECT FILE_NO,
+	           REF_CATEGORY,
+	           REF_NO,
+	           ORIGINAL_NAME,
+	           CHANGE_NAME,
+	           FILE_PATH,
+	           UPLOAD_DATE,
+	           FILE_STATUS
+	      FROM ATTACHMENT
+	     WHERE REF_CATEGORY = #{refCategory}
+	       AND REF_NO = #{refNo}
+	       AND FILE_STATUS = 'Y'
+	</select>
+	
+	<delete id="deleteAttachmentByRef" parameterType="map">
+	    DELETE FROM ATTACHMENT
+	     WHERE REF_CATEGORY = #{refCategory}
+	       AND REF_NO = #{refNo}
+	</delete>
+</mapper>
