@@ -26,6 +26,8 @@ public class PersonalChallengeService {
             {92, 82, 62, 38, 20, 13, 11, 11, 17, 34, 62, 88}
     };
 
+    private static final String[] ENERGY_NAME = {"전기", "수도", "가스"};
+
     @Autowired
     private PersonalChallengeMapper personalChallengeMapper;
 
@@ -71,10 +73,12 @@ public class PersonalChallengeService {
         int updated = personalChallengeMapper.updateChallengeResult(challenge);
 
         if (updated == 1 && success) {
-            personalChallengeMapper.insertChallengePoint(
-                    challenge.getMemberNo(),
-                    SUCCESS_POINT,
-                    "[개인챌린지#" + challenge.getPersonalChallengeNo() + "] 성공 보상");
+            String reason = "[개인챌린지 " + month + " " + ENERGY_NAME[type - 1] + "] 성공 보상";
+
+            if (personalChallengeMapper.countChallengePoint(challenge.getMemberNo(), reason) == 0) {
+                personalChallengeMapper.insertChallengePoint(
+                        challenge.getMemberNo(), SUCCESS_POINT, reason);
+            }
         }
     }
 

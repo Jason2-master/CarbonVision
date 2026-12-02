@@ -115,6 +115,13 @@
           AND STATUS = 'PROGRESS'
     </update>
 
+    <select id="countChallengePoint" resultType="int">
+        SELECT COUNT(*)
+        FROM POINT_HISTORY
+        WHERE MEMBER_NO = #{memberNo}
+          AND POINT_REASON = #{reason}
+    </select>
+
     <insert id="insertChallengePoint">
         INSERT INTO POINT_HISTORY (
             MEMBER_NO, CHALLENGE_POINT, POINT_REASON, POINT_DATE
