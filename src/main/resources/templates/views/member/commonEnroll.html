@@ -131,7 +131,6 @@
                     <button type="button" id="sendEmailBtn">인증번호</button>
                 </div>
                 <input type="text" id="emailDomainDirect" placeholder="도메인 직접 입력" style="display: none;">
-                <input type="hidden" id="email" name="email">
                 <span id="emailMsg"></span>
 
                 <div class="input-row" id="emailVerifyBox" style="display: none;">
@@ -175,6 +174,7 @@
     	const nickname = document.getElementById("nickname");
     	const emailId = document.getElementById("emailId");
     	const emailDomain = document.getElementById("emailDomain");
+    	const emailDomainDirect = document.getElementById('emailDomainDirect');
     	const phone = document.getElementById("phone");
     	const profile = document.getElementById("profile");
     	let isPwdConfirmValid = false;
@@ -186,7 +186,7 @@
     		memberId.addEventListener('input',function(){this.value = this.value.replace(/[^\w]/g, '')})
     		memberPwd.addEventListener('input',(e)=>{
 				const msg = document.getElementById('pwdMsg');
-				const val = e.target.value
+				const val = e.target.value.trim()
 				const count = isValidPwd(val);
 				
 				if(val === ''){
@@ -208,11 +208,51 @@
     		});
     		pwdConfirm.addEventListener('input',()=>validatePwdConfirm());
     		nickname.addEventListener('focusout',()=>checkDuplicate(nickname))
-    		
-    		document.getElementById('enrollBtn').addEventListener("click", () => {
-    		    if (!enrollForm.reportValidity()) return; // required, pattern 검사 실행
+    		emailDomain.addEventListener('change', () => {
+			    if (emailDomain.value === 'direct') {
+			        emailDomainDirect.style.display = 'block';
+			        emailDomainDirect.focus();
+			    } else {
+			        emailDomainDirect.style.display = 'none';
+			        emailDomainDirect.value = '';
+			    }
+			});
+    		document.getElementById('sendEmailBtn').addEventListener('click',()=>{
+				const msg = document.getElementById('emailMsg');
+				const directDomain = document.getElementById('emailDomainDirect');
+				const id = emailId.value.trim();
+				const domain = emailDomain.value === 'direct'
+					? directDomain.value.trim() : emailDomain.value;
+				if( id === ''){
+					msg.innerText = '이메일을 입력해주세요';
+					msg.style.color = 'red';
+					emailId.focus();
+					return;
+				}
+				
+				if(domain === ''){
+					msg.innerText = '도메인을 입력해주세요';
+					msg.style.color = 'red'
+					directDomain.focus();
+					return;
+				}
+				
+				const fullEmail = `${id}@${domain}`;
+				msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
+				
+				fetch('/rest/member/email',{
+					method: 'post',
+					headers: {'content-type' : 'application/x-www-form-urlencoded'},
+					body: new URLSearchParams({email:fullEmail})
+				})
+				.then(res => res.json())
+				.then(data => {
+					console.log(data);
+				})
+				.catch(err => console.log(err))
+    		});
+    		document.getElementById('enrollBtn').addEventListener('click', () => {
 
-    		    // 이후 비밀번호 일치, 중복확인 여부 등 커스텀 검증 및 fetch 진행
     		});
     	
     	
@@ -256,13 +296,13 @@
    		const validatePwdConfirm = ()=>{
 			const msg = document.getElementById('pwdConfirmMsg');
 			
-			if(pwdConfirm.value === ''){
+			if(pwdConfirm.value.trim() === ''){
 				isPwdConfirmValid = false;
 				msg.innerText = ''
 				return;
 			}
 			
-			if(pwdConfirm.value === memberPwd.value){
+			if(pwdConfirm.value.trim() === memberPwd.value.trim()){
 				isPwdConfirmValid = true;
 				msg.innerText = '비밀번호가 일치합니다'
 				msg.style.color = 'green'
