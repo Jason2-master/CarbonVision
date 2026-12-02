@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:with="isAdmin=${session.loginMember != null and session.loginMember.role == 'ADMIN'}">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${post.title} + ' - CarbonVision'">게시글 상세 - CarbonVision</title>
+    <title th:text="${post != null ? post.title + ' - CarbonVision' : '게시글 상세 - CarbonVision'}">게시글 상세 - CarbonVision</title>
     <style>
         :root {
             --ink-primary: #222222;
@@ -123,6 +123,18 @@
             padding: 28px 20px;
             border-bottom: 1px solid var(--border-light);
             background-color: var(--surface-soft);
+        }
+
+        .detail-category {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            background-color: var(--surface-white);
+            border: 1px solid var(--border-mid);
+            border-radius: 999px;
+            padding: 3px 12px;
+            margin-bottom: 10px;
         }
 
         .detail-title {
@@ -256,9 +268,11 @@
         </div>
     </section>
 
-    <main class="detail-container">
+    <main class="detail-container" th:if="${post != null}">
         <div class="detail-box">
             <div class="detail-header">
+                <div class="detail-category"
+                     th:text="${post.category == 'GUIDE' ? '에너지 절약 가이드' : '정책 및 제도'}">분류</div>
                 <div class="detail-title" th:text="${post.title}">게시글 제목</div>
                 <div class="detail-meta">
                     <span>번호: <strong th:text="${post.resourceNo}">107</strong></span>
@@ -275,7 +289,7 @@
                         th:data-resource-no="${post.resourceNo}"
                         th:data-file-name="${post.fileName}"
                         onclick="confirmDownload(this)">
-                    <span th:text="${post.fileName}">겨울철_에너지_절약_가이드.pdf</span>
+                    <span th:text="${post.fileName}">첨부파일명</span>
                 </button>
                 <span th:if="${post.fileName == null or #strings.isEmpty(post.fileName)}"
                       style="color: var(--ink-muted);">첨부파일 없음</span>
@@ -292,8 +306,11 @@
             <div class="admin-btns" th:if="${isAdmin}">
                 <button type="button" class="btn-outline"
                         th:onclick="|location.href='/info-board/edit?resourceNo=' + ${post.resourceNo}|">수정</button>
-                <button type="button" class="btn-outline"
-                        th:onclick="|if(confirm('삭제하시겠습니까?')) location.href='/info-board/delete?resourceNo=' + ${post.resourceNo}|">삭제</button>
+                <form th:action="@{/info-board/delete}" method="post"
+                      onsubmit="return confirm('진짜 삭제하시겠습니까?');">
+                    <input type="hidden" name="resourceNo" th:value="${post.resourceNo}">
+                    <button type="submit" class="btn-outline">삭제</button>
+                </form>
             </div>
         </div>
     </main>
@@ -305,12 +322,10 @@
             const resourceNo = btn.dataset.resourceNo;
             const fileName = btn.dataset.fileName || '첨부파일';
 
-            const isConfirmed = confirm(`'${fileName}' 파일을 다운로드하시겠습니까?`);
-            if (!isConfirmed) {
+            if (!confirm(`'${fileName}' 파일을 다운로드하시겠습니까?`)) {
                 return;
             }
 
-            // 현재 페이지를 벗어나지 않고 숨김 iframe 또는 링크로 다운로드 트리거
             const link = document.createElement('a');
             link.href = `${downloadBaseUrl}?resourceNo=${encodeURIComponent(resourceNo)}`;
             link.setAttribute('download', fileName);
