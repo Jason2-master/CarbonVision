@@ -21,7 +21,6 @@ public class MemberService {
 	}
 
 	public int getTotalMemberCount() {
-		// TODO Auto-generated method stub
-		return 0;
-	}
+	    return mapper.getTotalMemberCount();
+	}		
 }
