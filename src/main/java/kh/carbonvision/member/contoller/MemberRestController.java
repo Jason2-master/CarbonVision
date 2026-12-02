@@ -2,6 +2,8 @@ package kh.carbonvision.member.contoller;
 
 import java.util.HashMap;
 
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.member.model.Service.MemberService;
 import kh.carbonvision.member.model.vo.Member;
@@ -20,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class MemberRestController {
 	
 	private final MemberService mService;
+	private final JavaMailSender mailSender;
 	
 	@PostMapping("logIn")
 	public String logIn(@ModelAttribute Member m,HttpSession session) {
@@ -38,5 +43,52 @@ public class MemberRestController {
 	public int checkDuplicate(@RequestParam HashMap<String,String> map) {
 		int count = mService.checkDuplicate(map);
 		return count;
+	}
+	
+	@PostMapping("email")
+	public String checkEmail(@RequestParam("email") String email) {
+		
+		int count = mService.checkEmail(email);
+		if(count > 0) {
+			return "1";
+		}else {
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+			
+			String subject = "[CarbonVision] 이메일 인증번호 안내";
+			
+			StringBuilder sb = new StringBuilder();
+			sb.append("<h1 align='center'>CarbonVision 이메일 인증</h1>");
+			sb.append("<div style='border: 3px solid skyblue; text-align: center; font-size: 15px; padding: 20px; width: 500px; margin: 0 auto;'>");
+			sb.append("본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br>");
+			sb.append("아래 인증번호를 인증번호 입력란에 작성하여 확인해 주시기 바랍니다.<br><br>");
+			
+			StringBuilder random = new StringBuilder();
+			for (int i = 0; i < 6; i++) {
+				random.append((int) (Math.random() * 10));
+			}
+			
+			sb.append("<span style='font-size: 30px; font-weight: bold; text-decoration: underline;'>");
+			sb.append(random);
+			sb.append("</span><br>");
+			sb.append("</div>");
+			
+			String body = sb.toString();
+			
+			try {
+				MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+				helper.setFrom("thum85866@gmail.com");
+				helper.setTo(email);
+				helper.setSubject(subject);
+				helper.setText(body,true);
+				
+			} catch (MessagingException e) {
+				e.printStackTrace();
+			}
+			
+			mailSender.send(mimeMessage);
+			
+			return random.toString();
+		}
+		
 	}
 }

@@ -177,8 +177,13 @@
     	const emailDomainDirect = document.getElementById('emailDomainDirect');
     	const phone = document.getElementById("phone");
     	const profile = document.getElementById("profile");
+    	const verifyNum = document.getElementById('verifyNum');
+    	const verifyMsg = document.getElementById('verifyMsg')
+    	const verifyBtn = document.getElementById('verifyBtn');
     	let isPwdConfirmValid = false;
     	let isPwdValid = false;
+    	let isEmailVerified = false;
+    	let EmailConfirmData;
     	
     	
     	window.addEventListener('load',()=>{
@@ -223,6 +228,9 @@
 				const id = emailId.value.trim();
 				const domain = emailDomain.value === 'direct'
 					? directDomain.value.trim() : emailDomain.value;
+				const verifyBox = document.getElementById('emailVerifyBox');
+				
+				
 				if( id === ''){
 					msg.innerText = '이메일을 입력해주세요';
 					msg.style.color = 'red';
@@ -238,19 +246,58 @@
 				}
 				
 				const fullEmail = `${id}@${domain}`;
-				msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
+				msg.innerText = '인증번호 발송 중...';
+				msg.style.color = 'gray';
 				
 				fetch('/rest/member/email',{
 					method: 'post',
 					headers: {'content-type' : 'application/x-www-form-urlencoded'},
 					body: new URLSearchParams({email:fullEmail})
 				})
-				.then(res => res.json())
+				.then(res => res.text())
 				.then(data => {
-					console.log(data);
+
+					if(data === "1"){
+						msg.innerText = '사용중인 이메일 입니다.';
+						msg.style.color = 'red';
+					}else{
+						EmailConfirmData = data;
+						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
+						msg.style.color = 'black';
+						
+						verifyBox.style.display = 'flex';
+						verifyNum.focus();
+					}
+					
 				})
-				.catch(err => console.log(err))
+				.catch(err => {
+					console.log(err);
+				    msg.innerText = '발송 중 오류가 발생했습니다. 다시 시도해 주세요.';
+				    msg.style.color = 'red';
+				})
     		});
+    		
+    		verifyBtn.addEventListener('click', () => {
+				
+    			if(verifyNum.value.trim() === ''){
+    				isEmailVerified = false;
+    				verifyMsg.innerText = '인증번호를 입력해주세요'
+   					verifyMsg.style.color = 'red'
+    			}else{
+					if(verifyNum.value.trim() !== EmailConfirmData){
+						isEmailVerified = false;
+						verifyMsg.innerText = '인증번호가 일치하지 않습니다. 다시 시도해 주세요'
+						verifyMsg.style.color = 'red'
+					}else{
+						isEmailVerified = true;
+						verifyMsg.innerText = '이메일이 확인되었습니다'
+						verifyMsg.style.color = 'green'
+						verifyNum.disabled = true;
+						verifyBtn.disabled = true;
+					}			
+    			}
+    		});
+    		
     		document.getElementById('enrollBtn').addEventListener('click', () => {
 
     		});
@@ -313,6 +360,15 @@
 			}
 		
 		}
+   		
+   		const resetEmailVerification = () => {
+   			isEmailVerified = false;
+   		    EmailConfirmData = '';
+   		    verifyNum.value = '';
+   		    verifyNum.disabled = false;
+   		    if (verifyBtn) verifyBtn.disabled = false;
+   		    if (verifyMsg) verifyMsg.innerText = '';
+   		}
     	
     </script>
 </body>

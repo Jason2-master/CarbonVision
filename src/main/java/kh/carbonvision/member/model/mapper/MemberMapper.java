@@ -13,5 +13,7 @@ public interface MemberMapper {
 
 	int checkDuplicate(HashMap<String, String> map);
 
+	int checkEmail(String email);
+
 
 }

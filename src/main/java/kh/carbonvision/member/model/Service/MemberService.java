@@ -22,4 +22,8 @@ public class MemberService {
 		return mapper.checkDuplicate(map);
 	}
 
+	public int checkEmail(String email) {
+		return mapper.checkEmail(email);
+	}
+
 }
