@@ -96,13 +96,13 @@
 			for (const file of fileInput.files) {
 				if (file.size > maxFileSize) {
 					setTimeout(() => {
-						alert("파일 하나당 최대 20MB까지만 첨부할 수 있어요.\n(" + file.name + ")");
+						alert("파일 하나당 최대 20MB까지만 첨부할 수 있습니다.");
 					}, 100);
 					continue;
 				}
 				if (currentTotal + file.size > maxTotalSize) {
 					setTimeout(() => {
-						alert("첨부파일 전체 합계는 50MB를 넘길 수 없어요.");
+						alert("첨부파일 전체 합계는 50MB를 넘길 수 없습니다.");
 					}, 100);
 					break;
 				}
