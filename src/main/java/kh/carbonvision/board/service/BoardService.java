@@ -44,4 +44,12 @@ public class BoardService {
 		}
 		return result;
 	}
+	
+	public int selectBoardCount(int categoryNo, String condition, String keyword) {
+		return bMapper.selectBoardCount(categoryNo, condition, keyword);
+	}
+
+	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, int startRow, int endRow) {
+		return bMapper.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
+	}
 }
