@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:with="isAdmin=${session.loginMember != null and session.loginMember.role == 'ADMIN'}">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -164,29 +164,6 @@
             padding: 0 24px;
         }
 
-        .admin-action-row {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .btn-dark {
-            height: 36px;
-            padding: 0 16px;
-            background-color: var(--ink-primary);
-            color: var(--surface-white);
-            border: 1px solid var(--ink-primary);
-            border-radius: 4px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-dark:hover {
-            background-color: #3f3f46;
-        }
-
         .btn-outline {
             height: 32px;
             padding: 0 10px;
@@ -203,10 +180,13 @@
             color: var(--ink-primary);
         }
 
-        .center-search-wrap {
+        .search-and-action-row {
+            position: relative;
             display: flex;
             justify-content: center;
-            margin-bottom: 28px;
+            align-items: center;
+            margin-bottom: 18px;
+            min-height: 52px;
         }
 
         .search-box {
@@ -232,7 +212,8 @@
             border-color: var(--ink-primary);
         }
 
-        .search-btn {
+        .search-btn,
+        .register-btn {
             height: 52px;
             padding: 0 28px;
             background-color: var(--ink-primary);
@@ -245,8 +226,15 @@
             white-space: nowrap;
         }
 
-        .search-btn:hover {
+        .search-btn:hover,
+        .register-btn:hover {
             background-color: #3f3f46;
+        }
+
+        .register-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
         }
 
         .board-toolbar {
@@ -452,6 +440,17 @@
             padding: 60px 0 !important;
             color: var(--ink-muted) !important;
         }
+
+        @media (max-width: 1100px) {
+            .search-and-action-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .register-btn {
+                position: static;
+                align-self: flex-end;
+            }
+        }
     </style>
 </head>
 <body th:data-is-admin="${isAdmin}">
@@ -490,15 +489,12 @@
     </div>
 
     <main class="board-container">
-        <div class="admin-action-row" th:if="${isAdmin}">
-            <button type="button" class="btn-dark" id="registerBtn" onclick="location.href='/info-board/write'">자료 등록</button>
-        </div>
-
-        <div class="center-search-wrap">
+        <div class="search-and-action-row">
             <form class="search-box" id="searchForm">
                 <input type="text" class="search-input" id="searchKeyword" placeholder="제목 또는 내용을 입력해주세요">
                 <button type="submit" class="search-btn">검색</button>
             </form>
+            <button type="button" class="register-btn" id="registerBtn" th:if="${isAdmin}" th:onclick="|location.href='@{/info-board/write}'|">자료 등록</button>
         </div>
 
         <div class="board-toolbar">
@@ -538,74 +534,30 @@
     </button>
 
     <script th:inline="javascript">
-        const boardData = [
-            {
-                resourceNo: 108,
-                tab: '정책 및 제도',
-                title: '탄소중립포인트 에너지 분야 참여 방법 및 절감률 기준 안내',
-                content: '전기·상수도·도시가스 사용량을 과거 2년 평균 대비 절감한 비율에 따라 포인트를 지급하는 제도 안내 자료입니다.',
-                regDate: '2026-11-28',
-                viewCount: 342,
-                hasFile: true,
-                detailUrl: '/info-board/detail?resourceNo=108',
-                memberNo: 1
-            },
-            {
-                resourceNo: 107,
-                tab: '에너지 절약 가이드',
-                title: '겨울철 난방비 절감을 위한 실내 적정온도 및 도시가스 절약 매뉴얼',
-                content: '실내 적정온도 유지, 보일러 외출모드 활용, 단열 시트 부착 등 가정에서 적용할 수 있는 에너지 절약 수칙입니다.',
-                regDate: '2026-11-24',
-                viewCount: 289,
-                hasFile: true,
-                detailUrl: '/info-board/detail?resourceNo=107',
-                memberNo: 1
-            },
-            {
-                resourceNo: 106,
-                tab: '정책 및 제도',
-                title: '국가 2050 탄소중립 추진 방향 및 건물·생활 부문 감축 목표 요약',
-                content: '대구광역시 탄소중립지원센터 및 국가 자료를 바탕으로 정리한 탄소중립 주요 방향과 생활 부문 실천 과제입니다.',
-                regDate: '2026-11-19',
-                viewCount: 196,
-                hasFile: false,
-                detailUrl: '/info-board/detail?resourceNo=106',
-                memberNo: 1
-            },
-            {
-                resourceNo: 105,
-                tab: '정책 및 제도',
-                title: '지자체 에코마일리지 및 에너지 절약 인센티브 비교 정리',
-                content: '지자체별 에너지 절약 마일리지 적립 기준과 혜택을 비교할 수 있도록 정리한 자료입니다.',
-                regDate: '2026-11-15',
-                viewCount: 415,
-                hasFile: true,
-                detailUrl: '/info-board/detail?resourceNo=105',
-                memberNo: 1
-            },
-            {
-                resourceNo: 104,
-                tab: '에너지 절약 가이드',
-                title: '대기전력 차단 및 고효율 가전 활용을 통한 월간 전기요금 줄이기',
-                content: '멀티탭 스위치 관리, 냉장고 적정 적재율 유지, 세탁기 표준 코스 사용 등 전기 사용량을 줄이는 방법입니다.',
-                regDate: '2026-11-10',
-                viewCount: 158,
-                hasFile: false,
-                detailUrl: '/info-board/detail?resourceNo=104',
-                memberNo: 1
-            },
-            {
-                resourceNo: 103,
-                tab: '정책 및 제도',
-                title: '온실가스 배출계수 이해하기: 전기·수도·도시가스 감축량 산정 기준',
-                content: '사용량 통계 그래프에서 에너지 절감량을 탄소 감축량으로 환산할 때 적용되는 산정 기준을 설명합니다.',
-                regDate: '2026-11-04',
-                viewCount: 221,
-                hasFile: true,
-                detailUrl: '/info-board/detail?resourceNo=103',
-                memberNo: 1
-            }
-        ];
+        const flashMsg = /*[[${msg}]]*/ null;
+        if (flashMsg) {
+            alert(flashMsg);
+        }
+
+        const categoryLabelMap = {
+            POLICY: '정책 및 제도',
+            GUIDE: '에너지 절약 가이드',
+            '정책 및 제도': '정책 및 제도',
+            '에너지 절약 가이드': '에너지 절약 가이드'
+        };
+
+        const rawList = /*[[${boardList}]]*/ [];
+        const boardData = (rawList || []).map(row => ({
+            resourceNo: row.resourceNo,
+            tab: categoryLabelMap[row.category] || '정책 및 제도',
+            title: row.title,
+            content: row.content,
+            regDate: row.regDate ? String(row.regDate).substring(0, 10) : '',
+            viewCount: row.viewCount ?? 0,
+            hasFile: Boolean(row.hasFile || row.fileName),
+            detailUrl: `/info-board/detail?resourceNo=${row.resourceNo}`,
+            memberNo: row.memberNo
+        }));
 
         const PAGE_SIZE = 5;
         const isAdmin = /*[[${isAdmin}]]*/ false;
@@ -638,8 +590,8 @@
 
                 let matchSearch = true;
                 if (keyword) {
-                    const inTitle = item.title.toLowerCase().includes(keyword);
-                    const inContent = item.content.toLowerCase().includes(keyword);
+                    const inTitle = (item.title || '').toLowerCase().includes(keyword);
+                    const inContent = (item.content || '').toLowerCase().includes(keyword);
                     matchSearch = inTitle || inContent;
                 }
                 return matchTab && matchSearch;
@@ -726,11 +678,20 @@
 
         function deletePost(resourceNo) {
             if (!isAdmin) return;
-            const idx = boardData.findIndex(d => d.resourceNo === resourceNo);
-            if (idx !== -1 && confirm(`자료번호 ${resourceNo}번 게시물을 삭제하시겠습니까?`)) {
-                boardData.splice(idx, 1);
-                renderBoard();
-            }
+            if (!confirm('진짜 삭제하시겠습니까?')) return;
+
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '/info-board/delete';
+
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'resourceNo';
+            input.value = resourceNo;
+
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
         }
 
         document.querySelectorAll('.floating-tab-btn').forEach(btn => {
