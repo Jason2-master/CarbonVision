@@ -146,5 +146,42 @@
 			SYSDATE, 'Y'
 		)
 	</insert>
+	
+		<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
+		UPDATE BOARD
+		   SET CATEGORY_NO = #{categoryNo},
+		       BOARD_TITLE = #{boardTitle},
+		       BOARD_CONTENT = #{boardContent},
+		       IS_NOTICE = #{isNotice},
+		       ALLOW_COMMENT = #{allowComment},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND BOARD_STATUS = 'Y'
+	</update>
+
+	<update id="deleteAttachment">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = 'N'
+		 WHERE FILE_NO = #{fileNo}
+		   AND REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+		   AND FILE_STATUS = 'Y'
+	</update>
+
+	<update id="deleteBoard" parameterType="long">
+		UPDATE BOARD
+		   SET BOARD_STATUS = 'N',
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND BOARD_STATUS = 'Y'
+	</update>
+
+	<update id="deleteBoardAttachments" parameterType="long">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = 'N'
+		 WHERE REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+		   AND FILE_STATUS = 'Y'
+	</update>
 
 </mapper>

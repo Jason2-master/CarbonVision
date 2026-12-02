@@ -33,4 +33,9 @@ public interface BoardMapper {
 			@Param("startRow") int startRow,
 			@Param("endRow") int endRow
 		);
+		
+	int updateBoard(Board board);
+	int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);
+	int deleteBoard(@Param("boardNo") long boardNo);
+	int deleteBoardAttachments(@Param("boardNo") long boardNo);		
 }

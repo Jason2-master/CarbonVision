@@ -10,8 +10,8 @@
 	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
 	.detail-files { padding: 16px 0; border-bottom: 1px solid; }
 	.detail-files ul { margin: 8px 0 0; padding-left: 20px; }
-	.detail-actions { margin-top: 20px; display: flex; justify-content: flex-end; }
-	.detail-actions a { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.detail-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
+	.detail-actions a, .detail-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -45,6 +45,11 @@
 
 	<div class="detail-actions">
 		<a th:href="@{/board/list}">목록으로</a>
+		<a th:if="${canEdit}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
+		<form th:if="${canDelete}" th:action="@{/board/delete}" method="post" style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+			<input type="hidden" name="boardNo" th:value="${board.boardNo}">
+			<button type="submit">삭제</button>
+		</form>
 	</div>
 </body>
 </html>

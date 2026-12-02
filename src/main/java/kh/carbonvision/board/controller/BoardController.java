@@ -76,15 +76,21 @@ public class BoardController {
 	}
 
 	@GetMapping("detail")
-	public String boardDetail(@RequestParam("boardNo") long boardNo, Model model) {
+	public String boardDetail(@RequestParam("boardNo") long boardNo, HttpSession session, Model model) {
 		Board board = bService.selectBoardDetail(boardNo);
 		if (board == null) {
 			return "redirect:/board/list";
 		}
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
 
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		boolean isWriter = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
+		boolean isAdmin = loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+
 		model.addAttribute("board", board);
 		model.addAttribute("attList", attList);
+		model.addAttribute("canEdit", isWriter);
+		model.addAttribute("canDelete", isWriter || isAdmin);
 		return "detail";
 	}
 
@@ -118,7 +124,7 @@ public class BoardController {
 			}
 			board.setIsNotice("N");
 		} else {
-			if (board.getCategoryNo() == 1 && "Y".equals(board.getIsNotice())) {
+			if (board.getCategoryNo() == 1) {
 				board.setIsNotice("Y");
 			} else {
 				board.setIsNotice("N");
@@ -159,6 +165,115 @@ public class BoardController {
 
 		bService.insertBoard(board, attList);
 		return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+	}
+
+	@GetMapping("edit")
+	public String editForm(@RequestParam("boardNo") long boardNo, HttpSession session, Model model) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return "redirect:/member/logIn";
+		}
+
+		Board board = bService.selectBoardOne(boardNo);
+		if (board == null || board.getMemberNo() != loginUser.getMemberNo()) {
+			return "redirect:/board/detail?boardNo=" + boardNo;
+		}
+
+		List<Attachment> attList = bService.selectAttachmentList(boardNo);
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+
+		model.addAttribute("board", board);
+		model.addAttribute("attList", attList);
+		model.addAttribute("isAdmin", isAdmin);
+		return "edit";
+	}
+
+	@PostMapping("update")
+	public String updateBoard(
+			@ModelAttribute Board board,
+			@RequestParam(value = "deleteFileNos", required = false) List<Long> deleteFileNos,
+			@RequestParam(value = "files", required = false) List<MultipartFile> files,
+			HttpSession session) throws IOException {
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return "redirect:/member/logIn";
+		}
+
+		Board origin = bService.selectBoardOne(board.getBoardNo());
+		if (origin == null || origin.getMemberNo() != loginUser.getMemberNo()) {
+			return "redirect:/board/list";
+		}
+
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		if (!isAdmin) {
+			if (board.getCategoryNo() == 1) {
+				return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+			}
+			board.setIsNotice("N");
+		} else {
+			if (board.getCategoryNo() == 1) {
+				board.setIsNotice("Y");
+			} else {
+				board.setIsNotice("N");
+			}
+		}
+
+		if (board.getAllowComment() == null) {
+			board.setAllowComment("N");
+		}
+
+		List<Attachment> newAttList = new ArrayList<>();
+		if (files != null) {
+			File dir = new File(uploadDir);
+			if (!dir.exists()) {
+				dir.mkdirs();
+			}
+
+			for (MultipartFile file : files) {
+				if (file != null && !file.isEmpty()) {
+					String originalName = file.getOriginalFilename();
+					String ext = "";
+					if (originalName != null && originalName.contains(".")) {
+						ext = originalName.substring(originalName.lastIndexOf("."));
+					}
+					String changeName = UUID.randomUUID().toString() + ext;
+
+					file.transferTo(new File(dir, changeName));
+
+					Attachment att = new Attachment();
+					att.setOriginalName(originalName);
+					att.setChangeName(changeName);
+					att.setFilePath(uploadDir);
+					newAttList.add(att);
+				}
+			}
+		}
+
+		bService.updateBoard(board, deleteFileNos, newAttList);
+		return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+	}
+
+	@PostMapping("delete")
+	public String deleteBoard(@RequestParam("boardNo") long boardNo, HttpSession session) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return "redirect:/member/logIn";
+		}
+
+		Board origin = bService.selectBoardOne(boardNo);
+		if (origin == null) {
+			return "redirect:/board/list";
+		}
+
+		boolean isWriter = origin.getMemberNo() == loginUser.getMemberNo();
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		if (!isWriter && !isAdmin) {
+			return "redirect:/board/detail?boardNo=" + boardNo;
+		}
+
+		bService.deleteBoard(boardNo);
+		return "redirect:/board/list";
 	}
 
 	@GetMapping("download")
