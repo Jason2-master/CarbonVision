@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:with="isAdmin=${session.loginMember != null and session.loginMember.role == 'ADMIN'}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정보게시판 - CarbonVision</title>
+    <style>
+        :root {
+            --ink-primary: #222222;
+            --ink-secondary: #555555;
+            --ink-muted: #888888;
+            --surface-white: #ffffff;
+            --surface-soft: #f8f9fa;
+            --border-light: #e5e7eb;
+            --border-mid: #d4d7dd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-white);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .top-header {
+            width: 100%;
+            height: 76px;
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .nav-menu a.active {
+            color: var(--ink-primary);
+        }
+
+        .sub-banner {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background-color: var(--surface-soft);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sub-banner-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px 20px;
+        }
+
+        .sub-banner h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 10px;
+            letter-spacing: -0.8px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb span.current {
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        .floating-tabs-wrap {
+            width: 100%;
+            max-width: 1200px;
+            margin: -34px auto 0;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .floating-tabs {
+            display: inline-flex;
+            align-items: center;
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 50px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            padding: 18px 16px;
+            flex-wrap: wrap;
+        }
+
+        .floating-tab-btn {
+            background: none;
+            border: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink-muted);
+            padding: 4px 28px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .floating-tab-btn:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 14px;
+            background-color: var(--border-light);
+        }
+
+        .floating-tab-btn.active {
+            color: var(--ink-primary);
+            font-weight: 700;
+        }
+
+        .board-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 56px auto 100px;
+            padding: 0 24px;
+        }
+
+        .admin-action-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .btn-dark {
+            height: 36px;
+            padding: 0 16px;
+            background-color: var(--ink-primary);
+            color: var(--surface-white);
+            border: 1px solid var(--ink-primary);
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-dark:hover {
+            background-color: #3f3f46;
+        }
+
+        .btn-outline {
+            height: 32px;
+            padding: 0 10px;
+            background-color: var(--surface-white);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border-mid);
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--surface-soft);
+            color: var(--ink-primary);
+        }
+
+        .center-search-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 640px;
+        }
+
+        .search-input {
+            flex: 1;
+            height: 52px;
+            padding: 0 18px;
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            font-size: 16px;
+            color: var(--ink-primary);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--ink-primary);
+        }
+
+        .search-btn {
+            height: 52px;
+            padding: 0 28px;
+            background-color: var(--ink-primary);
+            color: var(--surface-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            background-color: #3f3f46;
+        }
+
+        .board-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 14px;
+        }
+
+        .sort-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sort-btn {
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border-light);
+            background-color: var(--surface-white);
+            color: var(--ink-muted);
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .sort-btn.active {
+            border-color: var(--ink-primary);
+            color: var(--ink-primary);
+            font-weight: 600;
+            background-color: var(--surface-soft);
+        }
+
+        .board-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 2px solid var(--ink-primary);
+        }
+
+        .board-table thead th {
+            height: 54px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-primary);
+            border-bottom: 1px solid var(--border-mid);
+            text-align: center;
+        }
+
+        .board-table tbody tr {
+            border-bottom: 1px solid var(--border-light);
+            transition: background-color 0.15s;
+        }
+
+        .board-table tbody tr:hover {
+            background-color: var(--surface-soft);
+        }
+
+        .board-table tbody td {
+            padding: 18px 12px;
+            font-size: 15px;
+            color: var(--ink-secondary);
+            text-align: center;
+        }
+
+        .board-table tbody td.col-no {
+            color: var(--ink-muted);
+            width: 85px;
+        }
+
+        .board-table tbody td.col-title {
+            text-align: left;
+            padding-left: 18px;
+        }
+
+        .board-table tbody td.col-file {
+            width: 90px;
+            font-size: 13px;
+            color: var(--ink-secondary);
+            user-select: none;
+        }
+
+        .board-table tbody td.col-date {
+            width: 120px;
+            color: var(--ink-muted);
+            font-size: 14px;
+        }
+
+        .board-table tbody td.col-view {
+            width: 90px;
+            color: var(--ink-muted);
+            font-size: 14px;
+        }
+
+        .board-table tbody td.col-manage {
+            width: 120px;
+        }
+
+        .post-link {
+            font-weight: 500;
+            color: var(--ink-primary);
+            vertical-align: middle;
+        }
+
+        .post-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            color: var(--ink-primary);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .file-empty {
+            color: var(--ink-muted);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .manage-actions {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .bottom-summary-wrap {
+            margin-top: 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            border: 1px solid var(--border-mid);
+            background: var(--surface-white);
+            color: var(--ink-secondary);
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-btn.active {
+            background-color: var(--ink-primary);
+            border-color: var(--ink-primary);
+            color: var(--surface-white);
+            font-weight: 700;
+        }
+
+        .total-count {
+            font-size: 14px;
+            color: var(--ink-secondary);
+            text-align: center;
+        }
+
+        .total-count strong {
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        .top-float-btn {
+            position: fixed;
+            right: 28px;
+            bottom: 28px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--surface-white);
+            border: 1px solid var(--border-mid);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .top-float-btn.visible {
+            display: flex;
+        }
+
+        .empty-row td {
+            padding: 60px 0 !important;
+            color: var(--ink-muted) !important;
+        }
+    </style>
+</head>
+<body th:data-is-admin="${isAdmin}">
+
+    <header class="top-header">
+        <div class="header-inner">
+            <a th:href="@{/}" class="logo">CarbonVision</a>
+            <nav class="nav-menu">
+                <a th:href="@{/about}">서비스 소개</a>
+                <a th:href="@{/bill-analysis}">고지서 분석</a>
+                <a th:href="@{/usage-stats/view}">사용량 통계</a>
+                <a th:href="@{/info-board/list}" class="active">정보게시판</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="sub-banner">
+        <div class="sub-banner-inner">
+            <h1 id="bannerTitle">정보게시판</h1>
+            <div class="breadcrumb">
+                <a th:href="@{/}">홈</a>
+                <span>·</span>
+                <span>자료실</span>
+                <span>·</span>
+                <span class="current" id="breadcrumbTitle">정보게시판</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="floating-tabs-wrap">
+        <div class="floating-tabs" role="tablist">
+            <button type="button" class="floating-tab-btn active" data-tab="전체보기">전체보기</button>
+            <button type="button" class="floating-tab-btn" data-tab="정책 및 제도">정책 및 제도</button>
+            <button type="button" class="floating-tab-btn" data-tab="에너지 절약 가이드">에너지 절약 가이드</button>
+        </div>
+    </div>
+
+    <main class="board-container">
+        <div class="admin-action-row" th:if="${isAdmin}">
+            <button type="button" class="btn-dark" id="registerBtn" onclick="location.href='/info-board/write'">자료 등록</button>
+        </div>
+
+        <div class="center-search-wrap">
+            <form class="search-box" id="searchForm">
+                <input type="text" class="search-input" id="searchKeyword" placeholder="제목 또는 내용을 입력해주세요">
+                <button type="submit" class="search-btn">검색</button>
+            </form>
+        </div>
+
+        <div class="board-toolbar">
+            <div class="sort-group" aria-label="정렬 기준">
+                <button type="button" class="sort-btn active" data-sort="date-desc">최신순</button>
+                <button type="button" class="sort-btn" data-sort="date-asc">오래된순</button>
+                <button type="button" class="sort-btn" data-sort="view-desc">조회수 높은순</button>
+                <button type="button" class="sort-btn" data-sort="view-asc">조회수 낮은순</button>
+            </div>
+        </div>
+
+        <table class="board-table">
+            <thead>
+                <tr>
+                    <th>제목</th>
+                    <th style="width: 90px;">첨부파일</th>
+                    <th style="width: 120px;">작성일</th>
+                    <th style="width: 90px;">조회수</th>
+                    <th style="width: 85px;">번호</th>
+                    <th class="col-manage-header" style="width: 120px;" th:if="${isAdmin}">관리</th>
+                </tr>
+            </thead>
+            <tbody id="boardTableBody"></tbody>
+        </table>
+
+        <div class="bottom-summary-wrap">
+            <div class="pagination" id="pagination"></div>
+            <div class="total-count">
+                총 게시물 <strong id="totalCount">0</strong> 개 / <span id="pageInfo">1 페이지</span>
+            </div>
+        </div>
+    </main>
+
+    <button type="button" class="top-float-btn" id="topFloatBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <span>↑</span>
+        <span>TOP</span>
+    </button>
+
+    <script th:inline="javascript">
+        const boardData = [
+            {
+                resourceNo: 108,
+                tab: '정책 및 제도',
+                title: '탄소중립포인트 에너지 분야 참여 방법 및 절감률 기준 안내',
+                content: '전기·상수도·도시가스 사용량을 과거 2년 평균 대비 절감한 비율에 따라 포인트를 지급하는 제도 안내 자료입니다.',
+                regDate: '2026-11-28',
+                viewCount: 342,
+                hasFile: true,
+                detailUrl: '/info-board/detail?resourceNo=108',
+                memberNo: 1
+            },
+            {
+                resourceNo: 107,
+                tab: '에너지 절약 가이드',
+                title: '겨울철 난방비 절감을 위한 실내 적정온도 및 도시가스 절약 매뉴얼',
+                content: '실내 적정온도 유지, 보일러 외출모드 활용, 단열 시트 부착 등 가정에서 적용할 수 있는 에너지 절약 수칙입니다.',
+                regDate: '2026-11-24',
+                viewCount: 289,
+                hasFile: true,
+                detailUrl: '/info-board/detail?resourceNo=107',
+                memberNo: 1
+            },
+            {
+                resourceNo: 106,
+                tab: '정책 및 제도',
+                title: '국가 2050 탄소중립 추진 방향 및 건물·생활 부문 감축 목표 요약',
+                content: '대구광역시 탄소중립지원센터 및 국가 자료를 바탕으로 정리한 탄소중립 주요 방향과 생활 부문 실천 과제입니다.',
+                regDate: '2026-11-19',
+                viewCount: 196,
+                hasFile: false,
+                detailUrl: '/info-board/detail?resourceNo=106',
+                memberNo: 1
+            },
+            {
+                resourceNo: 105,
+                tab: '정책 및 제도',
+                title: '지자체 에코마일리지 및 에너지 절약 인센티브 비교 정리',
+                content: '지자체별 에너지 절약 마일리지 적립 기준과 혜택을 비교할 수 있도록 정리한 자료입니다.',
+                regDate: '2026-11-15',
+                viewCount: 415,
+                hasFile: true,
+                detailUrl: '/info-board/detail?resourceNo=105',
+                memberNo: 1
+            },
+            {
+                resourceNo: 104,
+                tab: '에너지 절약 가이드',
+                title: '대기전력 차단 및 고효율 가전 활용을 통한 월간 전기요금 줄이기',
+                content: '멀티탭 스위치 관리, 냉장고 적정 적재율 유지, 세탁기 표준 코스 사용 등 전기 사용량을 줄이는 방법입니다.',
+                regDate: '2026-11-10',
+                viewCount: 158,
+                hasFile: false,
+                detailUrl: '/info-board/detail?resourceNo=104',
+                memberNo: 1
+            },
+            {
+                resourceNo: 103,
+                tab: '정책 및 제도',
+                title: '온실가스 배출계수 이해하기: 전기·수도·도시가스 감축량 산정 기준',
+                content: '사용량 통계 그래프에서 에너지 절감량을 탄소 감축량으로 환산할 때 적용되는 산정 기준을 설명합니다.',
+                regDate: '2026-11-04',
+                viewCount: 221,
+                hasFile: true,
+                detailUrl: '/info-board/detail?resourceNo=103',
+                memberNo: 1
+            }
+        ];
+
+        const PAGE_SIZE = 5;
+        const isAdmin = /*[[${isAdmin}]]*/ false;
+        let currentTab = '전체보기';
+        let currentSort = 'date-desc';
+        let searchKeyword = '';
+        let currentPage = 1;
+
+        const tableBody = document.getElementById('boardTableBody');
+        const totalCountEl = document.getElementById('totalCount');
+        const pageInfoEl = document.getElementById('pageInfo');
+        const paginationEl = document.getElementById('pagination');
+        const bannerTitleEl = document.getElementById('bannerTitle');
+        const breadcrumbTitleEl = document.getElementById('breadcrumbTitle');
+        const topFloatBtn = document.getElementById('topFloatBtn');
+
+        const attachIconSvg = `
+            <span class="file-icon" aria-label="첨부파일 있음">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+            </span>
+        `;
+
+        function getFilteredAndSorted() {
+            const keyword = searchKeyword.trim().toLowerCase();
+
+            const filtered = boardData.filter(item => {
+                const matchTab = currentTab === '전체보기' || item.tab === currentTab;
+
+                let matchSearch = true;
+                if (keyword) {
+                    const inTitle = item.title.toLowerCase().includes(keyword);
+                    const inContent = item.content.toLowerCase().includes(keyword);
+                    matchSearch = inTitle || inContent;
+                }
+                return matchTab && matchSearch;
+            });
+
+            return filtered.sort((a, b) => {
+                if (currentSort === 'date-asc') return a.regDate.localeCompare(b.regDate);
+                if (currentSort === 'view-desc') return b.viewCount - a.viewCount;
+                if (currentSort === 'view-asc') return a.viewCount - b.viewCount;
+                return b.regDate.localeCompare(a.regDate);
+            });
+        }
+
+        function getDetailHref(item) {
+            return item.detailUrl || `/info-board/detail?resourceNo=${item.resourceNo}`;
+        }
+
+        function renderBoard() {
+            const list = getFilteredAndSorted();
+            const totalCount = list.length;
+            const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const pagedItems = list.slice(startIdx, startIdx + PAGE_SIZE);
+
+            totalCountEl.textContent = totalCount;
+            pageInfoEl.textContent = `${currentPage} / ${totalPages} 페이지`;
+
+            const emptyColspan = isAdmin ? 6 : 5;
+
+            if (pagedItems.length === 0) {
+                tableBody.innerHTML = `
+                    <tr class="empty-row">
+                        <td colspan="${emptyColspan}">조회된 게시물이 없습니다.</td>
+                    </tr>
+                `;
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            tableBody.innerHTML = pagedItems.map(item => `
+                <tr>
+                    <td class="col-title">
+                        <a href="${getDetailHref(item)}" class="post-link">${item.title}</a>
+                    </td>
+                    <td class="col-file">
+                        ${item.hasFile ? attachIconSvg : `<span class="file-empty">-</span>`}
+                    </td>
+                    <td class="col-date">${item.regDate}</td>
+                    <td class="col-view">${item.viewCount}</td>
+                    <td class="col-no">${item.resourceNo}</td>
+                    ${isAdmin ? `
+                        <td class="col-manage">
+                            <div class="manage-actions">
+                                <button type="button" class="btn-outline" onclick="editPost(${item.resourceNo})">수정</button>
+                                <button type="button" class="btn-outline" onclick="deletePost(${item.resourceNo})">삭제</button>
+                            </div>
+                        </td>
+                    ` : ''}
+                </tr>
+            `).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+            }
+            paginationEl.innerHTML = html;
+        }
+
+        function goPage(page) {
+            currentPage = page;
+            renderBoard();
+        }
+
+        function editPost(resourceNo) {
+            if (!isAdmin) return;
+            location.href = `/info-board/edit?resourceNo=${resourceNo}`;
+        }
+
+        function deletePost(resourceNo) {
+            if (!isAdmin) return;
+            const idx = boardData.findIndex(d => d.resourceNo === resourceNo);
+            if (idx !== -1 && confirm(`자료번호 ${resourceNo}번 게시물을 삭제하시겠습니까?`)) {
+                boardData.splice(idx, 1);
+                renderBoard();
+            }
+        }
+
+        document.querySelectorAll('.floating-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.floating-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTab = btn.dataset.tab;
+                currentPage = 1;
+                bannerTitleEl.textContent = '정보게시판';
+                breadcrumbTitleEl.textContent = currentTab;
+                renderBoard();
+            });
+        });
+
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSort = btn.dataset.sort;
+                renderBoard();
+            });
+        });
+
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            searchKeyword = document.getElementById('searchKeyword').value;
+            currentPage = 1;
+            renderBoard();
+        });
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                topFloatBtn.classList.add('visible');
+            } else {
+                topFloatBtn.classList.remove('visible');
+            }
+        });
+
+        renderBoard();
+    </script>
+</body>
+</html>

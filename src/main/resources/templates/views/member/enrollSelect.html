@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입 선택</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        #enrollSelectPage {
+            width: 420px;
+            margin: 40px auto;
+        }
+
+        #enrollSelectPage h1 {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        #enrollSelectDesc {
+            text-align: center;
+            margin: 0 0 24px;
+        }
+
+        .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .select-group button {
+            width: 100%;
+            height: 48px;
+        }
+
+        .bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <main id="enrollSelectPage">
+        <h1>회원가입</h1>
+        <p id="enrollSelectDesc">가입 방식을 선택해 주세요.</p>
+
+        <div class="select-group">
+            <button type="button" id="normalEnrollBtn" onclick="location.href='/member/commonEnroll'">일반 회원가입</button>
+            <button type="button" id="kakaoEnrollBtn" onclick="location.href='/auth/kakao'">카카오 회원가입</button>
+        </div>
+
+        <div class="bottom-links">
+            <a id="loginLink" href="/member/logIn">로그인으로 돌아가기</a>
+            <a id="homeLink" href="/">메인으로</a>
+        </div>
+    </main>
+</body>
+</html>
