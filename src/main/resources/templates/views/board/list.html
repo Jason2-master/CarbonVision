@@ -16,9 +16,13 @@
 	.board-table th { border-top: 1px solid; }
 	.board-table td.title { padding: 0; text-align: left; }
 	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
+	.board-table tr.notice-row { background-color: #fff8e6; font-weight: bold; }
 	.board-empty { padding: 40px 0; }
 	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
 	.btn-write { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
+	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination a.active { font-weight: bold; }
 </style>
 </head>
 <body>
@@ -59,7 +63,7 @@
 			<tr th:if="${#lists.isEmpty(list)}">
 				<td colspan="6" class="board-empty">등록된 게시글이 없습니다.</td>
 			</tr>
-			<tr th:each="b : ${list}">
+			<tr th:each="b : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
 				<td th:text="${b.boardNo}">1</td>
 				<td th:switch="${b.categoryNo}">
 					<span th:case="1">공지</span>
@@ -79,8 +83,22 @@
 			</tr>
 		</tbody>
 	</table>
+
 	<div class="board-footer">
 		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
+	</div>
+
+	<div class="board-pagination" th:if="${maxPage > 0}">
+		<a th:if="${currentPage > 1}"
+		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">이전</a>
+
+		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
+		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
+
+		<a th:if="${currentPage < maxPage}"
+		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">다음</a>
 	</div>
 </body>
 </html>
