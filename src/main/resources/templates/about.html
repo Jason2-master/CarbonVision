@@ -101,30 +101,67 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
     background: #f6faf7;
     color: #333;
 }
 
-/* 상단 메뉴 */
+/* 상단 네비게이션 */
 header {
     background: white;
-    padding: 22px 10%;
+    padding: 18px 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 8px #0000000d;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
-header h2 {
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 20px;
     color: #218653;
+    text-decoration: none;
+}
+
+.logo span {
+    background: #218653;
+    color: white;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
 nav a {
     text-decoration: none;
-    color: #444;
-    margin-left: 25px;
-    font-weight: bold;
+    color: #555;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #218653;
+}
+
+.login-btn {
+    background: #218653;
+    color: white !important;
+    padding: 8px 18px;
+    border-radius: 20px;
 }
 
 /* 메인 소개 */
@@ -275,12 +312,32 @@ footer {
 <body>
 
 <header>
-    <h2>CarbonVision</h2>
+
+    <a th:href="@{/home}" class="logo">
+        <span>C</span> CarbonVision
+    </a>
 
     <nav>
-        <a href="/home">홈</a>
-        <a href="/about">서비스 소개</a>
+        <a th:href="@{/about}"
+           style="color:#218653; font-weight:bold;">
+            서비스 소개
+        </a>
+
+        <a th:href="@{/guide}">이용 안내</a>
+
+        <a th:href="@{/ranking}">랭킹·챌린지</a>
+
+        <a th:href="@{/notice}">공지사항</a>
+
+        <a th:href="@{/inquiry}">주요 문의</a>
+
+        <a th:href="@{/support}">고객센터</a>
+
+        <a th:href="@{/login}" class="login-btn">
+            로그인 &gt;
+        </a>
     </nav>
+
 </header>
 
 <!-- 메인 소개 -->
@@ -331,78 +388,9 @@ footer {
 
 </section>
 
-<!-- 02. 서비스 이용 안내 -->
-<section id="guide" style="margin-top:70px;">
-
-    <h2 class="section-title">02. CarbonVision이용 안내</h2>
-
-    <p class="section-desc">
-        CarbonVision은 다음과 같은 순서로 이용할 수 있습니다.
-    </p>
-
-    <div class="guide-list">
-
-        <div class="guide-step">
-            <div class="guide-number">1</div>
-            <h3>회원가입 및 로그인</h3>
-            <p>
-                회원가입 후 로그인하여
-                CarbonVision 서비스를 이용합니다.
-            </p>
-        </div>
-
-        <div class="guide-step">
-            <div class="guide-number">2</div>
-            <h3>고지서 업로드</h3>
-            <p>
-                전기요금 고지서 이미지
-                또는 PDF 파일을 등록합니다.
-            </p>
-        </div>
-
-        <div class="guide-step">
-            <div class="guide-number">3</div>
-            <h3>AI 이미지 분석</h3>
-            <p>
-                AI가 고지서에서 전력 사용량과
-                요금 정보를 추출합니다.
-            </p>
-        </div>
-
-        <div class="guide-step">
-            <div class="guide-number">4</div>
-            <h3>절감 여부 확인</h3>
-            <p>
-                이전 사용량과 비교하여
-                에너지 절감 결과를 확인합니다.
-            </p>
-        </div>
-
-        <div class="guide-step">
-            <div class="guide-number">5</div>
-            <h3>포인트 확인</h3>
-            <p>
-                포인트 지급 기준에 따라
-                절감 혜택을 확인합니다.
-            </p>
-        </div>
-		<div class="guide-step">
-            <div class="guide-number">6</div>
-            <h3>챌린지 참여</h3>
-            <p>
-                다양한 에너지 절약 챌린지에
-                참여하고 포인트를 획득합니다.
-            </p>
-        </div>
-    </div>
-
-</section>
-
-
-
     <!-- 03 주요 정보 및 통계 -->
     <section style="margin-top:65px;">
-        <h2 class="section-title">03. 주요 정보 및 통계</h2>
+        <h2 class="section-title">02. 주요 정보 및 통계</h2>
         <p class="section-desc">
             회원 활동과 에너지 절감 현황을 확인할 수 있습니다.
         </p>
@@ -427,7 +415,7 @@ footer {
 
     <!-- 04 기사 및 정보게시판 -->
     <section style="margin-top:65px;">
-        <h2 class="section-title">04. 기사 및 정보게시판</h2>
+        <h2 class="section-title">03. 기사 및 정보게시판</h2>
         <p class="section-desc">
             환경과 에너지에 관한 다양한 정보를 제공합니다.
         </p>
@@ -453,7 +441,7 @@ footer {
 
     <!-- 05 공지사항 및 FAQ -->
     <section style="margin-top:65px;">
-        <h2 class="section-title">05. 공지사항 및 FAQ</h2>
+        <h2 class="section-title">04. 공지사항 및 FAQ</h2>
         <p class="section-desc">
             서비스 이용에 필요한 안내와 자주 묻는 질문을 제공합니다.
         </p>
@@ -498,7 +486,7 @@ footer {
 
     <!-- 06 1:1 문의 -->
     <section style="margin-top:65px;">
-        <h2 class="section-title">06. 1:1 문의</h2>
+        <h2 class="section-title">05. 1:1 문의</h2>
         <p class="section-desc">
             서비스 이용 중 궁금한 점을 문의할 수 있습니다.
         </p>
