@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        #enrollPage {
+            width: 420px;
+            margin: 40px auto;
+        }
+
+        #enrollPage h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        #enrollForm {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-row,
+        .email-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .email-row {
+            align-items: center;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 36px;
+            padding: 0 8px;
+        }
+
+        .field input[type="file"] {
+            height: auto;
+            padding: 0;
+        }
+
+        .input-row input,
+        .email-row input,
+        .email-row select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .input-row button,
+        .email-row button {
+            flex-shrink: 0;
+            height: 36px;
+            padding: 0 12px;
+        }
+
+        #errorMsg {
+            margin: 0;
+            text-align: center;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-group button {
+            flex: 1;
+            height: 40px;
+        }
+    </style>
+</head>
+<body>
+    <main id="enrollPage">
+        <h1>회원가입</h1>
+        <form id="enrollForm" enctype="multipart/form-data">
+            <div class="field">
+                <label for="memberId">아이디</label>
+                <input type="text" id="memberId" name="memberId" maxlength="50" required>
+                <span id="idMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="memberPwd">비밀번호</label>
+                <input type="password" id="memberPwd" name="memberPwd"  required>
+                <span id="pwdMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="memberPwdConfirm">비밀번호 확인</label>
+                <input type="password" id="memberPwdConfirm"  required>
+                <span id="pwdConfirmMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="name">이름</label>
+                <input type="text" id="name" name="name" maxlength="20"  required>
+            </div>
+
+            <div class="field">
+                <label for="nickname">닉네임</label>
+                <input type="text" id="nickname" name="nickname" maxlength="30" required>
+                <span id="nicknameMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="emailId">이메일</label>
+                <div class="email-row">
+                    <input type="text" id="emailId" required>
+                    <span>@</span>
+                    <select id="emailDomain" name="emailDomain">
+                        <option value="naver.com">naver.com</option>
+                        <option value="gmail.com">gmail.com</option>
+                        <option value="daum.net">daum.net</option>
+                        <option value="kakao.com">kakao.com</option>
+                        <option value="direct">직접 입력</option>
+                    </select>
+                    <button type="button" id="sendEmailBtn">인증번호</button>
+                </div>
+                <input type="text" id="emailDomainDirect" placeholder="도메인 직접 입력" style="display: none;">
+                <input type="hidden" id="email" name="email">
+                <span id="emailMsg"></span>
+
+                <div class="input-row" id="emailVerifyBox" style="display: none;">
+                    <input type="text" id="verifyNum" placeholder="인증번호 입력" maxlength="6">
+                    <button type="button" id="verifyBtn">인증 확인</button>
+                </div>
+                <span id="verifyMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="phone">전화번호</label>
+                <input type="text" id="phone" name="phone"
+                       placeholder="'-' 없이 숫자만 입력 (예: 01012345678)"
+                       maxlength="11"
+                       pattern="[0-9]{10,11}"
+                       required>
+                <span id="phoneMsg"></span>
+            </div>
+
+            <div class="field">
+                <label for="profile">프로필 사진 (선택)</label>
+                <input type="file" id="profile" name="profile" accept="image/*">
+            </div>
+
+            <p id="errorMsg"></p>
+			
+			<th:block th:replace="~{common/agreement :: agreementBox}"></th:block>
+			
+            <div class="btn-group">
+                <button type="button" id="enrollBtn">가입하기</button>
+                <button type="button" id="cancelBtn" onclick="location.href='/'">취소</button>
+            </div>
+        </form>
+        
+    </main>
+    <script>
+    	const memberId = document.getElementById("memberId");
+    	const memberPwd = document.getElementById("memberPwd");
+    	const memberPwdConfirm = document.getElementById("memberPwdConfirm");
+    	const name = document.getElementById("name");
+    	const nickname = document.getElementById("nickname");
+    	const emailId = document.getElementById("emailId");
+    	const emailDomain = document.getElementById("emailDomain");
+    	const phone = document.getElementById("phone");
+    	const profile = document.getElementById("profile");
+    	
+    	window.addEventListener('load',()=>{
+    		memberId.addEventListener('focusout',()=>{
+				fetch(`/rest/member/id?memberId=${memberId.value.trim()}`)
+				.then(res=> res.json())
+				.then(data => console.log(data))
+				.catch(err=>console.log(err))
+    		})
+    		
+    		document.getElementById('enrollBtn').addEventListener("click", () => {
+    		    if (!enrollForm.reportValidity()) return; // required, pattern 검사 실행
+
+    		    // 이후 비밀번호 일치, 중복확인 여부 등 커스텀 검증 및 fetch 진행
+    		});
+    	
+    	
+    	});
+    	
+    </script>
+</body>
+</html>
