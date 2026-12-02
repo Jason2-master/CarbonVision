@@ -4,14 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.nio.file.Files;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -46,19 +44,33 @@ public class BoardController {
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
 			@RequestParam(value = "condition", required = false) String condition,
 			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "page", defaultValue = "1") int page,
 			Model model) {
 
-		Map<String, Object> params = new HashMap<>();
-		params.put("categoryNo", categoryNo);
-		params.put("condition", condition);
-		params.put("keyword", keyword);
+		int boardLimit = 10;
+		int pageLimit = 5;
 
-		List<Board> list = bService.selectBoardList(params);
+		int totalCount = bService.selectBoardCount(categoryNo, condition, keyword);
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
+		if (page < 1) page = 1;
+		if (page > maxPage) page = maxPage;
+
+		int startRow = (page - 1) * boardLimit + 1;
+		int endRow = page * boardLimit;
+
+		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
+		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
 
 		model.addAttribute("list", list);
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
+		model.addAttribute("currentPage", page);
+		model.addAttribute("maxPage", maxPage);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
 
 		return "list";
 	}
@@ -77,10 +89,13 @@ public class BoardController {
 	}
 
 	@GetMapping("write")
-	public String writeForm(HttpSession session) {
-		if (session.getAttribute("loginUser") == null) {
+	public String writeForm(HttpSession session, Model model) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
 			return "redirect:/member/logIn";
 		}
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		model.addAttribute("isAdmin", isAdmin);
 		return "write";
 	}
 
@@ -95,10 +110,22 @@ public class BoardController {
 			return "redirect:/member/logIn";
 		}
 
-		board.setMemberNo(loginUser.getMemberNo());
-		if (board.getIsNotice() == null) {
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+
+		if (!isAdmin) {
+			if (board.getCategoryNo() == 1) {
+				return "redirect:/board/list";
+			}
 			board.setIsNotice("N");
+		} else {
+			if (board.getCategoryNo() == 1 && "Y".equals(board.getIsNotice())) {
+				board.setIsNotice("Y");
+			} else {
+				board.setIsNotice("N");
+			}
 		}
+
+		board.setMemberNo(loginUser.getMemberNo());
 		if (board.getAllowComment() == null) {
 			board.setAllowComment("Y");
 		}
@@ -152,22 +179,25 @@ public class BoardController {
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedName)
 				.body(resource);
 	}
-	
+
 	@GetMapping("image")
 	public ResponseEntity<Resource> viewImage(@RequestParam("fileNo") long fileNo) throws IOException {
 		Attachment att = bService.selectAttachment(fileNo);
 		if (att == null) {
 			return ResponseEntity.notFound().build();
 		}
+
 		Path path = Paths.get(att.getFilePath(), att.getChangeName());
 		Resource resource = new FileSystemResource(path);
 		if (!resource.exists()) {
 			return ResponseEntity.notFound().build();
 		}
+
 		String contentType = Files.probeContentType(path);
 		if (contentType == null) {
 			contentType = "application/octet-stream";
 		}
+
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_TYPE, contentType)
 				.body(resource);
