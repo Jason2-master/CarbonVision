@@ -52,4 +52,38 @@ public class BoardService {
 	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, int startRow, int endRow) {
 		return bMapper.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
 	}
+	
+	public Board selectBoardOne(long boardNo) {
+		return bMapper.selectBoardDetail(boardNo);
+	}
+
+	@Transactional
+	public int updateBoard(Board board, List<Long> deleteFileNos, List<Attachment> newAttList) {
+		int result = bMapper.updateBoard(board);
+		if (result > 0) {
+			if (deleteFileNos != null) {
+				for (Long fileNo : deleteFileNos) {
+					if (fileNo != null) {
+						bMapper.deleteAttachment(fileNo, board.getBoardNo());
+					}
+				}
+			}
+			if (newAttList != null) {
+				for (Attachment att : newAttList) {
+					att.setRefNo(board.getBoardNo());
+					bMapper.insertAttachment(att);
+				}
+			}
+		}
+		return result;
+	}
+
+	@Transactional
+	public int deleteBoard(long boardNo) {
+		int result = bMapper.deleteBoard(boardNo);
+		if (result > 0) {
+			bMapper.deleteBoardAttachments(boardNo);
+		}
+		return result;
+	}
 }
