@@ -81,6 +81,19 @@
             flex: 1;
             height: 40px;
         }
+        
+        #profilePreviewBox {
+    display: none;
+    margin-top: 6px;
+}
+
+#profilePreview {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+}
     </style>
 </head>
 <body>
@@ -150,10 +163,13 @@
             </div>
 
             <div class="field">
-                <label for="profile">프로필 사진 (선택)</label>
-                <input type="file" id="profile" name="profile" accept="image/*">
-            </div>
-
+			    <label for="profile">프로필 사진 (선택)</label>
+			    <input type="file" id="profile" name="profile" accept="image/*">
+			    <div id="profilePreviewBox">
+			        <img id="profilePreview" src="" alt="프로필 미리보기">
+			    </div>
+			</div>
+			
             <p id="errorMsg"></p>
 			
 			<th:block th:replace="~{common/agreement :: agreementBox}"></th:block>
@@ -179,6 +195,8 @@
     	const verifyNum = document.getElementById('verifyNum');
     	const verifyMsg = document.getElementById('verifyMsg')
     	const verifyBtn = document.getElementById('verifyBtn');
+    	const profilePreviewBox = document.getElementById('profilePreviewBox');
+    	const profilePreview = document.getElementById('profilePreview');
     	let fullEmail;
     	let isIdValid = false;
     	let isPwdConfirmValid = false;
@@ -334,6 +352,27 @@
 			        verifyMsg.style.color = 'red';
 			    });
     			
+    		});
+    		
+    		phone.addEventListener('input', (e) => {
+    		    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    		});
+    		
+    		profile.addEventListener('change', (e) => {
+    		    const file = e.target.files && e.target.files[0];
+
+    		    const reader = new FileReader();
+    		    reader.onload = (e) => {
+    		        profilePreview.src = e.target.result;
+    		        profilePreviewBox.style.display = 'block';
+    		    };
+    		    reader.readAsDataURL(file);
+    		});
+    		
+    		profile.addEventListener('cancel', () => {
+    		    profile.value = '';
+    		    profilePreview.src = '';
+    		    profilePreviewBox.style.display = 'none';
     		});
     		
     		document.getElementById('enrollBtn').addEventListener('click', () => {
