@@ -22,5 +22,10 @@ public class Attachment {
 	private Date uploadDate;
 	private String fileStatus;
 	
-	
+	public boolean isImage() {
+		if (originalName == null) return false;
+		String lower = originalName.toLowerCase();
+		return lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+			|| lower.endsWith(".png") || lower.endsWith(".gif") || lower.endsWith(".webp");
+	}
 }

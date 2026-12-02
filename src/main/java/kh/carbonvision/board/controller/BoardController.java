@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.nio.file.Files;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -149,6 +150,26 @@ public class BoardController {
 		String encodedName = URLEncoder.encode(att.getOriginalName(), StandardCharsets.UTF_8).replace("+", "%20");
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedName)
+				.body(resource);
+	}
+	
+	@GetMapping("image")
+	public ResponseEntity<Resource> viewImage(@RequestParam("fileNo") long fileNo) throws IOException {
+		Attachment att = bService.selectAttachment(fileNo);
+		if (att == null) {
+			return ResponseEntity.notFound().build();
+		}
+		Path path = Paths.get(att.getFilePath(), att.getChangeName());
+		Resource resource = new FileSystemResource(path);
+		if (!resource.exists()) {
+			return ResponseEntity.notFound().build();
+		}
+		String contentType = Files.probeContentType(path);
+		if (contentType == null) {
+			contentType = "application/octet-stream";
+		}
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_TYPE, contentType)
 				.body(resource);
 	}
 }

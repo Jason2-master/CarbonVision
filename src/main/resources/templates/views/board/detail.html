@@ -27,12 +27,17 @@
 		</div>
 	</div>
 
-	<div class="detail-content" th:text="${board.boardContent}">내용</div>
+	<div class="detail-content">
+		<div th:text="${board.boardContent}">내용</div>
+		<div th:each="att : ${attList}" th:if="${att.image}" style="margin-top: 16px;">
+			<img th:src="@{/board/image(fileNo=${att.fileNo})}" th:alt="${att.originalName}" style="max-width: 100%; height: auto;">
+		</div>
+	</div>
 
-	<div class="detail-files" th:if="${!#lists.isEmpty(attList)}">
+	<div class="detail-files" th:if="${#lists.size(attList.?[!image]) > 0}">
 		<strong>첨부파일</strong>
 		<ul>
-			<li th:each="att : ${attList}">
+			<li th:each="att : ${attList}" th:if="${!att.image}">
 				<a th:href="@{/board/download(fileNo=${att.fileNo})}" th:text="${att.originalName}">파일명</a>
 			</li>
 		</ul>
