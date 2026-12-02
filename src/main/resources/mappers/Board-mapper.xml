@@ -35,5 +35,88 @@
 		</if>
 		 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
 	</select>
+	
+		<update id="updateViewCount" parameterType="long">
+		UPDATE BOARD
+		   SET VIEW_COUNT = VIEW_COUNT + 1
+		 WHERE BOARD_NO = #{boardNo}
+		   AND BOARD_STATUS = 'Y'
+	</update>
+
+	<select id="selectBoardDetail" parameterType="long" resultType="kh.carbonvision.board.vo.Board">
+		SELECT B.BOARD_NO,
+		       B.MEMBER_NO,
+		       B.BOARD_TITLE,
+		       B.BOARD_CONTENT,
+		       B.VIEW_COUNT,
+		       B.IS_NOTICE,
+		       B.CREATED_AT,
+		       B.UPDATE_AT,
+		       B.BOARD_STATUS,
+		       B.ALLOW_COMMENT,
+		       B.CATEGORY_NO,
+		       M.NICKNAME AS WRITER_NICKNAME
+		  FROM BOARD B
+		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+		 WHERE B.BOARD_NO = #{boardNo}
+		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<select id="selectAttachmentList" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
+		SELECT FILE_NO,
+		       REF_CATEGORY,
+		       REF_NO,
+		       ORIGINAL_NAME,
+		       CHANGE_NAME,
+		       FILE_PATH,
+		       UPLOAD_DATE,
+		       FILE_STATUS
+		  FROM ATTACHMENT
+		 WHERE REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+		   AND FILE_STATUS = 'Y'
+		 ORDER BY FILE_NO ASC
+	</select>
+
+	<select id="selectAttachment" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
+		SELECT FILE_NO,
+		       REF_CATEGORY,
+		       REF_NO,
+		       ORIGINAL_NAME,
+		       CHANGE_NAME,
+		       FILE_PATH,
+		       UPLOAD_DATE,
+		       FILE_STATUS
+		  FROM ATTACHMENT
+		 WHERE FILE_NO = #{fileNo}
+		   AND FILE_STATUS = 'Y'
+	</select>
+
+	<insert id="insertBoard" parameterType="kh.carbonvision.board.vo.Board">
+		<selectKey keyProperty="boardNo" resultType="long" order="BEFORE">
+			SELECT SEQ_BOARD_NO.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO BOARD (
+			BOARD_NO, MEMBER_NO, BOARD_TITLE, BOARD_CONTENT,
+			VIEW_COUNT, IS_NOTICE, CREATED_AT, UPDATE_AT,
+			BOARD_STATUS, ALLOW_COMMENT, CATEGORY_NO
+		) VALUES (
+			#{boardNo}, #{memberNo}, #{boardTitle}, #{boardContent},
+			0, #{isNotice}, SYSDATE, SYSDATE,
+			'Y', #{allowComment}, #{categoryNo}
+		)
+	</insert>
+
+	<insert id="insertAttachment" parameterType="kh.carbonvision.board.vo.Attachment">
+		INSERT INTO ATTACHMENT (
+			FILE_NO, REF_CATEGORY, REF_NO,
+			ORIGINAL_NAME, CHANGE_NAME, FILE_PATH,
+			UPLOAD_DATE, FILE_STATUS
+		) VALUES (
+			SEQ_ATTACHMENT_NO.NEXTVAL, 'BOARD', #{refNo},
+			#{originalName}, #{changeName}, #{filePath},
+			SYSDATE, 'Y'
+		)
+	</insert>
 
 </mapper>
