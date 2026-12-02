@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자료 수정 - CarbonVision</title>
+    <style>
+        :root {
+            --ink-primary: #222222;
+            --ink-secondary: #555555;
+            --ink-muted: #888888;
+            --surface-white: #ffffff;
+            --surface-soft: #f8f9fa;
+            --border-light: #e5e7eb;
+            --border-mid: #d4d7dd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-white);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .top-header {
+            width: 100%;
+            height: 76px;
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .nav-menu a.active {
+            color: var(--ink-primary);
+        }
+
+        .edit-container {
+            width: 100%;
+            max-width: 960px;
+            margin: 48px auto 96px;
+            padding: 0 24px;
+        }
+
+        .edit-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--ink-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-primary);
+            margin-bottom: 8px;
+        }
+
+        .required-mark {
+            color: #dc2626;
+            margin-left: 4px;
+        }
+
+        .category-pills {
+            display: inline-flex;
+            gap: 10px;
+        }
+
+        .category-pill {
+            height: 44px;
+            padding: 0 22px;
+            border: 1px solid var(--border-mid);
+            border-radius: 999px;
+            background: var(--surface-white);
+            color: var(--ink-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .category-pill.active {
+            background: var(--ink-primary);
+            border-color: var(--ink-primary);
+            color: var(--surface-white);
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            font-size: 15px;
+            color: var(--ink-primary);
+            background: var(--surface-white);
+        }
+
+        .form-input {
+            height: 46px;
+            padding: 0 14px;
+        }
+
+        .form-textarea {
+            min-height: 240px;
+            padding: 14px;
+            resize: vertical;
+        }
+
+        .current-file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 6px 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-mid);
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--ink-secondary);
+        }
+
+        .btn-remove-file {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--border-mid);
+            border-radius: 3px;
+            background: var(--surface-white);
+            color: var(--ink-primary);
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .btn-remove-file:hover {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+
+        .file-guide {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--ink-muted);
+        }
+
+        .file-guide.warn {
+            color: #dc2626;
+        }
+
+        .file-guide.selected {
+            color: var(--ink-secondary);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .btn-cancel {
+            height: 44px;
+            padding: 0 22px;
+            background: var(--surface-white);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            height: 44px;
+            padding: 0 24px;
+            background: var(--ink-primary);
+            color: var(--surface-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-inner">
+            <a th:href="@{/}" class="logo">CarbonVision</a>
+            <nav class="nav-menu">
+                <a th:href="@{/about}">서비스 소개</a>
+                <a th:href="@{/bill-analysis}">고지서 분석</a>
+                <a th:href="@{/usage-stats/view}">사용량 통계</a>
+                <a th:href="@{/info-board/list}" class="active">정보게시판</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="edit-container" th:if="${post != null}">
+        <h1 class="edit-title">정보게시판 자료 수정</h1>
+
+        <form id="editForm" th:action="@{/info-board/edit}" method="post" enctype="multipart/form-data">
+            <input type="hidden" id="resourceNo" name="resourceNo" th:value="${post.resourceNo}">
+
+            <div class="form-group">
+                <label class="form-label">분류<span class="required-mark">*</span></label>
+                <input type="hidden" id="category" name="category" th:value="${post.category}">
+                <div class="category-pills" role="group" aria-label="자료 분류 선택">
+                    <button type="button"
+                            class="category-pill"
+                            th:classappend="${post.category == 'POLICY'} ? ' active'"
+                            data-value="POLICY">정책 및 제도</button>
+                    <button type="button"
+                            class="category-pill"
+                            th:classappend="${post.category == 'GUIDE'} ? ' active'"
+                            data-value="GUIDE">에너지 절약 가이드</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="title" class="form-label">제목<span class="required-mark">*</span></label>
+                <input type="text" id="title" name="title" class="form-input" th:value="${post.title}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="content" class="form-label">내용<span class="required-mark">*</span></label>
+                <textarea id="content" name="content" class="form-textarea" th:text="${post.content}" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="uploadFile" class="form-label">첨부파일</label>
+                <div id="currentFileArea" th:if="${post.fileName != null and !#strings.isEmpty(post.fileName)}">
+                    <div class="current-file-chip">
+                        <span th:text="${post.fileName}">파일명</span>
+                        <button type="button" class="btn-remove-file" id="removeFileBtn" title="첨부파일 삭제" aria-label="첨부파일 삭제">×</button>
+                    </div>
+                </div>
+                <input type="file" id="uploadFile" name="uploadFile" class="form-file">
+                <p class="file-guide" id="fileGuide">첨부파일은 최대 20MB까지 등록할 수 있습니다.</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" th:onclick="|location.href='@{/info-board/list}'|">목록으로</button>
+                <button type="submit" class="btn-submit">수정완료</button>
+            </div>
+        </form>
+    </main>
+
+    <script th:inline="javascript">
+        const deleteFileUrl = /*[[@{/info-board/delete-file}]]*/ '/info-board/delete-file';
+        const MAX_FILE_SIZE = 20 * 1024 * 1024;
+        const DEFAULT_GUIDE_TEXT = '첨부파일은 최대 20MB까지 등록할 수 있습니다.';
+
+        const resourceNoInput = document.getElementById('resourceNo');
+        const categoryInput = document.getElementById('category');
+        const uploadFileInput = document.getElementById('uploadFile');
+        const fileGuideEl = document.getElementById('fileGuide');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const currentFileArea = document.getElementById('currentFileArea');
+
+        if (removeFileBtn) {
+            removeFileBtn.addEventListener('click', async () => {
+                if (!confirm('현재 첨부된 파일을 삭제하시겠습니까?')) {
+                    return;
+                }
+
+                const params = new URLSearchParams();
+                params.append('resourceNo', resourceNoInput.value);
+
+                try {
+                    const res = await fetch(deleteFileUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                        body: params.toString()
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        if (currentFileArea) {
+                            currentFileArea.remove();
+                        }
+                    } else {
+                        alert(data.message || '첨부파일 삭제에 실패했습니다.');
+                    }
+                } catch (err) {
+                    alert('첨부파일 삭제 중 오류가 발생했습니다.');
+                }
+            });
+        }
+
+        document.querySelectorAll('.category-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                categoryInput.value = btn.dataset.value;
+            });
+        });
+
+        uploadFileInput.addEventListener('change', () => {
+            const file = uploadFileInput.files[0];
+            fileGuideEl.classList.remove('warn', 'selected');
+
+            if (!file) {
+                fileGuideEl.textContent = DEFAULT_GUIDE_TEXT;
+                return;
+            }
+
+            if (file.size > MAX_FILE_SIZE) {
+                alert('첨부파일은 최대 20MB까지만 등록할 수 있습니다.');
+                uploadFileInput.value = '';
+                fileGuideEl.textContent = '최대 용량(20MB)을 초과했습니다. 20MB 이하 파일만 선택해주세요.';
+                fileGuideEl.classList.add('warn');
+            } else {
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+                fileGuideEl.textContent = `${DEFAULT_GUIDE_TEXT} (선택된 파일: ${sizeMb}MB)`;
+                fileGuideEl.classList.add('selected');
+            }
+        });
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            if (!categoryInput.value) {
+                e.preventDefault();
+                alert('분류를 반드시 선택해주세요.');
+                return;
+            }
+
+            const file = uploadFileInput.files[0];
+            if (file && file.size > MAX_FILE_SIZE) {
+                e.preventDefault();
+                alert('첨부파일은 최대 20MB까지만 등록할 수 있습니다.');
+                uploadFileInput.value = '';
+                fileGuideEl.classList.remove('selected');
+                fileGuideEl.classList.add('warn');
+                fileGuideEl.textContent = '최대 용량(20MB)을 초과했습니다. 20MB 이하 파일만 선택해주세요.';
+            }
+        });
+    </script>
+</body>
+</html>

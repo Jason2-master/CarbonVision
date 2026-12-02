@@ -16,4 +16,6 @@ public interface MemberMapper {
 	int checkEmail(String email);
 
 
+	int getTotalMemberCount();
+
 }

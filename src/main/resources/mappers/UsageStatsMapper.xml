@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kh.carbonvision.usagestats.model.mapper.UsageStatsMapper">
+
+    <select id="selectMonthlyUsageByYear" resultType="kh.carbonvision.usagestats.model.vo.UsageStatsVO">
+        SELECT
+            BA.MEMBER_NO         AS memberNo,
+            BA.USAGE_YM          AS usageYm,
+            BA.ENERGY_TYPE_NO    AS energyTypeNo,
+            ET.ENERGY_NAME       AS energyName,
+            SUM(BA.USAGE_AMOUNT) AS usageAmount
+        FROM BILL_ANALYSIS BA
+        JOIN ENERGY_TYPE ET
+          ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
+        WHERE BA.MEMBER_NO = #{memberNo}
+          AND BA.ANALYSIS_STATUS = 'Y'
+          AND SUBSTR(BA.USAGE_YM, 1, 4) = #{year}
+        GROUP BY
+            BA.MEMBER_NO,
+            BA.USAGE_YM,
+            BA.ENERGY_TYPE_NO,
+            ET.ENERGY_NAME
+        ORDER BY BA.USAGE_YM ASC, BA.ENERGY_TYPE_NO ASC
+    </select>
+
+    <select id="selectCompletedAnalyses" resultType="kh.carbonvision.usagestats.model.vo.UsageStatsVO">
+        SELECT
+            BA.ANALYSIS_NO    AS analysisNo,
+            BA.MEMBER_NO      AS memberNo,
+            BA.USAGE_YM       AS usageYm,
+            BA.ENERGY_TYPE_NO AS energyTypeNo,
+            ET.ENERGY_NAME    AS energyName,
+            BA.USAGE_AMOUNT   AS usageAmount
+        FROM BILL_ANALYSIS BA
+        JOIN ENERGY_TYPE ET
+          ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
+        WHERE BA.MEMBER_NO = #{memberNo}
+          AND BA.ANALYSIS_STATUS = 'Y'
+        ORDER BY BA.USAGE_YM ASC, BA.ENERGY_TYPE_NO ASC
+    </select>
+
+    <select id="countUsagePointHistory" resultType="int">
+        SELECT COUNT(*)
+          FROM POINT_HISTORY
+         WHERE MEMBER_NO = #{memberNo}
+           AND POINT_REASON = #{pointReason}
+           AND POINT_AMOUNT IS NOT NULL
+    </select>
+
+    <insert id="insertUsagePointHistory">
+        INSERT INTO POINT_HISTORY (
+            MEMBER_NO,
+            POINT_AMOUNT,
+            POINT_REASON,
+            POINT_DATE,
+            CHALLENGE_POINT
+        ) VALUES (
+            #{memberNo},
+            #{pointAmount},
+            #{pointReason},
+            SYSDATE,
+            NULL
+        )
+    </insert>
+
+    <insert id="insertChallengePointHistory">
+        INSERT INTO POINT_HISTORY (
+            MEMBER_NO,
+            POINT_AMOUNT,
+            POINT_REASON,
+            POINT_DATE,
+            CHALLENGE_POINT
+        ) VALUES (
+            #{memberNo},
+            NULL,
+            #{pointReason},
+            SYSDATE,
+            #{challengePoint}
+        )
+    </insert>
+
+    <select id="selectUsagePointSum" resultType="int">
+        SELECT NVL(SUM(POINT_AMOUNT), 0)
+          FROM POINT_HISTORY
+         WHERE MEMBER_NO = #{memberNo}
+    </select>
+
+    <select id="selectChallengePointSum" resultType="int">
+        SELECT NVL(SUM(CHALLENGE_POINT), 0)
+          FROM POINT_HISTORY
+         WHERE MEMBER_NO = #{memberNo}
+    </select>
+
+</mapper>

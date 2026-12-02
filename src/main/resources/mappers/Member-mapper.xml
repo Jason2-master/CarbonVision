@@ -18,4 +18,10 @@
 		from member
 		where email=#{email}
 	</select>
+	
+	<select id="getTotalMemberCount" resultType="_int">
+    SELECT COUNT(*)
+    FROM MEMBER
+    WHERE MEMBER_STATUS = 'Y'
+	</select>
 </mapper>

@@ -26,4 +26,7 @@ public class MemberService {
 		return mapper.checkEmail(email);
 	}
 
+	public int getTotalMemberCount() {
+	    return mapper.getTotalMemberCount();
+	}		
 }

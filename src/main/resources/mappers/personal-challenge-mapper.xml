@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.challenge.mapper.PersonalChallengeMapper">
+
+    <!-- 개인 챌린지 결과 매핑 -->
+    <resultMap id="personalChallengeResultMap"
+               type="kh.carbonvision.challenge.model.PersonalChallenge">
+        <id property="personalChallengeNo" column="PERSONAL_CHALLENGE_NO"/>
+        <result property="challengeName" column="CHALLENGE_NAME"/>
+        <result property="targetValue" column="TARGET_VALUE"/>
+        <result property="targetUnit" column="TARGET_UNIT"/>
+        <result property="startDate" column="START_DATE"/>
+        <result property="endDate" column="END_DATE"/>
+        <result property="achievedValue" column="ACHIEVED_VALUE"/>
+        <result property="achievedAmount" column="ACHIEVED_AMOUNT"/>
+        <result property="status" column="STATUS"/>
+        <result property="memberNo" column="MEMBER_NO"/>
+        <result property="energyTypeNo" column="ENERGY_TYPE_NO"/>
+    </resultMap>
+
+    <!-- 회원별 개인 챌린지 목록 조회 -->
+    <select id="selectPersonalChallengeList"
+            parameterType="int"
+            resultMap="personalChallengeResultMap">
+        SELECT PERSONAL_CHALLENGE_NO, CHALLENGE_NAME, TARGET_VALUE,
+               TARGET_UNIT, START_DATE, END_DATE, ACHIEVED_VALUE,
+               ACHIEVED_AMOUNT, STATUS, MEMBER_NO, ENERGY_TYPE_NO
+        FROM PERSONAL_CHALLENGE
+        WHERE MEMBER_NO = #{memberNo}
+        ORDER BY START_DATE DESC
+    </select>
+
+    <!-- 개인 챌린지 등록 -->
+    <insert id="insertPersonalChallenge"
+            parameterType="kh.carbonvision.challenge.model.PersonalChallenge">
+        INSERT INTO PERSONAL_CHALLENGE (
+            PERSONAL_CHALLENGE_NO, CHALLENGE_NAME, TARGET_VALUE,
+            TARGET_UNIT, START_DATE, END_DATE, STATUS,
+            MEMBER_NO, ENERGY_TYPE_NO
+        )
+        VALUES (
+            SEQ_PERSONAL_CHALLENGE_NO.NEXTVAL, #{challengeName},
+            #{targetValue}, #{targetUnit}, #{startDate},
+            #{endDate}, 'PROGRESS', #{memberNo}, #{energyTypeNo}
+        )
+    </insert>
+
+    <!-- 에너지 종류 결과 매핑 -->
+    <resultMap id="energyTypeResultMap"
+               type="kh.carbonvision.challenge.model.EnergyType">
+        <id property="energyTypeNo" column="ENERGY_TYPE_NO"/>
+        <result property="energyName" column="ENERGY_NAME"/>
+    </resultMap>
+
+    <!-- 에너지 종류 목록 조회 -->
+    <select id="selectEnergyTypeList"
+            resultMap="energyTypeResultMap">
+        SELECT ENERGY_TYPE_NO, ENERGY_NAME
+        FROM ENERGY_TYPE
+        ORDER BY ENERGY_TYPE_NO
+    </select>
+
+    <!-- 개인 챌린지 상세 조회 -->
+    <select id="selectPersonalChallenge"
+            resultMap="personalChallengeResultMap">
+        SELECT PERSONAL_CHALLENGE_NO, CHALLENGE_NAME, TARGET_VALUE,
+               TARGET_UNIT, START_DATE, END_DATE, ACHIEVED_VALUE,
+               ACHIEVED_AMOUNT, STATUS, MEMBER_NO, ENERGY_TYPE_NO
+        FROM PERSONAL_CHALLENGE
+        WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
+          AND MEMBER_NO = #{memberNo}
+    </select>
+
+    <!-- 개인 챌린지 수정 -->
+    <update id="updatePersonalChallenge"
+            parameterType="kh.carbonvision.challenge.model.PersonalChallenge">
+        UPDATE PERSONAL_CHALLENGE
+        SET CHALLENGE_NAME = #{challengeName},
+            TARGET_VALUE = #{targetValue},
+            TARGET_UNIT = #{targetUnit},
+            START_DATE = #{startDate},
+            END_DATE = #{endDate},
+            ENERGY_TYPE_NO = #{energyTypeNo}
+        WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
+          AND MEMBER_NO = #{memberNo}
+    </update>
+		
+    <!-- 개인 챌린지 삭제 -->
+    <delete id="deletePersonalChallenge">
+        DELETE FROM PERSONAL_CHALLENGE
+        WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
+          AND MEMBER_NO = #{memberNo}
+    </delete>
+	
+</mapper>
