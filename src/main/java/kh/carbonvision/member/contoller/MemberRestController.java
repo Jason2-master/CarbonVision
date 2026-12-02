@@ -98,8 +98,33 @@ public class MemberRestController {
 	}
 	
 	@PostMapping("verifyEmail")
-	public String verifyEmail() {
+	public String verifyEmail(@RequestParam("email") String email, 
+							  @RequestParam("code") String code,
+	        				  HttpSession session){
 		
-		return null;
+		String savedCode = (String) session.getAttribute("emailVerifyCode");
+	    String savedEmail = (String) session.getAttribute("targetEmail");
+	    Long expireAt = (Long) session.getAttribute("expireAt");
+	    
+	    if (savedCode == null || savedEmail == null || expireAt == null) {
+	        return "mismatch";
+	    }
+	    
+	    if (System.currentTimeMillis() > expireAt) {
+	        session.removeAttribute("emailVerifyCode");
+	        session.removeAttribute("targetEmail");
+	        session.removeAttribute("expireAt");
+	        return "expired";
+	    }
+	    
+	    if (!savedEmail.equals(email.trim())) {
+	        return "mismatch";
+	    }
+	    
+	    session.removeAttribute("emailVerifyCode");
+	    session.setAttribute("emailVerified", true);
+
+	    return "matched";
+	    
 	}
 }
