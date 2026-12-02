@@ -15,4 +15,8 @@ public class MemberService {
 	public Member logIn(Member m) {
 		return mapper.logIn(m);
 	}
+
+	public int idCheck(String memberId) {
+		return mapper.idCheck(memberId);
+	}
 }

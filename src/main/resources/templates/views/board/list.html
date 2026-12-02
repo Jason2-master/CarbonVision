@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>커뮤니티 게시판</title>
+<style>
+	body { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+	h1 { border-bottom: 2px solid; padding-bottom: 12px; }
+	.board-toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; gap: 12px; flex-wrap: wrap; }
+	.board-categories { display: flex; gap: 8px; }
+	.board-categories a { padding: 7px 14px; border: 1px solid; border-radius: 20px; text-decoration: none; }
+	.board-search { display: flex; gap: 6px; }
+	.board-search select, .board-search input, .board-search button { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
+	.board-table th { border-top: 1px solid; }
+	.board-table td.title { padding: 0; text-align: left; }
+	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
+	.board-empty { padding: 40px 0; }
+	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+	.btn-write { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+</style>
+</head>
+<body>
+	<h1>커뮤니티 게시판 - CarbonVision</h1>
+
+	<div class="board-toolbar">
+		<div class="board-categories">
+			<a th:href="@{/board/list}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
+			<a th:href="@{/board/list(categoryNo=1)}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
+			<a th:href="@{/board/list(categoryNo=2)}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
+			<a th:href="@{/board/list(categoryNo=3)}" th:classappend="${categoryNo == 3} ? 'active'">절약팁</a>
+		</div>
+
+		<form class="board-search" th:action="@{/board/list}" method="get">
+			<input type="hidden" name="categoryNo" th:value="${categoryNo}">
+			<select name="condition">
+				<option value="title" th:selected="${condition == 'title'}">제목</option>
+				<option value="content" th:selected="${condition == 'content'}">내용</option>
+				<option value="writer" th:selected="${condition == 'writer'}">작성자</option>
+			</select>
+			<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+			<button type="submit">검색</button>
+		</form>
+	</div>
+
+	<table class="board-table">
+		<thead>
+			<tr>
+				<th style="width: 70px;">번호</th>
+				<th style="width: 100px;">카테고리</th>
+				<th>제목</th>
+				<th style="width: 120px;">작성자</th>
+				<th style="width: 120px;">작성일</th>
+				<th style="width: 80px;">조회수</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:if="${#lists.isEmpty(list)}">
+				<td colspan="6" class="board-empty">등록된 게시글이 없습니다.</td>
+			</tr>
+			<tr th:each="b : ${list}">
+				<td th:text="${b.boardNo}">1</td>
+				<td th:switch="${b.categoryNo}">
+					<span th:case="1">공지</span>
+					<span th:case="2">자유</span>
+					<span th:case="3">절약팁</span>
+					<span th:case="*" th:text="${b.categoryNo}">기타</span>
+				</td>
+				<td class="title">
+					<a th:href="@{/board/detail(boardNo=${b.boardNo})}">
+						<span th:if="${b.isNotice == 'Y'}">[공지]</span>
+						<span th:text="${b.boardTitle}">제목</span>
+					</a>
+				</td>
+				<td th:text="${b.writerNickname}">작성자</td>
+				<td th:text="${b.createdAt}">2026-12-01</td>
+				<td th:text="${b.viewCount}">0</td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="board-footer">
+		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
+	</div>
+</body>
+</html>

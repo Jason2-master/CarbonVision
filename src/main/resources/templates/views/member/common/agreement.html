@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <section id="agreementBox" th:fragment="agreementBox">
+        <style>
+            #agreementBox {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 8px;
+                padding: 12px 0;
+            }
+
+            .agree-all {
+                padding-bottom: 10px;
+            }
+
+            .agree-list {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .agree-row {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .agree-label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            #agreementBox input[type="checkbox"] {
+                width: 16px;
+                height: 16px;
+                margin: 0;
+                flex-shrink: 0;
+            }
+
+            .agree-detail {
+                padding-left: 24px;
+            }
+
+            .agree-content {
+                max-height: 100px;
+                overflow-y: auto;
+                margin-top: 6px;
+                padding: 8px;
+            }
+
+            #agreeMsg {
+                margin: 0;
+            }
+        </style>
+
+        <div class="agree-all">
+            <label class="agree-label">
+                <input type="checkbox" id="agreeAll">
+                <span>약관 전체 동의</span>
+            </label>
+        </div>
+
+        <hr style="width: 100%; margin: 0;">
+
+        <div class="agree-list">
+            <!-- OVER_14_AGREE -->
+            <div class="agree-row">
+                <label class="agree-label">
+                    <input type="checkbox" id="over14Agree" name="over14Agree" value="Y" class="agree-item agree-required" required>
+                    <span>[필수] 만 14세 이상입니다.</span>
+                </label>
+            </div>
+
+            <!-- TERMS_AGREE -->
+            <div class="agree-row">
+                <label class="agree-label">
+                    <input type="checkbox" id="termsAgree" name="termsAgree" value="Y" class="agree-item agree-required" required>
+                    <span>[필수] 서비스 이용약관 동의</span>
+                </label>
+                <details class="agree-detail">
+                    <summary>내용 보기</summary>
+                    <div class="agree-content">
+                        서비스 이용약관 내용이 들어갈 영역입니다.
+                    </div>
+                </details>
+            </div>
+
+            <!-- PRIVACY_AGREE -->
+            <div class="agree-row">
+                <label class="agree-label">
+                    <input type="checkbox" id="privacyAgree" name="privacyAgree" value="Y" class="agree-item agree-required" required>
+                    <span>[필수] 개인정보 수집 및 이용 동의</span>
+                </label>
+                <details class="agree-detail">
+                    <summary>내용 보기</summary>
+                    <div class="agree-content">
+                        개인정보 수집 및 이용 동의 내용이 들어갈 영역입니다.
+                    </div>
+                </details>
+            </div>
+
+            <!-- THIRD_PARTY_AGREE -->
+            <div class="agree-row">
+                <label class="agree-label">
+                    <input type="checkbox" id="thirdPartyAgree" name="thirdPartyAgree" value="Y" class="agree-item agree-required" required>
+                    <span>[필수] 개인정보 제3자 제공 동의</span>
+                </label>
+                <details class="agree-detail">
+                    <summary>내용 보기</summary>
+                    <div class="agree-content">
+                        개인정보 제3자 제공(외부 AI 분석 등) 동의 내용이 들어갈 영역입니다.
+                    </div>
+                </details>
+            </div>
+
+            <!-- MARKETING_AGREE -->
+            <div class="agree-row">
+                <label class="agree-label">
+                    <input type="checkbox" id="marketingAgree" name="marketingAgree" value="Y" class="agree-item">
+                    <span>[선택] 마케팅 정보 수신 동의</span>
+                </label>
+                <details class="agree-detail">
+                    <summary>내용 보기</summary>
+                    <div class="agree-content">
+                        마케팅 및 이벤트 알림 수신 동의 내용이 들어갈 영역입니다.
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        
+        <script>
+	        window.addEventListener("load", () => {
+	            const agreeAll = document.getElementById("agreeAll");
+	            const agreeItems = document.querySelectorAll(".agree-item");
+	            const agreeMsg = document.getElementById("agreeMsg");
+	
+	            // 1. 전체 동의 체크/해제 -> 개별 약관 전부 동기화
+	            agreeAll.addEventListener("change", (e) => {
+	                agreeItems.forEach((item) => {
+	                    item.checked = e.target.checked;
+	                });
+	            });
+	
+	            // 2. 개별 약관 체크/해제 -> 모두 체크됐을 때만 전체 동의 체크
+	            agreeItems.forEach((item) => {
+	                item.addEventListener("change", () => {
+	                    const isAllChecked = Array.from(agreeItems).every((cb) => cb.checked);
+	                    agreeAll.checked = isAllChecked;
+	                });
+	            });
+	        });
+    	</script>
+    </section>
+</body>
+</html>

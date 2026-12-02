@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>게시글 작성</title>
+<style>
+	body { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+	h1 { border-bottom: 2px solid; padding-bottom: 12px; }
+	.form-row { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+	.form-row input[type="text"], .form-row select, .form-row textarea { padding: 8px 10px; border: 1px solid; border-radius: 4px; width: 100%; box-sizing: border-box; }
+	.form-row textarea { min-height: 260px; resize: vertical; }
+	.file-list { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
+	.file-list li { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border: 1px solid; border-radius: 4px; }
+	.form-options { display: flex; gap: 16px; margin-bottom: 20px; }
+	.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+	.form-actions a, .form-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+</style>
+</head>
+<body>
+	<h1>게시글 작성</h1>
+
+	<form th:action="@{/board/write}" method="post" enctype="multipart/form-data">
+		<div class="form-row">
+			<label for="categoryNo">카테고리</label>
+			<select id="categoryNo" name="categoryNo" required>
+				<option value="2">자유</option>
+				<option value="3">절약팁</option>
+				<option value="1">공지</option>
+			</select>
+		</div>
+
+		<div class="form-row">
+			<label for="boardTitle">제목</label>
+			<input type="text" id="boardTitle" name="boardTitle" required placeholder="제목을 입력하세요">
+		</div>
+
+		<div class="form-row">
+			<label for="boardContent">내용</label>
+			<textarea id="boardContent" name="boardContent" required placeholder="내용을 입력하세요"></textarea>
+		</div>
+
+		<div class="form-row">
+			<label for="files">파일 첨부</label>
+			<input type="file" id="files" name="files" multiple>
+			<ul id="fileList" class="file-list"></ul>
+		</div>
+
+		<div class="form-options">
+			<label><input type="checkbox" name="isNotice" value="Y"> 공지사항으로 등록</label>
+			<label><input type="checkbox" name="allowComment" value="Y" checked> 댓글 허용</label>
+		</div>
+
+		<div class="form-actions">
+			<a th:href="@{/board/list}">취소</a>
+			<button type="submit">등록</button>
+		</div>
+	</form>
+
+	<script>
+		const fileInput = document.getElementById("files");
+		const fileListEl = document.getElementById("fileList");
+		const selectedFiles = new DataTransfer();
+		const maxFileSize = 20 * 1024 * 1024;
+		const maxTotalSize = 50 * 1024 * 1024;
+
+		function renderFileList() {
+			fileListEl.innerHTML = "";
+			Array.from(selectedFiles.files).forEach((file, idx) => {
+				const li = document.createElement("li");
+				const nameSpan = document.createElement("span");
+				nameSpan.textContent = file.name;
+
+				const removeBtn = document.createElement("button");
+				removeBtn.type = "button";
+				removeBtn.textContent = "삭제";
+				removeBtn.addEventListener("click", () => {
+					const next = new DataTransfer();
+					Array.from(selectedFiles.files).forEach((f, i) => {
+						if (i !== idx) next.items.add(f);
+					});
+					selectedFiles.items.clear();
+					Array.from(next.files).forEach((f) => selectedFiles.items.add(f));
+					fileInput.files = selectedFiles.files;
+					renderFileList();
+				});
+
+				li.appendChild(nameSpan);
+				li.appendChild(removeBtn);
+				fileListEl.appendChild(li);
+			});
+		}
+
+		fileInput.addEventListener("change", function () {
+			let currentTotal = Array.from(selectedFiles.files).reduce((sum, f) => sum + f.size, 0);
+
+			for (const file of fileInput.files) {
+				if (file.size > maxFileSize) {
+					setTimeout(() => {
+						alert("파일 하나당 최대 20MB까지만 첨부할 수 있습니다.");
+					}, 100);
+					continue;
+				}
+				if (currentTotal + file.size > maxTotalSize) {
+					setTimeout(() => {
+						alert("첨부파일 전체 합계는 50MB를 넘길 수 없습니다.");
+					}, 100);
+					break;
+				}
+				const exists = Array.from(selectedFiles.files).some(
+					(f) => f.name === file.name && f.size === file.size
+				);
+				if (!exists) {
+					selectedFiles.items.add(file);
+					currentTotal += file.size;
+				}
+			}
+
+			fileInput.files = selectedFiles.files;
+			renderFileList();
+		});
+	</script>
+</body>
+</html>
