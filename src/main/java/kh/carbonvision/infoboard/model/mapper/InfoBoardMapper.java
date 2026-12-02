@@ -5,9 +5,9 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import kh.carbonvision.infoboard.model.vo.Attachment;
 import kh.carbonvision.infoboard.model.vo.InfoBoard;
 
-import kh.carbonvision.infoboard.model.vo.Attachment;
 @Mapper
 public interface InfoBoardMapper {
     List<InfoBoard> selectInfoBoardList();
@@ -19,4 +19,5 @@ public interface InfoBoardMapper {
     int insertAttachment(Attachment attachment);
     Attachment selectAttachmentByRef(@Param("refCategory") String refCategory, @Param("refNo") int refNo);
     int deleteAttachmentByRef(@Param("refCategory") String refCategory, @Param("refNo") int refNo);
+    int updateInfoBoard(InfoBoard board);
 }
