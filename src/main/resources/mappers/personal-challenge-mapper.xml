@@ -94,5 +94,34 @@
         WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
           AND MEMBER_NO = #{memberNo}
     </delete>
+
+    <select id="selectBillUsage" resultType="java.math.BigDecimal">
+        SELECT SUM(USAGE_AMOUNT)
+        FROM BILL_ANALYSIS
+        WHERE MEMBER_NO = #{memberNo}
+          AND ENERGY_TYPE_NO = #{energyTypeNo}
+          AND USAGE_YM = #{usageYm}
+          AND ANALYSIS_STATUS = 'Y'
+    </select>
+
+    <update id="updateChallengeResult"
+            parameterType="kh.carbonvision.challenge.model.PersonalChallenge">
+        UPDATE PERSONAL_CHALLENGE
+        SET STATUS = #{status},
+            ACHIEVED_VALUE = #{achievedValue},
+            ACHIEVED_AMOUNT = #{achievedAmount}
+        WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
+          AND MEMBER_NO = #{memberNo}
+          AND STATUS = 'PROGRESS'
+    </update>
+
+    <insert id="insertChallengePoint">
+        INSERT INTO POINT_HISTORY (
+            MEMBER_NO, CHALLENGE_POINT, POINT_REASON, POINT_DATE
+        )
+        VALUES (
+            #{memberNo}, #{point}, #{reason}, SYSDATE
+        )
+    </insert>
 	
 </mapper>

@@ -52,7 +52,7 @@
                 <td th:text="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}"></td>
                 <td th:text="${challenge.achievedValue}"></td>
                 <td th:text="${challenge.achievedAmount}"></td>
-                <td th:text="${challenge.status}"></td>
+                <td th:text="${challenge.status == 'SUCCESS' ? '성공' : (challenge.status == 'FAIL' ? '실패' : '진행 중')}"></td>
 
                 <!-- 수정 버튼 -->
                 <td>
