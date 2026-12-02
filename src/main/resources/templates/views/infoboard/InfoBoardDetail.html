@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:with="isAdmin=${session.loginMember != null and session.loginMember.role == 'ADMIN'}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title} + ' - CarbonVision'">게시글 상세 - CarbonVision</title>
+    <style>
+        :root {
+            --ink-primary: #222222;
+            --ink-secondary: #555555;
+            --ink-muted: #888888;
+            --surface-white: #ffffff;
+            --surface-soft: #f8f9fa;
+            --border-light: #e5e7eb;
+            --border-mid: #d4d7dd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-white);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .top-header {
+            width: 100%;
+            height: 76px;
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .nav-menu a.active {
+            color: var(--ink-primary);
+        }
+
+        .sub-banner {
+            width: 100%;
+            height: 180px;
+            background-color: var(--surface-soft);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sub-banner-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px;
+        }
+
+        .sub-banner h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb span.current {
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        .detail-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 48px auto 100px;
+            padding: 0 24px;
+        }
+
+        .detail-box {
+            border-top: 2px solid var(--ink-primary);
+            border-bottom: 1px solid var(--border-mid);
+        }
+
+        .detail-header {
+            padding: 28px 20px;
+            border-bottom: 1px solid var(--border-light);
+            background-color: var(--surface-soft);
+        }
+
+        .detail-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 12px;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--ink-muted);
+        }
+
+        .detail-file-row {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--ink-secondary);
+        }
+
+        .file-label {
+            font-weight: 600;
+            color: var(--ink-primary);
+            min-width: 70px;
+        }
+
+        .file-download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border: 1px solid var(--border-mid);
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--ink-primary);
+            background-color: var(--surface-white);
+            cursor: pointer;
+        }
+
+        .file-download-btn:hover {
+            background-color: var(--surface-soft);
+        }
+
+        .detail-body {
+            padding: 36px 20px;
+            min-height: 260px;
+            font-size: 15px;
+            color: var(--ink-secondary);
+            white-space: pre-line;
+            line-height: 1.8;
+        }
+
+        .bottom-actions {
+            margin-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-dark {
+            height: 40px;
+            padding: 0 22px;
+            background-color: var(--ink-primary);
+            color: var(--surface-white);
+            border: 1px solid var(--ink-primary);
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-dark:hover {
+            background-color: #3f3f46;
+        }
+
+        .btn-outline {
+            height: 40px;
+            padding: 0 18px;
+            background-color: var(--surface-white);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border-mid);
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--surface-soft);
+            color: var(--ink-primary);
+        }
+
+        .admin-btns {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-inner">
+            <a th:href="@{/}" class="logo">CarbonVision</a>
+            <nav class="nav-menu">
+                <a th:href="@{/about}">서비스 소개</a>
+                <a th:href="@{/bill-analysis}">고지서 분석</a>
+                <a th:href="@{/usage-stats/view}">사용량 통계</a>
+                <a th:href="@{/info-board/list}" class="active">정보게시판</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="sub-banner">
+        <div class="sub-banner-inner">
+            <h1>정보게시판</h1>
+            <div class="breadcrumb">
+                <a th:href="@{/}">홈</a>
+                <span>·</span>
+                <span>자료실</span>
+                <span>·</span>
+                <span class="current">상세보기</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="detail-container">
+        <div class="detail-box">
+            <div class="detail-header">
+                <div class="detail-title" th:text="${post.title}">게시글 제목</div>
+                <div class="detail-meta">
+                    <span>번호: <strong th:text="${post.resourceNo}">107</strong></span>
+                    <span>작성일: <strong th:text="${post.regDate}">2026-11-24</strong></span>
+                    <span>조회수: <strong th:text="${post.viewCount}">290</strong></span>
+                </div>
+            </div>
+
+            <div class="detail-file-row">
+                <span class="file-label">첨부파일</span>
+                <button type="button"
+                        class="file-download-btn"
+                        th:if="${post.fileName != null and !#strings.isEmpty(post.fileName)}"
+                        th:data-resource-no="${post.resourceNo}"
+                        th:data-file-name="${post.fileName}"
+                        onclick="confirmDownload(this)">
+                    <span th:text="${post.fileName}">겨울철_에너지_절약_가이드.pdf</span>
+                </button>
+                <span th:if="${post.fileName == null or #strings.isEmpty(post.fileName)}"
+                      style="color: var(--ink-muted);">첨부파일 없음</span>
+            </div>
+
+            <div class="detail-body" th:text="${post.content}">
+                게시글 본문 내용
+            </div>
+        </div>
+
+        <div class="bottom-actions">
+            <a th:href="@{/info-board/list}" class="btn-dark">목록으로</a>
+
+            <div class="admin-btns" th:if="${isAdmin}">
+                <button type="button" class="btn-outline"
+                        th:onclick="|location.href='/info-board/edit?resourceNo=' + ${post.resourceNo}|">수정</button>
+                <button type="button" class="btn-outline"
+                        th:onclick="|if(confirm('삭제하시겠습니까?')) location.href='/info-board/delete?resourceNo=' + ${post.resourceNo}|">삭제</button>
+            </div>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        const downloadBaseUrl = /*[[@{/info-board/download}]]*/ '/info-board/download';
+
+        function confirmDownload(btn) {
+            const resourceNo = btn.dataset.resourceNo;
+            const fileName = btn.dataset.fileName || '첨부파일';
+
+            const isConfirmed = confirm(`'${fileName}' 파일을 다운로드하시겠습니까?`);
+            if (!isConfirmed) {
+                return;
+            }
+
+            // 현재 페이지를 벗어나지 않고 숨김 iframe 또는 링크로 다운로드 트리거
+            const link = document.createElement('a');
+            link.href = `${downloadBaseUrl}?resourceNo=${encodeURIComponent(resourceNo)}`;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+</html>
