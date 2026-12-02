@@ -12,4 +12,10 @@
 		from member
 		where memberId=#{memberId}
 	</select>
+	
+	<select id="getTotalMemberCount" resultType="_int">
+    SELECT COUNT(*)
+    FROM MEMBER
+    WHERE MEMBER_STATUS = 'Y'
+	</select>
 </mapper>

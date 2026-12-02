@@ -11,4 +11,6 @@ public interface MemberMapper {
 
 	int idCheck(String memberId);
 
+	int getTotalMemberCount();
+
 }
