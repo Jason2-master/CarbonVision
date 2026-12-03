@@ -75,6 +75,7 @@ public class BoardController {
 		}
 
 		model.addAttribute("list", list);
+		model.addAttribute("totalCount", totalCount);
 		model.addAttribute("bestList", bestList);
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);

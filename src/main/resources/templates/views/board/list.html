@@ -119,8 +119,8 @@
 			<tr th:if="${#lists.isEmpty(list)}">
 				<td colspan="7" class="board-empty">등록된 게시글이 없습니다.</td>
 			</tr>
-			<tr th:each="b : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
-				<td th:text="${b.boardNo}">1</td>
+			<tr th:each="b, stat : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
+			<td th:text="${b.isNotice == 'Y'} ? '공지' : ${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
 				<td th:switch="${b.categoryNo}">
 					<span th:case="1">공지</span>
 					<span th:case="2">자유</span>
