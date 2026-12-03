@@ -25,6 +25,6 @@ public class Board {
 	private String allowComment;
 	private int categoryNo;
 
-	// 조인해서 화면에 보여줄 작성자 닉네임
 	private String writerNickname;
+	private int likeCount;
 }

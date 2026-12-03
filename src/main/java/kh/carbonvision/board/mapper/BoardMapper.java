@@ -34,8 +34,14 @@ public interface BoardMapper {
 			@Param("endRow") int endRow
 		);
 		
-	int updateBoard(Board board);
-	int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);
-	int deleteBoard(@Param("boardNo") long boardNo);
-	int deleteBoardAttachments(@Param("boardNo") long boardNo);		
+		List<Board> selectBestBoardList();
+		int checkBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+		int insertBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+		int deleteBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+		int selectLikeCount(long boardNo);
+
+		int updateBoard(Board board);
+		int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);
+		int deleteBoard(@Param("boardNo") long boardNo);
+		int deleteBoardAttachments(@Param("boardNo") long boardNo);
 }
