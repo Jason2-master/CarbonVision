@@ -5,6 +5,7 @@ import java.util.HashMap;
 import org.apache.ibatis.annotations.Mapper;
 
 import kh.carbonvision.member.model.vo.Member;
+import kh.carbonvision.member.model.vo.MemberAgreement;
 
 @Mapper
 public interface MemberMapper {
@@ -17,5 +18,9 @@ public interface MemberMapper {
 
 
 	int getTotalMemberCount();
+
+	int insertMember(Member m);
+
+	int insertMemberAgreement(MemberAgreement ma);
 
 }
