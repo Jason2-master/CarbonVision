@@ -8,11 +8,11 @@
   <style>
     :root {
       --bg-body: #ffffff;
-      --bg-hero: #f4f5f7;
-      --text-main: #18181b;
-      --text-sub: #71717a;
-      --text-muted: #a1a1aa;
-      --border-light: #e4e4e7;
+      --bg-hero: #f8f9fa;
+      --text-main: #222222;
+      --text-sub: #555555;
+      --text-muted: #888888;
+      --border-light: #e5e7eb;
       --border-dark: #18181b;
       --btn-black: #1c1c1e;
       --btn-black-hover: #323236;
@@ -30,6 +30,7 @@
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
       background-color: var(--bg-body);
       color: var(--text-main);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -38,17 +39,19 @@
       color: inherit;
     }
 
-    /* 상단 GNB */
     .gnb {
       width: 100%;
+      height: 76px;
       background: #ffffff;
-      border-bottom: 1px solid #f1f1f3;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .gnb-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      height: 76px;
+      width: 100%;
+      max-width: 1200px;
       padding: 0 24px;
       display: flex;
       align-items: center;
@@ -56,47 +59,49 @@
     }
 
     .logo {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.5px;
       color: var(--text-main);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #52525b;
+      gap: 36px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-sub);
     }
 
-    .nav-links a:hover {
-      color: var(--text-main);
-    }
-
+    .nav-links a:hover,
     .nav-links a.active {
       color: var(--text-main);
-      font-weight: 700;
+      font-weight: 600;
     }
 
-    /* 히어로 타이틀 영역 */
     .hero {
       width: 100%;
+      height: 220px;
       background-color: var(--bg-hero);
-      padding: 54px 24px 66px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .hero-inner {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 24px 20px;
       margin: 0 auto;
     }
 
     .hero-title {
-      margin: 0 0 12px;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
       color: var(--text-main);
     }
 
@@ -105,7 +110,7 @@
       align-items: center;
       gap: 8px;
       font-size: 13px;
-      color: var(--text-sub);
+      color: var(--text-muted);
     }
 
     .breadcrumb strong {
@@ -113,16 +118,19 @@
       font-weight: 600;
     }
 
-    /* 메인 컨테이너 & 플로팅 캡슐 탭 */
     .main-wrap {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 0 24px 90px;
     }
 
     .floating-bar {
-      margin-top: -28px;
-      margin-bottom: 36px;
+      width: 100%;
+      margin: -34px auto 36px;
+      padding: 0;
+      position: relative;
+      z-index: 10;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -133,23 +141,24 @@
     .capsule-tabs {
       display: inline-flex;
       align-items: center;
-      background: #ffffff;
-      border-radius: 999px;
-      padding: 6px 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-      border: 1px solid #f0f0f2;
+      background: var(--bg-body);
+      border: 1px solid var(--border-light);
+      border-radius: 50px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      padding: 18px 16px;
+      flex-wrap: wrap;
     }
 
     .capsule-tab {
+      background: none;
       border: none;
-      background: transparent;
-      padding: 10px 22px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
-      color: var(--text-sub);
+      color: var(--text-muted);
+      padding: 4px 28px;
       cursor: pointer;
       position: relative;
-      transition: color 0.15s ease;
+      transition: color 0.2s;
     }
 
     .capsule-tab + .capsule-tab::before {
@@ -160,7 +169,7 @@
       transform: translateY(-50%);
       width: 1px;
       height: 14px;
-      background-color: #e4e4e7;
+      background-color: var(--border-light);
     }
 
     .capsule-tab:hover {
@@ -172,7 +181,6 @@
       font-weight: 700;
     }
 
-    /* 연도 선택 컨트롤 */
     .year-controls {
       display: flex;
       align-items: center;
@@ -211,7 +219,6 @@
       background-color: var(--btn-black-hover);
     }
 
-    /* 비로그인 및 기준 출처 안내 배너 */
     .guest-banner {
       display: none;
       margin-bottom: 18px;
@@ -233,7 +240,6 @@
       color: var(--text-sub);
     }
 
-    /* 상단 요약 + 우측 끝 내 포인트 적립현황 레이아웃 */
     .overview-row {
       display: grid;
       grid-template-columns: 1fr 300px;
@@ -283,7 +289,6 @@
       color: var(--text-muted);
     }
 
-    /* 우측 끝 내 포인트 적립현황 카드 */
     .point-panel {
       border-top: 2px solid var(--border-dark);
       border-bottom: 1px solid var(--border-light);
@@ -349,7 +354,6 @@
       color: #15803d;
     }
 
-    /* 에너지원별 섹션 */
     .energy-block {
       margin-bottom: 52px;
     }
@@ -419,7 +423,6 @@
       padding: 12px 4px 20px;
     }
 
-    /* 미니멀 표 */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -493,7 +496,6 @@
 </head>
 <body>
 
-  <!-- 상단 네비게이션 -->
   <header class="gnb">
     <div class="gnb-inner">
       <a class="logo" th:href="@{/}">CarbonVision</a>
@@ -506,7 +508,6 @@
     </div>
   </header>
 
-  <!-- 히어로 타이틀 -->
   <section class="hero">
     <div class="hero-inner">
       <h1 class="hero-title">사용량 통계</h1>
@@ -520,9 +521,7 @@
     </div>
   </section>
 
-  <!-- 메인 콘텐츠 -->
   <main class="main-wrap">
-    <!-- 플로팅 캡슐 탭 + 연도 조회 -->
     <div class="floating-bar">
       <div class="capsule-tabs" role="tablist" aria-label="에너지 종류 필터">
         <button type="button" class="capsule-tab active" data-filter="all">전체보기</button>
@@ -541,17 +540,14 @@
       </div>
     </div>
 
-    <!-- 비로그인 상태 안내 -->
     <div id="guestBanner" class="guest-banner">
       현재 비로그인 상태이므로 사용량 데이터가 표시되지 않습니다. 로그인 후 회원님의 고지서 사용량 통계를 확인할 수 있습니다.
     </div>
 
-    <!-- 기준 사용량 및 포인트 안내 -->
     <div class="baseline-info">
       <strong>기준 및 포인트 안내:</strong> 우리나라 공공 통계(한국전력공사 가구 평균 전력사용량, 상수도통계 물사용량, 한국가스공사·도시가스협회 월별 소비량) 기준 대비 1% 감축 시 100 P가 자동 계산·적립됩니다.
     </div>
 
-    <!-- 연도 누적 요약 + 우측 끝 내 포인트 적립현황 -->
     <section class="overview-row">
       <div class="summary-strip">
         <div class="summary-item">
@@ -598,7 +594,6 @@
       </aside>
     </section>
 
-    <!-- 1. 전기 -->
     <section class="energy-block" data-energy="electric">
       <div class="section-head">
         <div class="section-title-group">
@@ -617,7 +612,6 @@
       <div id="table-electric" class="table-wrap"></div>
     </section>
 
-    <!-- 2. 수도 -->
     <section class="energy-block" data-energy="water">
       <div class="section-head">
         <div class="section-title-group">
@@ -636,7 +630,6 @@
       <div id="table-water" class="table-wrap"></div>
     </section>
 
-    <!-- 3. 도시가스 -->
     <section class="energy-block" data-energy="gas">
       <div class="section-head">
         <div class="section-title-group">
@@ -659,7 +652,6 @@
   <script>
     const MONTHS = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
 
-    // 우리나라 공공 통계(전력통계·상수도통계·도시가스 통계) 월평균 기준 사용량
     const ENERGY_CONFIG = {
       electric: {
         key: "electric",
@@ -934,7 +926,6 @@
       `;
     }
 
-    // 캡슐 탭 필터 전환 (전체보기 / 전기 / 수도 / 도시가스)
     document.querySelectorAll(".capsule-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".capsule-tab").forEach((t) => t.classList.remove("active"));
