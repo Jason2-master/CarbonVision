@@ -1,5 +1,7 @@
 package kh.carbonvision.member.model.mapper;
 
+import java.util.HashMap;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import kh.carbonvision.member.model.vo.Member;
@@ -9,7 +11,10 @@ public interface MemberMapper {
 
 	Member logIn(Member m);
 
-	int idCheck(String memberId);
+	int checkDuplicate(HashMap<String, String> map);
+
+	int checkEmail(String email);
+
 
 	int getTotalMemberCount();
 
