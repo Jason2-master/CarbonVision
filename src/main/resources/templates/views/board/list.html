@@ -7,10 +7,16 @@
 	body { max-width: 960px; margin: 40px auto; padding: 0 20px; }
 	h1 { border-bottom: 2px solid; padding-bottom: 12px; }
 	.board-toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; gap: 12px; flex-wrap: wrap; }
-	.board-categories { display: flex; gap: 8px; }
+	.board-categories { display: flex; gap: 8px; flex-wrap: wrap; }
 	.board-categories a { padding: 7px 14px; border: 1px solid; border-radius: 20px; text-decoration: none; }
+	.board-categories a.active { font-weight: bold; }
 	.board-search { display: flex; gap: 6px; }
 	.board-search select, .board-search input, .board-search button { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.best-box { border: 1px solid; border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }
+	.best-box-title { font-weight: bold; margin-bottom: 10px; }
+	.board-sort { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+	.board-sort a { text-decoration: none; }
+	.board-sort a.active { font-weight: bold; }
 	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
 	.board-table th { border-top: 1px solid; }
@@ -18,7 +24,7 @@
 	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
 	.board-table tr.notice-row { background-color: #fff8e6; font-weight: bold; }
 	.board-empty { padding: 40px 0; }
-	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+	.board-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 	.btn-write { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
 	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
@@ -30,14 +36,16 @@
 
 	<div class="board-toolbar">
 		<div class="board-categories">
-			<a th:href="@{/board/list}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
-			<a th:href="@{/board/list(categoryNo=1)}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
-			<a th:href="@{/board/list(categoryNo=2)}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
-			<a th:href="@{/board/list(categoryNo=3)}" th:classappend="${categoryNo == 3} ? 'active'">절약팁</a>
+			<a th:href="@{/board/list(sort=${sort})}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
+			<a th:href="@{/board/list(categoryNo=1, sort=${sort})}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
+			<a th:href="@{/board/list(categoryNo=2, sort=${sort})}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
+			<a th:href="@{/board/list(categoryNo=3, sort=${sort})}" th:classappend="${categoryNo == 3} ? 'active'">절약 꿀팁</a>
+			<a th:href="@{/board/list(categoryNo=4, sort=${sort})}" th:classappend="${categoryNo == 4} ? 'active'">챌린지 인증</a>
 		</div>
 
 		<form class="board-search" th:action="@{/board/list}" method="get">
 			<input type="hidden" name="categoryNo" th:value="${categoryNo}">
+			<input type="hidden" name="sort" th:value="${sort}">
 			<select name="condition">
 				<option value="title" th:selected="${condition == 'title'}">제목</option>
 				<option value="content" th:selected="${condition == 'content'}">내용</option>
@@ -48,27 +56,76 @@
 		</form>
 	</div>
 
+	<div class="best-box" th:if="${!#lists.isEmpty(bestList)}">
+		<div class="best-box-title">베스트 게시글</div>
+		<table class="board-table">
+			<thead>
+				<tr>
+					<th style="width: 70px;">순위</th>
+					<th style="width: 110px;">카테고리</th>
+					<th>제목</th>
+					<th style="width: 120px;">작성자</th>
+					<th style="width: 120px;">작성일</th>
+					<th style="width: 70px;">조회수</th>
+					<th style="width: 70px;">좋아요</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="best, stat : ${bestList}">
+					<td th:text="${stat.count}">1</td>
+					<td th:switch="${best.categoryNo}">
+						<span th:case="1">공지</span>
+						<span th:case="2">자유</span>
+						<span th:case="3">절약 꿀팁</span>
+						<span th:case="4">챌린지 인증</span>
+						<span th:case="*" th:text="${best.categoryNo}">기타</span>
+					</td>
+					<td class="title">
+						<a th:href="@{/board/detail(boardNo=${best.boardNo})}" th:text="${best.boardTitle}">제목</a>
+					</td>
+					<td th:text="${best.writerNickname}">작성자</td>
+					<td th:text="${best.createdAt}">2026-12-01</td>
+					<td th:text="${best.viewCount}">0</td>
+					<td th:text="${best.likeCount}">0</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<div class="board-sort">
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='latest')}"
+		   th:classappend="${sort == 'latest'} ? 'active'">최신순</a>
+		<span>|</span>
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='like')}"
+		   th:classappend="${sort == 'like'} ? 'active'">좋아요순</a>
+		<span>|</span>
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='view')}"
+		   th:classappend="${sort == 'view'} ? 'active'">조회수순</a>
+	</div>
+
 	<table class="board-table">
 		<thead>
 			<tr>
 				<th style="width: 70px;">번호</th>
-				<th style="width: 100px;">카테고리</th>
+				<th style="width: 110px;">카테고리</th>
 				<th>제목</th>
 				<th style="width: 120px;">작성자</th>
 				<th style="width: 120px;">작성일</th>
-				<th style="width: 80px;">조회수</th>
+				<th style="width: 70px;">조회수</th>
+				<th style="width: 70px;">좋아요</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr th:if="${#lists.isEmpty(list)}">
-				<td colspan="6" class="board-empty">등록된 게시글이 없습니다.</td>
+				<td colspan="7" class="board-empty">등록된 게시글이 없습니다.</td>
 			</tr>
-			<tr th:each="b : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
-				<td th:text="${b.boardNo}">1</td>
+			<tr th:each="b, stat : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
+				<td th:text="${b.isNotice == 'Y'} ? '공지' : ${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
 				<td th:switch="${b.categoryNo}">
 					<span th:case="1">공지</span>
 					<span th:case="2">자유</span>
-					<span th:case="3">절약팁</span>
+					<span th:case="3">절약 꿀팁</span>
+					<span th:case="4">챌린지 인증</span>
 					<span th:case="*" th:text="${b.categoryNo}">기타</span>
 				</td>
 				<td class="title">
@@ -80,25 +137,27 @@
 				<td th:text="${b.writerNickname}">작성자</td>
 				<td th:text="${b.createdAt}">2026-12-01</td>
 				<td th:text="${b.viewCount}">0</td>
+				<td th:text="${b.likeCount}">0</td>
 			</tr>
 		</tbody>
 	</table>
 
 	<div class="board-footer">
+		<a th:href="@{/board/scrap}" class="btn-write">내 스크랩</a>
 		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
 	</div>
 
 	<div class="board-pagination" th:if="${maxPage > 0}">
 		<a th:if="${currentPage > 1}"
-		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">이전</a>
+		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">이전</a>
 
 		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
-		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}"
+		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
 		   th:text="${p}"
 		   th:classappend="${p == currentPage} ? 'active'">1</a>
 
 		<a th:if="${currentPage < maxPage}"
-		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">다음</a>
+		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">다음</a>
 	</div>
 </body>
 </html>

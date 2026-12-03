@@ -1,24 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="kh.carbonvision.member.model.mapper.MemberMapper">
+<mapper
+	namespace="kh.carbonvision.member.model.mapper.MemberMapper">
+
 	<select id="logIn" resultType="Member">
-		select * from member
-		where member_id=#{memberId} and member_status='Y'
+		SELECT
+		M.*,
+		NVL((
+		SELECT SUM(
+		NVL(P.POINT_AMOUNT, 0) +
+		NVL(P.CHALLENGE_POINT, 0)
+		)
+		FROM POINT_HISTORY P
+		WHERE P.MEMBER_NO = M.MEMBER_NO
+		), 0) AS POINT
+		FROM MEMBER M
+		WHERE M.MEMBER_ID = #{memberId}
+		AND M.MEMBER_STATUS = 'Y'
 	</select>
-	
+
+
 	<select id="checkDuplicate" resultType="_int">
 		select count(*)
-		from member
+		from
+		member
 		where ${column}=#{value}
 	</select>
-	
+
 	<select id="checkEmail" resultType="_int">
 		select count(*)
 		from member
 		where email=#{email}
 	</select>
-	
+
 	<select id="getTotalMemberCount" resultType="_int">
 	    SELECT COUNT(*)
 	    FROM MEMBER

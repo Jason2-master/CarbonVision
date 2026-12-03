@@ -38,7 +38,8 @@
 				       B.BOARD_STATUS,
 				       B.ALLOW_COMMENT,
 				       B.CATEGORY_NO,
-				       M.NICKNAME AS WRITER_NICKNAME
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 				 WHERE B.BOARD_STATUS = 'Y'
@@ -58,10 +59,59 @@
 						</when>
 					</choose>
 				</if>
-				 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
+				 ORDER BY B.IS_NOTICE DESC,
+				<choose>
+					<when test="sort == 'like'">
+						LIKE_COUNT DESC, B.BOARD_NO DESC
+					</when>
+					<when test="sort == 'view'">
+						B.VIEW_COUNT DESC, B.BOARD_NO DESC
+					</when>
+					<otherwise>
+						B.BOARD_NO DESC
+					</otherwise>
+				</choose>
 			) A
 		)
 		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<select id="selectBestBoardList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT B.BOARD_NO,
+			       B.MEMBER_NO,
+			       B.BOARD_TITLE,
+			       B.VIEW_COUNT,
+			       B.IS_NOTICE,
+			       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+			       B.UPDATE_AT,
+			       B.BOARD_STATUS,
+			       B.ALLOW_COMMENT,
+			       B.CATEGORY_NO,
+			       M.NICKNAME AS WRITER_NICKNAME,
+			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+			  FROM BOARD B
+			  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+			 WHERE B.BOARD_STATUS = 'Y'
+			   AND B.IS_NOTICE = 'N'
+			   AND B.CREATED_AT &gt;= SYSDATE - 7
+			   AND (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) &gt; 0
+			   AND (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) &gt;= (
+			       SELECT NVL(AVG(CNT), 0)
+			         FROM (
+			             SELECT (SELECT COUNT(*) FROM BOARD_LIKE L2 WHERE L2.BOARD_NO = B2.BOARD_NO) AS CNT
+			               FROM BOARD B2
+			              WHERE B2.BOARD_STATUS = 'Y'
+			                AND B2.IS_NOTICE = 'N'
+			                AND B2.CREATED_AT &gt;= SYSDATE - 7
+			         )
+			   )
+			 ORDER BY ((SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) * 10 + B.VIEW_COUNT) DESC,
+			          LIKE_COUNT DESC,
+			          B.VIEW_COUNT DESC,
+			          B.BOARD_NO DESC
+		)
+		 WHERE ROWNUM &lt;= 3
 	</select>
 
 	<update id="updateViewCount" parameterType="long">
@@ -83,12 +133,82 @@
 		       B.BOARD_STATUS,
 		       B.ALLOW_COMMENT,
 		       B.CATEGORY_NO,
-		       M.NICKNAME AS WRITER_NICKNAME
+		       M.NICKNAME AS WRITER_NICKNAME,
+		       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 		  FROM BOARD B
 		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 		 WHERE B.BOARD_NO = #{boardNo}
 		   AND B.BOARD_STATUS = 'Y'
 	</select>
+
+	<select id="checkBoardLike" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</select>
+
+	<insert id="insertBoardLike">
+		INSERT INTO BOARD_LIKE (BOARD_NO, MEMBER_NO, CREATED_AT)
+		VALUES (#{boardNo}, #{memberNo}, SYSDATE)
+	</insert>
+
+	<delete id="deleteBoardLike">
+		DELETE FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="selectLikeCount" parameterType="long" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
+	</select>
+
+	<select id="selectReplyList" parameterType="long" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT R.REPLY_NO,
+		       R.BOARD_NO,
+		       R.MEMBER_NO,
+		       R.REPLY_CONTENT,
+		       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+		       R.UPDATE_AT,
+		       R.REPLY_STATUS,
+		       M.NICKNAME AS WRITER_NICKNAME
+		  FROM REPLY R
+		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		 WHERE R.BOARD_NO = #{boardNo}
+		   AND R.REPLY_STATUS = 'Y'
+		 ORDER BY R.REPLY_NO ASC
+	</select>
+
+	<insert id="insertReply" parameterType="kh.carbonvision.board.vo.Reply">
+		INSERT INTO REPLY (
+			REPLY_NO, BOARD_NO, MEMBER_NO, REPLY_CONTENT,
+			CREATED_AT, UPDATE_AT, REPLY_STATUS
+		) VALUES (
+			(SELECT NVL(MAX(REPLY_NO), 0) + 1 FROM REPLY),
+			#{boardNo}, #{memberNo}, #{replyContent},
+			SYSDATE, SYSDATE, 'Y'
+		)
+	</insert>
+
+	<update id="updateReply">
+		UPDATE REPLY
+		   SET REPLY_CONTENT = #{replyContent},
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+		   AND MEMBER_NO = #{memberNo}
+		   AND REPLY_STATUS = 'Y'
+	</update>
+
+	<update id="deleteReply">
+		UPDATE REPLY
+		   SET REPLY_STATUS = 'N',
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+		   AND MEMBER_NO = #{memberNo}
+		   AND REPLY_STATUS = 'Y'
+	</update>
 
 	<select id="selectAttachmentList" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
 		SELECT FILE_NO,
@@ -146,8 +266,8 @@
 			SYSDATE, 'Y'
 		)
 	</insert>
-	
-		<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
+
+	<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
 		UPDATE BOARD
 		   SET CATEGORY_NO = #{categoryNo},
 		       BOARD_TITLE = #{boardTitle},
@@ -183,5 +303,61 @@
 		   AND REF_NO = #{boardNo}
 		   AND FILE_STATUS = 'Y'
 	</update>
+	
+		<select id="checkBoardScrap" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</select>
 
+	<insert id="insertBoardScrap">
+		INSERT INTO SCRAP (
+			SCRAP_NO, BOARD_NO, MEMBER_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(SCRAP_NO), 0) + 1 FROM SCRAP), #{boardNo}, #{memberNo}, SYSDATE
+		)
+	</insert>
+
+	<delete id="deleteBoardScrap">
+		DELETE FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="selectScrapBoardList" parameterType="_int" resultType="kh.carbonvision.board.vo.Board">
+		SELECT
+			B.BOARD_NO, B.CATEGORY_NO, B.MEMBER_NO, B.BOARD_TITLE, B.BOARD_CONTENT,
+			B.VIEW_COUNT, B.IS_NOTICE, B.ALLOW_COMMENT,
+			TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+			TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
+			B.BOARD_STATUS,
+			M.NICKNAME AS WRITER_NICKNAME,
+			(SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+		  FROM SCRAP S
+		  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
+		  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+		 WHERE S.MEMBER_NO = #{memberNo}
+		   AND B.BOARD_STATUS = 'Y'
+		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
+	</select>
+
+		<select id="checkReport" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPORT
+		 WHERE MEMBER_NO = #{memberNo}
+		   AND TARGET_TYPE = #{targetType}
+		   AND TARGET_NO = #{targetNo}
+	</select>
+
+	<insert id="insertReport" parameterType="kh.carbonvision.board.vo.Report">
+		INSERT INTO REPORT (
+			REPORT_NO, MEMBER_NO, REPORT_REASON, REPORT_CONTENT,
+			REPORT_STATUS, TARGET_TYPE, TARGET_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(REPORT_NO), 0) + 1 FROM REPORT),
+			#{memberNo}, #{reportReason}, #{reportContent},
+			'PENDING', #{targetType}, #{targetNo}, SYSDATE
+		)
+	</insert>
 </mapper>

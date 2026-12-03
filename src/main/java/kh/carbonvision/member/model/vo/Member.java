@@ -29,5 +29,5 @@ public class Member {
 	private String profile;
 	private Date suspendEndDate;
 	private String memberRole;
-	
+	private int point;
 }

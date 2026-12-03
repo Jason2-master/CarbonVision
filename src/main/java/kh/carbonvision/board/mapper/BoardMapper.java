@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Param;
 
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
+import kh.carbonvision.board.vo.Reply;
+import kh.carbonvision.board.vo.Report;
 
 @Mapper
 public interface BoardMapper {
@@ -21,21 +23,41 @@ public interface BoardMapper {
 	int insertAttachment(Attachment att);
 
 	int selectBoardCount(
-			@Param("categoryNo") int categoryNo,
-			@Param("condition") String condition,
-			@Param("keyword") String keyword
-		);
+		@Param("categoryNo") int categoryNo,
+		@Param("condition") String condition,
+		@Param("keyword") String keyword
+	);
 
-		List<Board> selectBoardList(
-			@Param("categoryNo") int categoryNo,
-			@Param("condition") String condition,
-			@Param("keyword") String keyword,
-			@Param("startRow") int startRow,
-			@Param("endRow") int endRow
-		);
-		
+	List<Board> selectBoardList(
+		@Param("categoryNo") int categoryNo,
+		@Param("condition") String condition,
+		@Param("keyword") String keyword,
+		@Param("sort") String sort,
+		@Param("startRow") int startRow,
+		@Param("endRow") int endRow
+	);
+
+	List<Board> selectBestBoardList();
+	int checkBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int insertBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int deleteBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int selectLikeCount(long boardNo);
+
+	int checkBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int insertBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int deleteBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	List<Board> selectScrapBoardList(int memberNo);
+
+	int checkReport(@Param("memberNo") int memberNo, @Param("targetType") String targetType, @Param("targetNo") long targetNo);
+	int insertReport(Report report);
+
+	List<Reply> selectReplyList(long boardNo);
+	int insertReply(Reply reply);
+	int updateReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo, @Param("replyContent") String replyContent);
+	int deleteReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo);
+
 	int updateBoard(Board board);
 	int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);
 	int deleteBoard(@Param("boardNo") long boardNo);
-	int deleteBoardAttachments(@Param("boardNo") long boardNo);		
+	int deleteBoardAttachments(@Param("boardNo") long boardNo);
 }

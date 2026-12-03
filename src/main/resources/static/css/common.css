@@ -1,0 +1,163 @@
+:root {
+  --ink-primary: #222222;
+  --ink-secondary: #555555;
+  --ink-muted: #888888;
+  --surface-white: #ffffff;
+  --surface-soft: #f8f9fa;
+  --border-light: #e5e7eb;
+  --border-mid: #d4d7dd;
+  --border-dark: #18181b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--surface-white);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.top-header {
+  width: 100%;
+  height: 76px;
+  background: var(--surface-white);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  letter-spacing: -0.5px;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.nav-menu a:hover,
+.nav-menu a.active {
+  color: var(--ink-primary);
+}
+
+.sub-banner {
+  width: 100%;
+  height: 220px;
+  background-color: var(--surface-soft);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sub-banner-inner {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 24px 20px;
+}
+
+.sub-banner h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 10px;
+  letter-spacing: -0.8px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.breadcrumb span.current,
+.breadcrumb strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.btn-dark {
+  height: 38px;
+  padding: 0 20px;
+  background-color: var(--ink-primary);
+  color: var(--surface-white);
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-dark:hover {
+  background-color: #3f3f46;
+}
+
+.btn-outline {
+  height: 38px;
+  padding: 0 16px;
+  background-color: var(--surface-white);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background-color: var(--surface-soft);
+  color: var(--ink-primary);
+}
+
+.info-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.info-box strong {
+  color: var(--ink-primary);
+}
+
+@media (max-width: 900px) {
+  .nav-menu {
+    gap: 18px;
+    font-size: 14px;
+  }
+}

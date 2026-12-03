@@ -8,22 +8,55 @@
 	.detail-header { border-bottom: 2px solid; padding-bottom: 12px; margin-bottom: 20px; }
 	.detail-meta { display: flex; gap: 16px; margin-top: 8px; }
 	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
+	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
+	.btn-like, .btn-scrap, .btn-share { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
+	.share-wrap { position: relative; }
+	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 190px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
+	.share-menu.open { display: flex; flex-direction: column; gap: 4px; }
+	.share-menu button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+	.share-menu button:hover { background: #f2f2f2; }
 	.detail-files { padding: 16px 0; border-bottom: 1px solid; }
 	.detail-files ul { margin: 8px 0 0; padding-left: 20px; }
+	.detail-replies { padding: 20px 0; border-bottom: 1px solid; }
+	.reply-form { display: flex; gap: 8px; margin-top: 12px; }
+	.reply-form textarea { flex: 1; padding: 10px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 60px; }
+	.reply-form button { padding: 10px 18px; border: 1px solid; border-radius: 4px; cursor: pointer; }
+	.reply-list { list-style: none; padding: 0; margin: 16px 0 0; }
+	.reply-item { padding: 12px 0; border-top: 1px solid; }
+	.reply-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+	.reply-writer { font-weight: bold; }
+	.reply-right { display: flex; align-items: center; gap: 8px; }
+	.reply-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
+	.reply-report-btn, .btn-report { display: inline-flex; align-items: center; gap: 4px; color: #666; border-color: #bbb; }
+	.reply-report-btn:hover, .btn-report:hover { color: #dc3545; border-color: #dc3545; }
+	.reply-body { white-space: pre-wrap; }
+	.reply-edit-box { display: flex; gap: 6px; margin-top: 8px; }
+	.reply-edit-box textarea { flex: 1; padding: 8px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 50px; }
+	.reply-empty { padding: 16px 0; }
 	.detail-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
-	.detail-actions a, .detail-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.detail-actions a, .detail-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; }
+	.report-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); justify-content: center; align-items: center; z-index: 100; }
+	.report-modal-backdrop.open { display: flex; }
+	.report-modal { width: 380px; max-width: 90%; background: #fff; border: 1px solid; border-radius: 8px; padding: 20px; }
+	.report-modal h3 { margin: 0 0 12px; }
+	.report-modal label { display: block; margin-top: 10px; margin-bottom: 4px; font-weight: bold; }
+	.report-modal select, .report-modal textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid; border-radius: 4px; }
+	.report-modal textarea { min-height: 80px; resize: vertical; }
+	.report-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+	.report-modal-actions button { padding: 8px 14px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
 </style>
 </head>
 <body>
 	<div class="detail-header">
 		<h1>
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
-			<span th:text="${board.boardTitle}">제목</span>
+			<span id="postTitle" th:text="${board.boardTitle}">제목</span>
 		</h1>
 		<div class="detail-meta">
 			<span th:text="|작성자: ${board.writerNickname}|">작성자</span>
 			<span th:text="|작성일: ${board.createdAt}|">작성일</span>
 			<span th:text="|조회수: ${board.viewCount}|">조회수</span>
+			<span id="metaLikeCount" th:text="|좋아요: ${board.likeCount}|">좋아요: 0</span>
 		</div>
 	</div>
 
@@ -31,6 +64,44 @@
 		<div th:text="${board.boardContent}">내용</div>
 		<div th:each="att : ${attList}" th:if="${att.image}" style="margin-top: 16px;">
 			<img th:src="@{/board/image(fileNo=${att.fileNo})}" th:alt="${att.originalName}" style="max-width: 100%; height: auto;">
+		</div>
+	</div>
+
+	<div class="detail-like">
+		<button type="button" id="likeBtn" class="btn-like" th:data-board-no="${board.boardNo}">
+			<span id="likeHeart" th:text="${liked} ? '♥' : '♡'">♡</span>
+			좋아요 <span id="likeCount" th:text="${board.likeCount}">0</span>
+		</button>
+
+		<button type="button" id="scrapBtn" class="btn-scrap" th:data-board-no="${board.boardNo}">
+			<svg id="scrapSvg" width="16" height="16" viewBox="0 0 24 24"
+			     th:attr="fill=${scrapped} ? 'currentColor' : 'none'"
+			     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+			</svg>
+			<span id="scrapText" th:text="${scrapped} ? '스크랩됨' : '스크랩'">스크랩</span>
+		</button>
+
+		<div class="share-wrap">
+			<button type="button" id="shareBtn" class="btn-share">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+				     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<line x1="22" y1="2" x2="11" y2="13"></line>
+					<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+				</svg>
+				공유하기
+			</button>
+			<div id="shareMenu" class="share-menu">
+				<button type="button" id="copyLinkBtn">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+					     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+						<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+					</svg>
+					링크 복사
+				</button>
+				<button type="button" id="nativeShareBtn">다른 앱으로 공유 (카카오톡 등)</button>
+			</div>
 		</div>
 	</div>
 
@@ -43,13 +114,438 @@
 		</ul>
 	</div>
 
+	<div class="detail-replies">
+		<strong>댓글 (<span id="replyCount" th:text="${replyList != null ? #lists.size(replyList) : 0}">0</span>)</strong>
+
+		<div class="reply-form" th:if="${board.allowComment == 'Y'}">
+			<textarea id="replyContent" placeholder="댓글을 입력하세요"></textarea>
+			<button type="button" id="replySubmitBtn" th:data-board-no="${board.boardNo}">등록</button>
+		</div>
+		<p th:if="${board.allowComment != 'Y'}">댓글이 허용되지 않은 게시글입니다.</p>
+
+		<ul id="replyList" class="reply-list"
+		    th:data-board-no="${board.boardNo}"
+		    th:data-login-member-no="${loginMemberNo}">
+			<li class="reply-empty" th:if="${#lists.isEmpty(replyList)}">등록된 댓글이 없습니다.</li>
+			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
+				<div class="reply-meta">
+					<span class="reply-writer" th:text="${r.writerNickname}">작성자</span>
+					<div class="reply-right">
+						<span th:text="${r.createdAt}">2026-12-03 11:00</span>
+						<th:block th:if="${loginMemberNo != null and loginMemberNo == r.memberNo}">
+							<button type="button" class="reply-btn reply-edit-btn">수정</button>
+							<button type="button" class="reply-btn reply-delete-btn">삭제</button>
+						</th:block>
+						<button type="button" class="reply-btn reply-report-btn"
+						        th:if="${loginMemberNo == null or loginMemberNo != r.memberNo}">
+							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path>
+								<path d="M5 18h14"></path>
+								<path d="M12 2v2"></path>
+								<path d="M4.93 4.93l1.41 1.41"></path>
+								<path d="M19.07 4.93l-1.41 1.41"></path>
+								<path d="M2 12h2"></path>
+								<path d="M20 12h2"></path>
+							</svg>
+							신고
+						</button>
+					</div>
+				</div>
+				<div class="reply-body" th:text="${r.replyContent}">댓글 내용</div>
+			</li>
+		</ul>
+	</div>
+
 	<div class="detail-actions">
 		<a th:href="@{/board/list}">목록으로</a>
+		<button type="button" id="boardReportBtn" class="btn-report"
+		        th:if="${loginMemberNo == null or loginMemberNo != board.memberNo}"
+		        th:data-board-no="${board.boardNo}">
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path>
+				<path d="M5 18h14"></path>
+				<path d="M12 2v2"></path>
+				<path d="M4.93 4.93l1.41 1.41"></path>
+				<path d="M19.07 4.93l-1.41 1.41"></path>
+				<path d="M2 12h2"></path>
+				<path d="M20 12h2"></path>
+			</svg>
+			신고
+		</button>
 		<a th:if="${canEdit}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
 		<form th:if="${canDelete}" th:action="@{/board/delete}" method="post" style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
 			<input type="hidden" name="boardNo" th:value="${board.boardNo}">
 			<button type="submit">삭제</button>
 		</form>
 	</div>
+
+	<div id="reportModalBackdrop" class="report-modal-backdrop">
+		<div class="report-modal">
+			<h3 id="reportModalTitle">신고하기</h3>
+			<label for="reportReason">신고 사유</label>
+			<select id="reportReason">
+				<option value="스팸 / 홍보성 게시물">스팸 / 홍보성 게시물</option>
+				<option value="욕설 / 비하 / 혐오 표현">욕설 / 비하 / 혐오 표현</option>
+				<option value="음란물 / 선정성">음란물 / 선정성</option>
+				<option value="도배 / 낚시성 내용">도배 / 낚시성 내용</option>
+				<option value="개인정보 노출">개인정보 노출</option>
+				<option value="기타">기타</option>
+			</select>
+			<label for="reportContent">상세 내용 (선택)</label>
+			<textarea id="reportContent" placeholder="신고 내용을 자세히 적어 주세요 (기타 선택 시 필수)"></textarea>
+			<div class="report-modal-actions">
+				<button type="button" id="reportCancelBtn">취소</button>
+				<button type="button" id="reportSubmitBtn">신고하기</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const SIREN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 0 1 10 0v6"></path><path d="M5 18h14"></path><path d="M12 2v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>';
+
+		document.getElementById('likeBtn').addEventListener('click', function () {
+			const boardNo = this.dataset.boardNo;
+			fetch('/board/like', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				document.getElementById('likeHeart').textContent = data.liked ? '♥' : '♡';
+				document.getElementById('likeCount').textContent = data.likeCount;
+				document.getElementById('metaLikeCount').textContent = '좋아요: ' + data.likeCount;
+			});
+		});
+
+		document.getElementById('scrapBtn').addEventListener('click', function () {
+			const boardNo = this.dataset.boardNo;
+			fetch('/board/scrap', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				document.getElementById('scrapSvg').setAttribute('fill', data.scrapped ? 'currentColor' : 'none');
+				document.getElementById('scrapText').textContent = data.scrapped ? '스크랩됨' : '스크랩';
+			});
+		});
+
+		const shareBtn = document.getElementById('shareBtn');
+		const shareMenu = document.getElementById('shareMenu');
+
+		shareBtn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			shareMenu.classList.toggle('open');
+		});
+
+		document.addEventListener('click', function () {
+			shareMenu.classList.remove('open');
+		});
+
+		function copyCurrentUrl() {
+			navigator.clipboard.writeText(window.location.href).then(function () {
+				alert('링크가 복사되었습니다.');
+				shareMenu.classList.remove('open');
+			});
+		}
+
+		document.getElementById('copyLinkBtn').addEventListener('click', copyCurrentUrl);
+
+		document.getElementById('nativeShareBtn').addEventListener('click', function () {
+			const title = document.getElementById('postTitle').textContent;
+			if (navigator.share) {
+				navigator.share({
+					title: title,
+					url: window.location.href
+				}).catch(function () {});
+			} else {
+				alert('이 브라우저에서는 앱 공유 창을 지원하지 않아 링크를 복사할게요.');
+				copyCurrentUrl();
+			}
+			shareMenu.classList.remove('open');
+		});
+
+		const replyListEl = document.getElementById('replyList');
+		const currentBoardNo = replyListEl.dataset.boardNo;
+		const loginMemberNo = replyListEl.dataset.loginMemberNo ? Number(replyListEl.dataset.loginMemberNo) : null;
+
+		const reportBackdrop = document.getElementById('reportModalBackdrop');
+		const reportTitleEl = document.getElementById('reportModalTitle');
+		const reportReasonEl = document.getElementById('reportReason');
+		const reportContentEl = document.getElementById('reportContent');
+		let reportTargetType = '';
+		let reportTargetNo = 0;
+
+		function openReportModal(type, no) {
+			if (loginMemberNo === null) {
+				alert('로그인 후 이용할 수 있습니다.');
+				location.href = '/member/logIn';
+				return;
+			}
+			reportTargetType = type;
+			reportTargetNo = no;
+			reportTitleEl.textContent = type === 'BOARD' ? '게시글 신고' : '댓글 신고';
+			reportReasonEl.selectedIndex = 0;
+			reportContentEl.value = '';
+			reportBackdrop.classList.add('open');
+		}
+
+		const boardReportBtn = document.getElementById('boardReportBtn');
+		if (boardReportBtn) {
+			boardReportBtn.addEventListener('click', function () {
+				openReportModal('BOARD', this.dataset.boardNo);
+			});
+		}
+
+		document.getElementById('reportCancelBtn').addEventListener('click', function () {
+			reportBackdrop.classList.remove('open');
+		});
+
+		reportBackdrop.addEventListener('click', function (e) {
+			if (e.target === reportBackdrop) {
+				reportBackdrop.classList.remove('open');
+			}
+		});
+
+		document.getElementById('reportSubmitBtn').addEventListener('click', function () {
+			const reason = reportReasonEl.value;
+			const content = reportContentEl.value.trim();
+
+			if (reason === '기타' && !content) {
+				alert('기타 사유를 선택한 경우 상세 내용을 입력해 주세요.');
+				reportContentEl.focus();
+				return;
+			}
+
+			fetch('/board/report', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'targetType=' + encodeURIComponent(reportTargetType)
+					+ '&targetNo=' + encodeURIComponent(reportTargetNo)
+					+ '&reportReason=' + encodeURIComponent(reason)
+					+ '&reportContent=' + encodeURIComponent(content)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				if (!data.success) {
+					alert(data.message || '신고 접수에 실패했습니다.');
+					return;
+				}
+				alert('신고가 접수되었습니다.');
+				reportBackdrop.classList.remove('open');
+			});
+		});
+
+		const replySubmitBtn = document.getElementById('replySubmitBtn');
+		if (replySubmitBtn) {
+			replySubmitBtn.addEventListener('click', function () {
+				const contentEl = document.getElementById('replyContent');
+				const replyContent = contentEl.value.trim();
+				if (!replyContent) {
+					alert('댓글 내용을 입력하세요.');
+					contentEl.focus();
+					return;
+				}
+
+				fetch('/board/reply/write', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+					body: 'boardNo=' + encodeURIComponent(currentBoardNo) + '&replyContent=' + encodeURIComponent(replyContent)
+				})
+				.then(res => res.json())
+				.then(data => {
+					if (data.needLogin) {
+						alert('로그인 후 이용할 수 있습니다.');
+						location.href = '/member/logIn';
+						return;
+					}
+					if (!data.success) {
+						alert(data.message || '댓글 등록에 실패했습니다.');
+						return;
+					}
+					contentEl.value = '';
+					renderReplies(data.replyList);
+				});
+			});
+		}
+
+		replyListEl.addEventListener('click', function (e) {
+			const item = e.target.closest('.reply-item');
+			if (!item) return;
+			const replyNo = item.dataset.replyNo;
+
+			if (e.target.closest('.reply-report-btn')) {
+				openReportModal('REPLY', replyNo);
+				return;
+			}
+
+			if (e.target.classList.contains('reply-delete-btn')) {
+				if (!confirm('댓글을 삭제하시겠습니까?')) return;
+				fetch('/board/reply/delete', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+					body: 'replyNo=' + encodeURIComponent(replyNo) + '&boardNo=' + encodeURIComponent(currentBoardNo)
+				})
+				.then(res => res.json())
+				.then(data => {
+					if (data.needLogin) {
+						alert('로그인 후 이용할 수 있습니다.');
+						location.href = '/member/logIn';
+						return;
+					}
+					if (!data.success) {
+						alert(data.message || '댓글 삭제에 실패했습니다.');
+						return;
+					}
+					renderReplies(data.replyList);
+				});
+			}
+
+			if (e.target.classList.contains('reply-edit-btn')) {
+				if (item.querySelector('.reply-edit-box')) return;
+				const bodyEl = item.querySelector('.reply-body');
+				const oldText = bodyEl.textContent;
+				bodyEl.style.display = 'none';
+
+				const editBox = document.createElement('div');
+				editBox.className = 'reply-edit-box';
+
+				const textarea = document.createElement('textarea');
+				textarea.value = oldText;
+
+				const saveBtn = document.createElement('button');
+				saveBtn.type = 'button';
+				saveBtn.className = 'reply-btn';
+				saveBtn.textContent = '저장';
+
+				const cancelBtn = document.createElement('button');
+				cancelBtn.type = 'button';
+				cancelBtn.className = 'reply-btn';
+				cancelBtn.textContent = '취소';
+
+				editBox.appendChild(textarea);
+				editBox.appendChild(saveBtn);
+				editBox.appendChild(cancelBtn);
+				item.appendChild(editBox);
+
+				cancelBtn.addEventListener('click', function () {
+					editBox.remove();
+					bodyEl.style.display = '';
+				});
+
+				saveBtn.addEventListener('click', function () {
+					const newContent = textarea.value.trim();
+					if (!newContent) {
+						alert('댓글 내용을 입력하세요.');
+						textarea.focus();
+						return;
+					}
+					fetch('/board/reply/update', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+						body: 'replyNo=' + encodeURIComponent(replyNo)
+							+ '&boardNo=' + encodeURIComponent(currentBoardNo)
+							+ '&replyContent=' + encodeURIComponent(newContent)
+					})
+					.then(res => res.json())
+					.then(data => {
+						if (data.needLogin) {
+							alert('로그인 후 이용할 수 있습니다.');
+							location.href = '/member/logIn';
+							return;
+						}
+						if (!data.success) {
+							alert(data.message || '댓글 수정에 실패했습니다.');
+							return;
+						}
+						renderReplies(data.replyList);
+					});
+				});
+			}
+		});
+
+		function renderReplies(list) {
+			const countEl = document.getElementById('replyCount');
+			replyListEl.innerHTML = '';
+			countEl.textContent = list.length;
+
+			if (list.length === 0) {
+				const li = document.createElement('li');
+				li.className = 'reply-empty';
+				li.textContent = '등록된 댓글이 없습니다.';
+				replyListEl.appendChild(li);
+				return;
+			}
+
+			list.forEach(function (r) {
+				const li = document.createElement('li');
+				li.className = 'reply-item';
+				li.dataset.replyNo = r.replyNo;
+
+				const meta = document.createElement('div');
+				meta.className = 'reply-meta';
+
+				const writer = document.createElement('span');
+				writer.className = 'reply-writer';
+				writer.textContent = r.writerNickname || '';
+
+				const right = document.createElement('div');
+				right.className = 'reply-right';
+
+				const date = document.createElement('span');
+				date.textContent = r.createdAt || '';
+				right.appendChild(date);
+
+				if (loginMemberNo !== null && loginMemberNo === r.memberNo) {
+					const editBtn = document.createElement('button');
+					editBtn.type = 'button';
+					editBtn.className = 'reply-btn reply-edit-btn';
+					editBtn.textContent = '수정';
+
+					const delBtn = document.createElement('button');
+					delBtn.type = 'button';
+					delBtn.className = 'reply-btn reply-delete-btn';
+					delBtn.textContent = '삭제';
+
+					right.appendChild(editBtn);
+					right.appendChild(delBtn);
+				} else {
+					const reportBtn = document.createElement('button');
+					reportBtn.type = 'button';
+					reportBtn.className = 'reply-btn reply-report-btn';
+					reportBtn.innerHTML = SIREN_SVG + ' 신고';
+					right.appendChild(reportBtn);
+				}
+
+				meta.appendChild(writer);
+				meta.appendChild(right);
+
+				const body = document.createElement('div');
+				body.className = 'reply-body';
+				body.textContent = r.replyContent || '';
+
+				li.appendChild(meta);
+				li.appendChild(body);
+				replyListEl.appendChild(li);
+			});
+		}
+	</script>
 </body>
 </html>
