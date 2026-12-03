@@ -14,7 +14,7 @@
         th { background-color: #e8f3ed; }
         .empty { padding: 30px; text-align: center; color: #777; }
         .update-btn { display: inline-block; padding: 7px 12px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; }
-        .delete-btn { display: inline-block; padding: 7px 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .delete-btn { display: inline-block; padding: 7px 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -22,54 +22,49 @@
     <h2>나의 개인 챌린지</h2>
 
     <div class="top-area">
-        <a th:href="@{/challenge/enrollForm}" class="enroll-btn">+ 챌린지 등록</a>
+        <a th:href="@{/challenge/list}" class="enroll-btn">+ 챌린지 참여</a>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>챌린지 번호</th>
                 <th>챌린지 이름</th>
-                <th>목표 수치</th>
-                <th>단위</th>
+                <th>난이도</th>
+                <th>성공 포인트</th>
                 <th>시작일</th>
                 <th>종료일</th>
                 <th>달성 수치</th>
                 <th>절감량</th>
                 <th>상태</th>
-                <th>수정</th>
-                <th>삭제</th>
+                <th>관리</th>
             </tr>
         </thead>
 
         <tbody>
             <tr th:each="challenge : ${list}">
-                <td th:text="${challenge.personalChallengeNo}"></td>
                 <td th:text="${challenge.challengeName}"></td>
-                <td th:text="${challenge.targetValue}"></td>
-                <td th:text="${challenge.targetUnit}"></td>
+                <td th:text="${challenge.difficulty}"></td>
+                <td th:text="|${#numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA')}P|"></td>
                 <td th:text="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}"></td>
                 <td th:text="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}"></td>
-                <td th:text="${challenge.achievedValue}"></td>
-                <td th:text="${challenge.achievedAmount}"></td>
+                <td th:text="${challenge.achievedValueText}"></td>
+                <td th:text="${challenge.achievedAmountText}"></td>
                 <td th:text="${challenge.status == 'SUCCESS' ? '성공' : (challenge.status == 'FAIL' ? '실패' : '진행 중')}"></td>
 
-                <!-- 수정 버튼 -->
+                <!-- 참여 취소 / 삭제 버튼 -->
                 <td>
-                    <a th:href="@{/challenge/updateForm/{personalChallengeNo}(personalChallengeNo=${challenge.personalChallengeNo})}" class="update-btn">수정</a>
-                </td>
-
-                <!-- 삭제 버튼 -->
-                <td>
-                    <form th:action="@{/challenge/delete}" method="post" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                    <form th:action="@{/challenge/delete}" method="post"
+                          th:data-message="${challenge.status == 'PROGRESS' ? '참여를 취소하시겠습니까?' : '정말 삭제하시겠습니까?'}"
+                          onsubmit="return confirm(this.dataset.message);">
                         <input type="hidden" name="personalChallengeNo" th:value="${challenge.personalChallengeNo}">
-                        <button type="submit" class="delete-btn">삭제</button>
+                        <button type="submit" class="delete-btn"
+                                th:text="${challenge.status == 'PROGRESS' ? '참여 취소' : '삭제'}"></button>
                     </form>
                 </td>
             </tr>
 
             <tr th:if="${#lists.isEmpty(list)}">
-                <td colspan="11" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
+                <td colspan="9" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
             </tr>
         </tbody>
     </table>
