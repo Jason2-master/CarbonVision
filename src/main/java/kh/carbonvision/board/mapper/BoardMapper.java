@@ -42,6 +42,11 @@ public interface BoardMapper {
 	int deleteBoardLike(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
 	int selectLikeCount(long boardNo);
 
+	int checkBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int insertBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	int deleteBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
+	List<Board> selectScrapBoardList(int memberNo);
+
 	List<Reply> selectReplyList(long boardNo);
 	int insertReply(Reply reply);
 	int updateReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo, @Param("replyContent") String replyContent);

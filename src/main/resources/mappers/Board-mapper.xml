@@ -303,5 +303,43 @@
 		   AND REF_NO = #{boardNo}
 		   AND FILE_STATUS = 'Y'
 	</update>
+	
+		<select id="checkBoardScrap" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</select>
+
+	<insert id="insertBoardScrap">
+		INSERT INTO SCRAP (
+			SCRAP_NO, BOARD_NO, MEMBER_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(SCRAP_NO), 0) + 1 FROM SCRAP), #{boardNo}, #{memberNo}, SYSDATE
+		)
+	</insert>
+
+	<delete id="deleteBoardScrap">
+		DELETE FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="selectScrapBoardList" parameterType="_int" resultType="kh.carbonvision.board.vo.Board">
+		SELECT
+			B.BOARD_NO, B.CATEGORY_NO, B.MEMBER_NO, B.BOARD_TITLE, B.BOARD_CONTENT,
+			B.VIEW_COUNT, B.IS_NOTICE, B.ALLOW_COMMENT,
+			TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+			TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
+			B.BOARD_STATUS,
+			M.NICKNAME AS WRITER_NICKNAME,
+			(SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+		  FROM SCRAP S
+		  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
+		  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+		 WHERE S.MEMBER_NO = #{memberNo}
+		   AND B.BOARD_STATUS = 'Y'
+		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
+	</select>
 
 </mapper>
