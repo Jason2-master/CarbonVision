@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고지서 분석 - CarbonVision</title>
+    <style>
+        :root {
+            --ink-primary: #222222;
+            --ink-secondary: #555555;
+            --ink-muted: #888888;
+            --surface-white: #ffffff;
+            --surface-soft: #f8f9fa;
+            --border-light: #e5e7eb;
+            --border-mid: #d4d7dd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-white);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .top-header {
+            width: 100%;
+            height: 76px;
+            background: var(--surface-white);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .nav-menu a.active {
+            color: var(--ink-primary);
+        }
+
+        .sub-banner {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background-color: var(--surface-soft);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sub-banner-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 24px 20px;
+        }
+
+        .sub-banner h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 10px;
+            letter-spacing: -0.8px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb span.current {
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 32px auto 100px;
+            padding: 0 24px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            background: var(--surface-white);
+            font-size: 13px;
+            color: var(--ink-primary);
+        }
+
+        .btn-dark {
+            height: 38px;
+            padding: 0 20px;
+            background-color: var(--ink-primary);
+            color: var(--surface-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-dark:hover {
+            background-color: #3f3f46;
+        }
+
+        .btn-outline {
+            height: 38px;
+            padding: 0 16px;
+            background-color: var(--surface-white);
+            color: var(--ink-secondary);
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--surface-soft);
+            color: var(--ink-primary);
+        }
+
+        .info-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 14px 18px;
+            font-size: 13px;
+            color: var(--ink-secondary);
+            margin-bottom: 12px;
+        }
+
+        .info-box strong {
+            color: var(--ink-primary);
+        }
+
+        .bottom-guide-box {
+            margin-top: 24px;
+            margin-bottom: 0;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 24px;
+            margin-bottom: 48px;
+        }
+
+        .top-line-panel {
+            border-top: 2px solid var(--ink-primary);
+            padding-top: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .panel-sub {
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .upload-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 260px;
+            background: var(--surface-soft);
+            border: 1px dashed var(--border-mid);
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .upload-box:hover {
+            border-color: var(--ink-primary);
+        }
+
+        .upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .upload-placeholder p {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .upload-placeholder span {
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .upload-box img {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .upload-box.has-preview {
+            border-style: solid;
+            background: var(--surface-white);
+            padding: 10px;
+        }
+
+        .upload-box.has-preview .upload-placeholder {
+            display: none;
+        }
+
+        .upload-box.has-preview img {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+        }
+
+        .form-group input {
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--border-mid);
+            border-radius: 6px;
+            background: var(--surface-soft);
+            font-size: 13px;
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        .form-group input[readonly] {
+            cursor: default;
+        }
+
+        .baseline-strip {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--ink-secondary);
+        }
+
+        .baseline-strip strong {
+            color: var(--ink-primary);
+            font-size: 13.5px;
+        }
+
+        .point-row {
+            margin-top: 14px;
+            padding: 14px 0;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .point-row .left {
+            font-size: 13px;
+            color: var(--ink-secondary);
+        }
+
+        .point-row .left small {
+            display: block;
+            font-size: 12px;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .point-row .right {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink-primary);
+        }
+
+        .panel-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .history-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .unit-badge {
+            font-size: 11px;
+            color: var(--ink-secondary);
+            background: var(--surface-soft);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            padding: 3px 8px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 2px solid var(--ink-primary);
+            font-size: 14px;
+        }
+
+        .history-table thead th {
+            height: 48px;
+            font-weight: 600;
+            color: var(--ink-primary);
+            border-bottom: 1px solid var(--border-mid);
+            text-align: center;
+            background: var(--surface-white);
+        }
+
+        .history-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--ink-secondary);
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .analysis-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-menu {
+                gap: 18px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-inner">
+            <a th:href="@{/}" class="logo">CarbonVision</a>
+            <nav class="nav-menu">
+                <a th:href="@{/about}">서비스 소개</a>
+                <a th:href="@{/bill-analysis}" class="active">고지서 분석</a>
+                <a th:href="@{/usage-stats}">사용량 통계</a>
+                <a th:href="@{/info-board/list}">정보게시판</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="sub-banner">
+        <div class="sub-banner-inner">
+            <h1 id="bannerTitle">고지서 분석</h1>
+            <div class="breadcrumb">
+                <a th:href="@{/}">홈</a>
+                <span>·</span>
+                <span>고지서 분석</span>
+                <span>·</span>
+                <span class="current" id="breadcrumbTitle">고지서 분석</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="page-container">
+        <div class="toolbar-row">
+            <input type="month" id="quickBillingMonth" class="filter-input" value="2026-12">
+            <button type="button" class="btn-dark" id="topQueryBtn">조회</button>
+        </div>
+
+        <div class="info-box" th:if="${session.loginUser == null}">
+            현재 비로그인 상태이므로 분석 결과 저장 및 포인트 적립이 제한될 수 있습니다. 로그인 후 회원님의 고지서 분석 내역을 저장할 수 있습니다.
+        </div>
+
+        <div class="analysis-grid">
+            <div class="top-line-panel">
+                <div class="panel-header">
+                    <span class="panel-title">고지서 이미지 업로드</span>
+                    <span class="panel-sub">JPG · PNG · WEBP</span>
+                </div>
+
+                <label class="upload-box" id="uploadDropZone" for="billImageInput">
+                    <div class="upload-placeholder">
+                        <p>고지서 이미지를 선택하거나 끌어다 놓으세요</p>
+                        <span>고객번호·주소 등 개인정보는 가린 뒤 업로드해 주세요</span>
+                    </div>
+                    <img id="billPreviewImg" alt="고지서 미리보기">
+                </label>
+                <input type="file" id="billImageInput" accept="image/*" style="display: none;">
+
+                <div class="panel-actions">
+                    <button type="button" class="btn-outline" id="resetBtn">초기화</button>
+                    <button type="button" class="btn-outline" id="uploadTriggerBtn">파일 업로드</button>
+                    <button type="button" class="btn-dark" id="analyzeBtn">AI 분석</button>
+                </div>
+            </div>
+
+            <div class="top-line-panel">
+                <div class="panel-header">
+                    <span class="panel-title">분석 결과 확인 및 저장</span>
+                    <span class="panel-sub" id="aiStatusLabel">AI 분석 대기 중 (현재 날짜 기준)</span>
+                </div>
+
+                <form id="billSaveForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="energyTypeDisplay">에너지 유형 (AI 분석 결과)</label>
+                        <input type="text" id="energyTypeDisplay" value="전기 (kWh)" readonly>
+                        <input type="hidden" id="energyType" name="energyType" value="ELECTRIC">
+                    </div>
+                    <div class="form-group">
+                        <label for="billingMonth">청구년월 (AI 분석 결과)</label>
+                        <input type="month" id="billingMonth" name="billingMonth" value="2026-12" readonly>
+                    </div>
+                </form>
+
+                <div class="baseline-strip">
+                    <span id="baselineMonthLabel">선택 월 기준 사용량 (2026년 12월)</span>
+                    <strong id="baselineUsageValue">255 kWh</strong>
+                </div>
+
+                <div class="point-row">
+                    <div class="left">
+                        예상 적립 포인트
+                        <small id="reductionRateText">기준 대비 절감률 0.0% (1% 감축당 100 P)</small>
+                    </div>
+                    <div class="right" id="expectedPointText">0 P</div>
+                </div>
+
+                <div class="panel-actions">
+                    <button type="button" class="btn-dark" id="saveBillBtn">분석 결과 저장</button>
+                </div>
+            </div>
+        </div>
+
+        <section>
+            <div class="history-header">
+                <div class="history-title-wrap">
+                    <h2 class="history-title">등록된 고지서 분석 내역</h2>
+                    <span class="unit-badge">단위: kWh / ㎥</span>
+                </div>
+                <div class="panel-sub" id="historySummaryText">누적 적립 포인트 0 P</div>
+            </div>
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>청구년월</th>
+                        <th>에너지 유형</th>
+                        <th>기준 사용량</th>
+                        <th>이번 달 사용량</th>
+                        <th>절감률</th>
+                        <th>적립 포인트</th>
+                    </tr>
+                </thead>
+                <tbody id="billHistoryBody">
+                    <tr>
+                        <td colspan="6" style="color: #888888; padding: 36px 0;">
+                            등록된 고지서 분석 내역이 없습니다. 고지서를 업로드하면 내역이 표시됩니다.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box bottom-guide-box">
+                <strong>기준 및 포인트 안내:</strong> 우리나라 공공 통계(한국전력공사 가구 평균 전력사용량, 상수도통계 물사용량, 한국가스공사·도시가스협회 월별 소비량) 기준 대비 1% 감축 시 100 P가 자동 계산·적립됩니다.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const INITIAL_ENERGY_TYPE = 'ELECTRIC';
+
+        function getCurrentYearMonth() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            return `${year}-${month}`;
+        }
+
+        const CURRENT_YM = getCurrentYearMonth();
+
+        const billImageInput = document.getElementById('billImageInput');
+        const uploadTriggerBtn = document.getElementById('uploadTriggerBtn');
+        const uploadDropZone = document.getElementById('uploadDropZone');
+        const billPreviewImg = document.getElementById('billPreviewImg');
+        const energyTypeDisplay = document.getElementById('energyTypeDisplay');
+        const energyTypeHidden = document.getElementById('energyType');
+        const billingMonthInput = document.getElementById('billingMonth');
+        const quickBillingMonth = document.getElementById('quickBillingMonth');
+        const topQueryBtn = document.getElementById('topQueryBtn');
+        const baselineMonthLabel = document.getElementById('baselineMonthLabel');
+        const baselineUsageValue = document.getElementById('baselineUsageValue');
+        const reductionRateText = document.getElementById('reductionRateText');
+        const expectedPointText = document.getElementById('expectedPointText');
+        const aiStatusLabel = document.getElementById('aiStatusLabel');
+        const billHistoryBody = document.getElementById('billHistoryBody');
+        const historySummaryText = document.getElementById('historySummaryText');
+
+        let isAiAnalyzed = false;
+        let currentExtractedUsage = null;
+        let currentBillMonth = CURRENT_YM;
+        let savedRecords = [];
+
+        const energyLabelByType = {
+            ELECTRIC: '전기 (kWh)',
+            WATER: '수도 (㎥)',
+            GAS: '도시가스 (㎥)'
+        };
+
+        const unitByType = {
+            ELECTRIC: 'kWh',
+            WATER: '㎥',
+            GAS: '㎥'
+        };
+
+        const monthlyBaselineByType = {
+            ELECTRIC: {
+                1: 255, 2: 235, 3: 225, 4: 215, 5: 220, 6: 245,
+                7: 295, 8: 310, 9: 240, 10: 215, 11: 230, 12: 255
+            },
+            WATER: {
+                1: 15, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15,
+                7: 16, 8: 16, 9: 15, 10: 15, 11: 15, 12: 15
+            },
+            GAS: {
+                1: 65, 2: 58, 3: 45, 4: 28, 5: 16, 6: 11,
+                7: 9, 8: 9, 9: 12, 10: 24, 11: 42, 12: 58
+            }
+        };
+
+        const aiExtractedByType = {
+            ELECTRIC: { energyType: 'ELECTRIC', usage: 200, unit: 'kWh' },
+            WATER: { energyType: 'WATER', usage: 12.4, unit: '㎥' },
+            GAS: { energyType: 'GAS', usage: 35.0, unit: '㎥' }
+        };
+
+        function parseYearAndMonth(ymStr) {
+            const clean = String(ymStr || '').trim();
+            const match = clean.match(/(\d{4})\D+(\d{1,2})/);
+            if (match) {
+                const year = match[1];
+                const month = parseInt(match[2], 10);
+                return {
+                    year,
+                    month: (month >= 1 && month <= 12) ? month : 12
+                };
+            }
+            const cur = parseYearAndMonth(CURRENT_YM);
+            return cur;
+        }
+
+        function getBaselineUsage(type, ymStr) {
+            const { month } = parseYearAndMonth(ymStr);
+            const table = monthlyBaselineByType[type] || monthlyBaselineByType.ELECTRIC;
+            return table[month] ?? 255;
+        }
+
+        function syncBaselineDisplay() {
+            const type = energyTypeHidden.value || INITIAL_ENERGY_TYPE;
+            const ym = isAiAnalyzed ? (billingMonthInput.value || currentBillMonth) : CURRENT_YM;
+            const { year, month } = parseYearAndMonth(ym);
+            const base = getBaselineUsage(type, ym);
+            const unit = unitByType[type] || 'kWh';
+
+            baselineMonthLabel.textContent = `선택 월 기준 사용량 (${year}년 ${month}월)`;
+            baselineUsageValue.textContent = `${base} ${unit}`;
+        }
+
+        function setEnergyTypeValue(type) {
+            const safeType = energyLabelByType[type] ? type : INITIAL_ENERGY_TYPE;
+            energyTypeHidden.value = safeType;
+            energyTypeDisplay.value = energyLabelByType[safeType];
+        }
+
+        function calculateMetrics(type, ym, usageVal) {
+            const base = getBaselineUsage(type, ym);
+            if (!base || base <= 0 || typeof usageVal !== 'number' || isNaN(usageVal)) {
+                return { base, rate: 0, points: 0 };
+            }
+            const rate = ((base - usageVal) / base) * 100;
+            const roundedRate = Math.round(rate * 10) / 10;
+            const points = rate > 0 ? Math.floor(rate) * 100 : 0;
+            return { base, rate: roundedRate, points };
+        }
+
+        function updatePointPreview() {
+            const type = energyTypeHidden.value || INITIAL_ENERGY_TYPE;
+            const ym = isAiAnalyzed ? (billingMonthInput.value || currentBillMonth) : CURRENT_YM;
+            if (!isAiAnalyzed || typeof currentExtractedUsage !== 'number' || isNaN(currentExtractedUsage)) {
+                reductionRateText.textContent = '기준 대비 절감률 0.0% (1% 감축당 100 P)';
+                expectedPointText.textContent = '0 P';
+                return;
+            }
+            const { rate, points } = calculateMetrics(type, ym, currentExtractedUsage);
+            reductionRateText.textContent = `기준 대비 절감률 ${rate.toFixed(1)}% (1% 감축당 100 P)`;
+            expectedPointText.textContent = `${points.toLocaleString()} P`;
+        }
+
+        function renderHistoryTable() {
+            if (!savedRecords.length) {
+                billHistoryBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="color: #888888; padding: 36px 0;">
+                            등록된 고지서 분석 내역이 없습니다. 고지서를 업로드하면 내역이 표시됩니다.
+                        </td>
+                    </tr>
+                `;
+                historySummaryText.textContent = '누적 적립 포인트 0 P';
+                return;
+            }
+
+            let totalPoints = 0;
+            billHistoryBody.innerHTML = savedRecords.map((row) => {
+                totalPoints += row.points;
+                return `
+                    <tr>
+                        <td>${row.billingMonth}</td>
+                        <td>${row.energyLabel}</td>
+                        <td>${row.baselineUsage} ${row.unit}</td>
+                        <td>${row.currentUsage} ${row.unit}</td>
+                        <td>${row.rate.toFixed(1)}%</td>
+                        <td>${row.points.toLocaleString()} P</td>
+                    </tr>
+                `;
+            }).join('');
+
+            historySummaryText.textContent = `누적 적립 포인트 ${totalPoints.toLocaleString()} P`;
+        }
+
+        function upsertPreviewHistoryRow(record) {
+            savedRecords = savedRecords.filter((r) => !r.isDraft);
+            savedRecords.unshift(record);
+            renderHistoryTable();
+        }
+
+        function resetToInitialDisplay() {
+            isAiAnalyzed = false;
+            currentExtractedUsage = null;
+            currentBillMonth = CURRENT_YM;
+            setEnergyTypeValue(INITIAL_ENERGY_TYPE);
+            billingMonthInput.value = CURRENT_YM;
+            quickBillingMonth.value = CURRENT_YM;
+            aiStatusLabel.textContent = 'AI 분석 대기 중 (현재 날짜 기준)';
+            savedRecords = savedRecords.filter((r) => !r.isDraft);
+            syncBaselineDisplay();
+            updatePointPreview();
+            renderHistoryTable();
+        }
+
+        topQueryBtn.addEventListener('click', () => {
+            if (isAiAnalyzed && quickBillingMonth.value) {
+                currentBillMonth = quickBillingMonth.value;
+                billingMonthInput.value = currentBillMonth;
+                syncBaselineDisplay();
+                updatePointPreview();
+            } else {
+                syncBaselineDisplay();
+            }
+        });
+
+        quickBillingMonth.addEventListener('change', () => {
+            if (isAiAnalyzed && quickBillingMonth.value) {
+                currentBillMonth = quickBillingMonth.value;
+                billingMonthInput.value = currentBillMonth;
+                syncBaselineDisplay();
+                updatePointPreview();
+            }
+        });
+
+        uploadTriggerBtn.addEventListener('click', () => {
+            billImageInput.click();
+        });
+
+        function showPreview(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                billPreviewImg.src = ev.target.result;
+                uploadDropZone.classList.add('has-preview');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        billImageInput.addEventListener('change', (e) => showPreview(e.target.files[0]));
+
+        uploadDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadDropZone.style.borderColor = '#222222';
+        });
+
+        uploadDropZone.addEventListener('dragleave', () => {
+            uploadDropZone.style.borderColor = '#d4d7dd';
+        });
+
+        uploadDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadDropZone.style.borderColor = '#d4d7dd';
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                billImageInput.files = e.dataTransfer.files;
+                showPreview(file);
+            }
+        });
+
+        function applyAiResult(result) {
+            isAiAnalyzed = true;
+            setEnergyTypeValue(result.energyType);
+            currentBillMonth = result.billingMonth || quickBillingMonth.value || CURRENT_YM;
+            billingMonthInput.value = currentBillMonth;
+            quickBillingMonth.value = currentBillMonth;
+            currentExtractedUsage = result.usage;
+
+            const type = energyTypeHidden.value;
+            const unit = result.unit || unitByType[type] || 'kWh';
+            const { base, rate, points } = calculateMetrics(type, currentBillMonth, currentExtractedUsage);
+
+            aiStatusLabel.textContent = 'AI 분석 완료';
+            syncBaselineDisplay();
+            updatePointPreview();
+
+            upsertPreviewHistoryRow({
+                isDraft: true,
+                billingMonth: currentBillMonth,
+                energyLabel: energyLabelByType[type],
+                baselineUsage: base,
+                currentUsage: currentExtractedUsage,
+                unit,
+                rate,
+                points
+            });
+        }
+
+        document.getElementById('analyzeBtn').addEventListener('click', () => {
+            const targetMonth = quickBillingMonth.value || CURRENT_YM;
+            const extracted = {
+                ...(aiExtractedByType[INITIAL_ENERGY_TYPE] || aiExtractedByType.ELECTRIC),
+                billingMonth: targetMonth
+            };
+            applyAiResult(extracted);
+        });
+
+        document.getElementById('saveBillBtn').addEventListener('click', () => {
+            if (!isAiAnalyzed || typeof currentExtractedUsage !== 'number' || isNaN(currentExtractedUsage)) {
+                alert('먼저 고지서 이미지를 선택하고 AI 분석을 실행해 주세요.');
+                return;
+            }
+            const type = energyTypeHidden.value;
+            const ym = billingMonthInput.value || currentBillMonth;
+            const unit = unitByType[type] || 'kWh';
+            const { base, rate, points } = calculateMetrics(type, ym, currentExtractedUsage);
+
+            savedRecords = savedRecords.filter((r) => !r.isDraft);
+            savedRecords.unshift({
+                isDraft: false,
+                billingMonth: ym,
+                energyLabel: energyLabelByType[type],
+                baselineUsage: base,
+                currentUsage: currentExtractedUsage,
+                unit,
+                rate,
+                points
+            });
+            renderHistoryTable();
+            alert('고지서 분석 결과가 내역에 저장되었습니다.');
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            billImageInput.value = '';
+            billPreviewImg.src = '';
+            uploadDropZone.classList.remove('has-preview');
+            resetToInitialDisplay();
+        });
+
+        resetToInitialDisplay();
+    </script>
+</body>
+</html>
