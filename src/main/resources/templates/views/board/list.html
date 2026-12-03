@@ -14,6 +14,9 @@
 	.board-search select, .board-search input, .board-search button { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
 	.best-box { border: 1px solid; border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }
 	.best-box-title { font-weight: bold; margin-bottom: 10px; }
+	.board-sort { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+	.board-sort a { text-decoration: none; }
+	.board-sort a.active { font-weight: bold; }
 	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
 	.board-table th { border-top: 1px solid; }
@@ -42,11 +45,7 @@
 
 		<form class="board-search" th:action="@{/board/list}" method="get">
 			<input type="hidden" name="categoryNo" th:value="${categoryNo}">
-			<select name="sort" onchange="this.form.submit()">
-				<option value="latest" th:selected="${sort == 'latest'}">최신순</option>
-				<option value="like" th:selected="${sort == 'like'}">좋아요순</option>
-				<option value="view" th:selected="${sort == 'view'}">조회수순</option>
-			</select>
+			<input type="hidden" name="sort" th:value="${sort}">
 			<select name="condition">
 				<option value="title" th:selected="${condition == 'title'}">제목</option>
 				<option value="content" th:selected="${condition == 'content'}">내용</option>
@@ -91,6 +90,17 @@
 				</tr>
 			</tbody>
 		</table>
+	</div>
+
+	<div class="board-sort">
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='latest')}"
+		   th:classappend="${sort == 'latest'} ? 'active'">최신순</a>
+		<span>|</span>
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='like')}"
+		   th:classappend="${sort == 'like'} ? 'active'">좋아요순</a>
+		<span>|</span>
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='view')}"
+		   th:classappend="${sort == 'view'} ? 'active'">조회수순</a>
 	</div>
 
 	<table class="board-table">
