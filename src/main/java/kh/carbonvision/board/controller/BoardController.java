@@ -34,6 +34,7 @@ import kh.carbonvision.board.service.BoardService;
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
+import kh.carbonvision.board.vo.Report;
 import kh.carbonvision.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -163,6 +164,52 @@ public class BoardController {
 		List<Board> list = bService.selectScrapBoardList(loginUser.getMemberNo());
 		model.addAttribute("list", list);
 		return "scrap";
+	}
+	
+	@PostMapping("report")
+	@ResponseBody
+	public Map<String, Object> insertReport(
+			@RequestParam("targetType") String targetType,
+			@RequestParam("targetNo") long targetNo,
+			@RequestParam("reportReason") String reportReason,
+			@RequestParam(value = "reportContent", required = false) String reportContent,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			res.put("needLogin", true);
+			return res;
+		}
+
+		if (!"BOARD".equals(targetType) && !"REPLY".equals(targetType)) {
+			res.put("success", false);
+			res.put("message", "잘못된 신고 대상입니다.");
+			return res;
+		}
+
+		if (reportReason == null || reportReason.isBlank()) {
+			res.put("success", false);
+			res.put("message", "신고 사유를 선택해 주세요.");
+			return res;
+		}
+
+		if (bService.isReported(loginUser.getMemberNo(), targetType, targetNo)) {
+			res.put("success", false);
+			res.put("message", "이미 신고한 항목입니다.");
+			return res;
+		}
+
+		Report report = new Report();
+		report.setMemberNo(loginUser.getMemberNo());
+		report.setTargetType(targetType);
+		report.setTargetNo(targetNo);
+		report.setReportReason(reportReason.trim());
+		report.setReportContent(reportContent != null ? reportContent.trim() : "");
+
+		int result = bService.insertReport(report);
+		res.put("success", result > 0);
+		return res;
 	}
 
 	@GetMapping("reply/list")

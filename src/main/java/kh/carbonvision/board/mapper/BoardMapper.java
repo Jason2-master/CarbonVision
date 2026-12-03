@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
+import kh.carbonvision.board.vo.Report;
 
 @Mapper
 public interface BoardMapper {
@@ -46,6 +47,9 @@ public interface BoardMapper {
 	int insertBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
 	int deleteBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
 	List<Board> selectScrapBoardList(int memberNo);
+
+	int checkReport(@Param("memberNo") int memberNo, @Param("targetType") String targetType, @Param("targetNo") long targetNo);
+	int insertReport(Report report);
 
 	List<Reply> selectReplyList(long boardNo);
 	int insertReply(Reply reply);
