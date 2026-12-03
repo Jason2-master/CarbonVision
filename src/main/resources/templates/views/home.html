@@ -425,30 +425,22 @@ footer {
 </style>
 </head>
 <body>
-	<!-- 상단 네비게이션 -->
+<!-- 상단 네비게이션 -->
 	<header>
 		<a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
 		<nav>
-<<<<<<< HEAD
-			<a th:href="@{/about}">서비스 소개</a>
+			<a th:href="@{/about}">서비스 소개</a> 
 			<a th:href="@{/guide}">이용 안내</a> 
-			<a th:href="@{/ranking/list}">랭킹</a>
+			<a th:href="@{/ranking/list}">랭킹</a> 
 			<a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-			<a th:href="@{/board/list}">공지사항</a>
+			<a th:href="@{/board/list}">공지사항</a> 
 			<a th:href="@{/inquiry}">주요 문의</a>
-			<a th:href="@{/support}">고객센터</a>
-			<!-- 비로그인 시 -->
-    		<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
-    		<!-- 로그인 시 -->
-    		<a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #e74c3c;">로그아웃</a>
-</nav>
-=======
-			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
-			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-			<a th:href="@{/board/list}">공지사항</a> <a th:href="@{/inquiry}">주요 문의</a>
-			<a th:href="@{/support}">고객센터</a> <a th:href="@{/member/logIn}"class="login-btn">로그인 &gt;</a>
+			<a th:href="@{/support}">고객센터</a>	
+			<!-- 비로그인 상태일 때: 로그인 버튼 -->
+			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>		
+			<!-- 로그인 상태일 때: 환영 문구 및 로그아웃 버튼 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #d9534f !important;">로그아웃</a>
 		</nav>
->>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 	</header>
 	<!-- 히어로 영역 -->
 	<section class="hero">
@@ -467,11 +459,7 @@ footer {
 			<div class="summary-item">
 				<div class="label">🌱 전체 회원 수</div>
 				<div class="num">
-<<<<<<< HEAD
-					<span th:text="${totalMemberCount != null ? #numbers.formatInteger(totalMemberCount, 0, 'COMMA') : 0}">0</span>명
-=======
 					<span th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
->>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 				</div>
 			</div>
 			<!-- 누적 탄소 절감량 -->
@@ -486,15 +474,6 @@ footer {
 				<!-- 멤버가 완성되면 수정 할 예정 -->
 				<div class="num">12,345P</div>
 			</div>
-<<<<<<< HEAD
-<!-- 로그인: 내 보유 포인트 -->
-<div class="summary-item" th:if="${session.loginUser != null}">
-    <div class="label">🎁 내 보유 포인트</div>
-    <div class="num">
-        <span th:text="${session.loginUser.Point}">0</span>P
-    </div>
-</div>
-=======
 			<!-- 로그인: 내 보유 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser != null}">
 				<div class="label">🎁 내 보유 포인트</div>
@@ -502,7 +481,6 @@ footer {
 					<span th:text="${session.loginUser.point}">0</span>P
 				</div>
 			</div>
->>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 		</div>
 	</section>
 	<div class="container">
@@ -590,25 +568,6 @@ footer {
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
-<<<<<<< HEAD
-<!-- 실제 DB 랭킹 데이터 -->
-<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
-    
-    <!-- 랭킹 리스트가 존재할 때만 안전하게 순회 -->
-    <th:block th:if="${rankingList != null and !#lists.isEmpty(rankingList)}">
-        <div th:each="item : ${rankingList}">
-            <div style="font-size: 12px; color: #555; margin-bottom: 5px;">순위권</div>
-            <div style="font-weight: bold; font-size: 13px;">회원</div>
-        </div>
-    </th:block>
-
-    <!-- 데이터가 없거나 비어있을 때 -->
-    <div th:if="${rankingList == null or #lists.isEmpty(rankingList)}" style="width: 100%; color: #777; font-size: 12px;">
-        아직 등록된 랭킹이 없습니다.
-    </div>
- </div>   
-</div>
-=======
 				<!-- 실제 DB 랭킹 데이터 -->
 				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
 					<div th:each="item : ${rankingList}">
@@ -628,7 +587,6 @@ footer {
 						랭킹이 없습니다.</div>
 				</div>
 			</div>
->>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -653,32 +611,55 @@ footer {
 				</div>
 			</div>
 		</div>
-<<<<<<< HEAD
-
 <!-- 하단 게시판 영역 -->
-<div class="grid-3">
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
-            <a th:href="@{/board/list}" style="font-size: 12px; color: #666; text-decoration: none;">더보기 &gt;</a>
-        </div>
-        <ul class="board-list">
-            <li><span>공지사항을 확인해 주세요.</span></li>
-        </ul>
-    </div>
-</div>
+		<div class="grid-3">
+			<!-- 공지사항 카드 -->
+			<div class="card">
+				<div style="display: flex; justify-content: space-between; align-items: center;">
+					<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
+					<a th:href="@{/board/list}" style="font-size: 12px; color: #666; text-decoration: none;">더보기 &gt;</a>
+				</div>
+				<ul class="board-list">
+					<!-- DB 연동 공지사항 목록 -->
+					<li th:each="notice : ${noticeList}">
+						<a th:href="@{/board/detail(id=${notice.id})}" th:text="${notice.title}" style="text-decoration: none; color: inherit; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">공지사항 제목이 들어갑니다.</a>
+						<span th:text="${#temporals.format(notice.regDate, 'yyyy-MM-dd')}">2026-06-07</span>
+					</li>
+					<!-- 데이터가 없을 경우 -->
+					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #888; text-align: center; padding: 15px 0;">
+						등록된 공지사항이 없습니다.
+					</li>
+				</ul>
+			</div>
 
-</div>
+			<!-- 자주하는 질문(FAQ) 카드 -->
+			<div class="card">
+				<div style="display: flex; justify-content: space-between; align-items: center;">
+					<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
+					<a th:href="@{/faq}" style="font-size: 12px; color: #666; text-decoration: none;">더보기 &gt;</a>
+				</div>
+				<ul class="board-list">
+					<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
+					<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
+					<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
+				</ul>
+			</div>
+
+			<!-- 고객지원 배너 카드 -->
+			<div class="card banner-card">
+				<div>
+					<h3>도움이 필요하신가요?<br>CarbonVision 고객센터</h3>
+					<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한 점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
+				</div>
+				<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
+			</div>
+		</div>
+	</div> <!-- /.container 닫기 -->
+
+	<!-- 푸터 -->
 	<footer>
-		<p>© 2026 CarbonVision. All Rights Reserved.</p>
+		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
+		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과 지속 가능한 미래를 위한 스마트 플랫폼</p>
 	</footer>
 </body>
 </html>
-=======
-		<!-- 하단 게시판 영역 -->
-		<div class="grid-3">
-			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">📢 공지사항
->>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
