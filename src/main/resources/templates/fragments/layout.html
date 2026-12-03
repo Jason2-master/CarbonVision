@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<body>
+  <header th:fragment="gnb(activeMenu)" class="top-header">
+    <div class="header-inner">
+      <a class="logo" th:href="@{/}">CarbonVision</a>
+      <nav class="nav-menu">
+        <a th:href="@{/about}" th:classappend="${activeMenu == 'about'} ? 'active'">서비스 소개</a>
+        <a th:href="@{/bill-analysis}" th:classappend="${activeMenu == 'bill'} ? 'active'">고지서 분석</a>
+        <a th:href="@{/usage-stats}" th:classappend="${activeMenu == 'stats'} ? 'active'">사용량 통계</a>
+        <a th:href="@{/info-board/list}" th:classappend="${activeMenu == 'board'} ? 'active'">정보게시판</a>
+      </nav>
+    </div>
+  </header>
+
+  <section th:fragment="subBanner(title, midLabel, currentLabel)" class="sub-banner">
+    <div class="sub-banner-inner">
+      <h1 id="bannerTitle" th:text="${title}">제목</h1>
+      <div class="breadcrumb">
+        <a th:href="@{/}">홈</a>
+        <span>·</span>
+        <span th:text="${midLabel}">분류</span>
+        <span>·</span>
+        <span class="current" id="breadcrumbTitle" th:text="${currentLabel}">현재</span>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
