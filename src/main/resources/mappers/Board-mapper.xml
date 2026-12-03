@@ -59,7 +59,18 @@
 						</when>
 					</choose>
 				</if>
-				 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
+				 ORDER BY B.IS_NOTICE DESC,
+				<choose>
+					<when test="sort == 'like'">
+						LIKE_COUNT DESC, B.BOARD_NO DESC
+					</when>
+					<when test="sort == 'view'">
+						B.VIEW_COUNT DESC, B.BOARD_NO DESC
+					</when>
+					<otherwise>
+						B.BOARD_NO DESC
+					</otherwise>
+				</choose>
 			) A
 		)
 		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
@@ -153,6 +164,51 @@
 		  FROM BOARD_LIKE
 		 WHERE BOARD_NO = #{boardNo}
 	</select>
+
+	<select id="selectReplyList" parameterType="long" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT R.REPLY_NO,
+		       R.BOARD_NO,
+		       R.MEMBER_NO,
+		       R.REPLY_CONTENT,
+		       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+		       R.UPDATE_AT,
+		       R.REPLY_STATUS,
+		       M.NICKNAME AS WRITER_NICKNAME
+		  FROM REPLY R
+		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		 WHERE R.BOARD_NO = #{boardNo}
+		   AND R.REPLY_STATUS = 'Y'
+		 ORDER BY R.REPLY_NO ASC
+	</select>
+
+	<insert id="insertReply" parameterType="kh.carbonvision.board.vo.Reply">
+		INSERT INTO REPLY (
+			REPLY_NO, BOARD_NO, MEMBER_NO, REPLY_CONTENT,
+			CREATED_AT, UPDATE_AT, REPLY_STATUS
+		) VALUES (
+			(SELECT NVL(MAX(REPLY_NO), 0) + 1 FROM REPLY),
+			#{boardNo}, #{memberNo}, #{replyContent},
+			SYSDATE, SYSDATE, 'Y'
+		)
+	</insert>
+
+	<update id="updateReply">
+		UPDATE REPLY
+		   SET REPLY_CONTENT = #{replyContent},
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+		   AND MEMBER_NO = #{memberNo}
+		   AND REPLY_STATUS = 'Y'
+	</update>
+
+	<update id="deleteReply">
+		UPDATE REPLY
+		   SET REPLY_STATUS = 'N',
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+		   AND MEMBER_NO = #{memberNo}
+		   AND REPLY_STATUS = 'Y'
+	</update>
 
 	<select id="selectAttachmentList" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
 		SELECT FILE_NO,
