@@ -38,7 +38,8 @@
 				       B.BOARD_STATUS,
 				       B.ALLOW_COMMENT,
 				       B.CATEGORY_NO,
-				       M.NICKNAME AS WRITER_NICKNAME
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 				 WHERE B.BOARD_STATUS = 'Y'
@@ -64,6 +65,44 @@
 		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
 	</select>
 
+	<select id="selectBestBoardList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT B.BOARD_NO,
+			       B.MEMBER_NO,
+			       B.BOARD_TITLE,
+			       B.VIEW_COUNT,
+			       B.IS_NOTICE,
+			       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+			       B.UPDATE_AT,
+			       B.BOARD_STATUS,
+			       B.ALLOW_COMMENT,
+			       B.CATEGORY_NO,
+			       M.NICKNAME AS WRITER_NICKNAME,
+			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+			  FROM BOARD B
+			  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+			 WHERE B.BOARD_STATUS = 'Y'
+			   AND B.IS_NOTICE = 'N'
+			   AND B.CREATED_AT &gt;= SYSDATE - 7
+			   AND (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) &gt; 0
+			   AND (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) &gt;= (
+			       SELECT NVL(AVG(CNT), 0)
+			         FROM (
+			             SELECT (SELECT COUNT(*) FROM BOARD_LIKE L2 WHERE L2.BOARD_NO = B2.BOARD_NO) AS CNT
+			               FROM BOARD B2
+			              WHERE B2.BOARD_STATUS = 'Y'
+			                AND B2.IS_NOTICE = 'N'
+			                AND B2.CREATED_AT &gt;= SYSDATE - 7
+			         )
+			   )
+			 ORDER BY ((SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) * 10 + B.VIEW_COUNT) DESC,
+			          LIKE_COUNT DESC,
+			          B.VIEW_COUNT DESC,
+			          B.BOARD_NO DESC
+		)
+		 WHERE ROWNUM &lt;= 3
+	</select>
+
 	<update id="updateViewCount" parameterType="long">
 		UPDATE BOARD
 		   SET VIEW_COUNT = VIEW_COUNT + 1
@@ -83,11 +122,36 @@
 		       B.BOARD_STATUS,
 		       B.ALLOW_COMMENT,
 		       B.CATEGORY_NO,
-		       M.NICKNAME AS WRITER_NICKNAME
+		       M.NICKNAME AS WRITER_NICKNAME,
+		       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 		  FROM BOARD B
 		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 		 WHERE B.BOARD_NO = #{boardNo}
 		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<select id="checkBoardLike" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</select>
+
+	<insert id="insertBoardLike">
+		INSERT INTO BOARD_LIKE (BOARD_NO, MEMBER_NO, CREATED_AT)
+		VALUES (#{boardNo}, #{memberNo}, SYSDATE)
+	</insert>
+
+	<delete id="deleteBoardLike">
+		DELETE FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="selectLikeCount" parameterType="long" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD_LIKE
+		 WHERE BOARD_NO = #{boardNo}
 	</select>
 
 	<select id="selectAttachmentList" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
@@ -146,8 +210,8 @@
 			SYSDATE, 'Y'
 		)
 	</insert>
-	
-		<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
+
+	<update id="updateBoard" parameterType="kh.carbonvision.board.vo.Board">
 		UPDATE BOARD
 		   SET CATEGORY_NO = #{categoryNo},
 		       BOARD_TITLE = #{boardTitle},

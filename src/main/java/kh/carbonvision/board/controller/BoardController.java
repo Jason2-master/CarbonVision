@@ -8,7 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.core.io.FileSystemResource;
@@ -22,6 +26,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpSession;
@@ -62,8 +67,13 @@ public class BoardController {
 		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
 
 		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
+		List<Board> bestList = List.of();
+		if (page == 1 && categoryNo == 0 && (keyword == null || keyword.isBlank())) {
+			bestList = bService.selectBestBoardList();
+		}
 
 		model.addAttribute("list", list);
+		model.addAttribute("bestList", bestList);
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
@@ -77,21 +87,49 @@ public class BoardController {
 
 	@GetMapping("detail")
 	public String boardDetail(@RequestParam("boardNo") long boardNo, HttpSession session, Model model) {
-		Board board = bService.selectBoardDetail(boardNo);
+		Board board = bService.selectBoardOne(boardNo);
 		if (board == null) {
 			return "redirect:/board/list";
 		}
-		List<Attachment> attList = bService.selectAttachmentList(boardNo);
 
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		boolean isWriter = loginUser != null && loginUser.getMemberNo() == board.getMemberNo();
 		boolean isAdmin = loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 
+		@SuppressWarnings("unchecked")
+		Set<Long> viewedBoards = (Set<Long>) session.getAttribute("viewedBoards");
+		if (viewedBoards == null) {
+			viewedBoards = new HashSet<>();
+			session.setAttribute("viewedBoards", viewedBoards);
+		}
+
+		if (!viewedBoards.contains(boardNo)) {
+			bService.increaseViewCount(boardNo);
+			board.setViewCount(board.getViewCount() + 1);
+			viewedBoards.add(boardNo);
+		}
+
+		List<Attachment> attList = bService.selectAttachmentList(boardNo);
+		boolean liked = loginUser != null && bService.isLiked(boardNo, loginUser.getMemberNo());
+
 		model.addAttribute("board", board);
 		model.addAttribute("attList", attList);
 		model.addAttribute("canEdit", isWriter);
 		model.addAttribute("canDelete", isWriter || isAdmin);
+		model.addAttribute("liked", liked);
 		return "detail";
+	}
+
+	@PostMapping("like")
+	@ResponseBody
+	public Map<String, Object> toggleLike(@RequestParam("boardNo") long boardNo, HttpSession session) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			Map<String, Object> res = new HashMap<>();
+			res.put("needLogin", true);
+			return res;
+		}
+		return bService.toggleLike(boardNo, loginUser.getMemberNo());
 	}
 
 	@GetMapping("write")

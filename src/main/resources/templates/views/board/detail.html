@@ -8,6 +8,13 @@
 	.detail-header { border-bottom: 2px solid; padding-bottom: 12px; margin-bottom: 20px; }
 	.detail-meta { display: flex; gap: 16px; margin-top: 8px; }
 	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
+	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
+	.btn-like, .btn-share { padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
+	.share-wrap { position: relative; }
+	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 170px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
+	.share-menu.open { display: flex; flex-direction: column; gap: 4px; }
+	.share-menu button { padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+	.share-menu button:hover { background: #f2f2f2; }
 	.detail-files { padding: 16px 0; border-bottom: 1px solid; }
 	.detail-files ul { margin: 8px 0 0; padding-left: 20px; }
 	.detail-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
@@ -18,12 +25,13 @@
 	<div class="detail-header">
 		<h1>
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
-			<span th:text="${board.boardTitle}">제목</span>
+			<span id="postTitle" th:text="${board.boardTitle}">제목</span>
 		</h1>
 		<div class="detail-meta">
 			<span th:text="|작성자: ${board.writerNickname}|">작성자</span>
 			<span th:text="|작성일: ${board.createdAt}|">작성일</span>
 			<span th:text="|조회수: ${board.viewCount}|">조회수</span>
+			<span id="metaLikeCount" th:text="|좋아요: ${board.likeCount}|">좋아요: 0</span>
 		</div>
 	</div>
 
@@ -31,6 +39,21 @@
 		<div th:text="${board.boardContent}">내용</div>
 		<div th:each="att : ${attList}" th:if="${att.image}" style="margin-top: 16px;">
 			<img th:src="@{/board/image(fileNo=${att.fileNo})}" th:alt="${att.originalName}" style="max-width: 100%; height: auto;">
+		</div>
+	</div>
+
+	<div class="detail-like">
+		<button type="button" id="likeBtn" class="btn-like" th:data-board-no="${board.boardNo}">
+			<span id="likeHeart" th:text="${liked} ? '♥' : '♡'">♡</span>
+			좋아요 <span id="likeCount" th:text="${board.likeCount}">0</span>
+		</button>
+
+		<div class="share-wrap">
+			<button type="button" id="shareBtn" class="btn-share">공유하기</button>
+			<div id="shareMenu" class="share-menu">
+				<button type="button" id="copyLinkBtn">링크 복사</button>
+				<button type="button" id="nativeShareBtn">다른 앱으로 공유</button>
+			</div>
 		</div>
 	</div>
 
@@ -51,5 +74,62 @@
 			<button type="submit">삭제</button>
 		</form>
 	</div>
+
+	<script>
+		document.getElementById('likeBtn').addEventListener('click', function () {
+			const boardNo = this.dataset.boardNo;
+			fetch('/board/like', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				document.getElementById('likeHeart').textContent = data.liked ? '♥' : '♡';
+				document.getElementById('likeCount').textContent = data.likeCount;
+				document.getElementById('metaLikeCount').textContent = '좋아요: ' + data.likeCount;
+			});
+		});
+
+		const shareBtn = document.getElementById('shareBtn');
+		const shareMenu = document.getElementById('shareMenu');
+
+		shareBtn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			shareMenu.classList.toggle('open');
+		});
+
+		document.addEventListener('click', function () {
+			shareMenu.classList.remove('open');
+		});
+
+		function copyCurrentUrl() {
+			navigator.clipboard.writeText(window.location.href).then(function () {
+				alert('링크가 복사되었습니다.');
+				shareMenu.classList.remove('open');
+			});
+		}
+
+		document.getElementById('copyLinkBtn').addEventListener('click', copyCurrentUrl);
+
+		document.getElementById('nativeShareBtn').addEventListener('click', function () {
+			const title = document.getElementById('postTitle').textContent;
+			if (navigator.share) {
+				navigator.share({
+					title: title,
+					url: window.location.href
+				}).catch(function () {});
+			} else {
+				alert('이 브라우저에서는 앱 공유 창을 지원하지 않아 링크를 복사할게요.');
+				copyCurrentUrl();
+			}
+			shareMenu.classList.remove('open');
+		});
+	</script>
 </body>
 </html>
