@@ -335,8 +335,8 @@
 					})
 			    })
 			    .then(res => res.text())
-			    .then(data => {
-			    	const status = data.trim();
+			    .then(result => {
+			    	const status = result.trim();
 
 			        if (status === 'matched') {
 			            isEmailVerified = true;
@@ -396,6 +396,8 @@
     			})
     		
     		enrollBtn.addEventListener('click', () => {
+    			
+    			
 				if(!isIdValid){
 					memberId.focus();
 					return;
@@ -434,11 +436,21 @@
     			formData.append('nickname',nickname.value.trim());
     			formData.append('email',fullEmail);
     			formData.append('phone',phone.value.trim());
-    			if(profile.files.length > 0)formData.append('profile',profile.files[0]);
-    			
+    			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			for(const agree of agreeItems){
-					
+					formData.append(agree.id,agree.checked ? 'Y' : 'N');
     			}
+    			
+    			fetch('/rest/member/enroll',{
+					method:'post',
+					body: formData
+    			})
+    			.then(res => res.text())
+    			.then(result =>{
+					console.log(result)
+    			})
+    			.catch(err => console.log(err))
+    			
     		});
     	
     	

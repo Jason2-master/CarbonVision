@@ -1,21 +1,29 @@
 package kh.carbonvision.member.contoller;
 
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.member.model.Service.MemberService;
 import kh.carbonvision.member.model.vo.Member;
+import kh.carbonvision.member.model.vo.MemberAgreement;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -25,6 +33,7 @@ public class MemberRestController {
 	
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
+	private final BCryptPasswordEncoder bcrypt;
 	
 	@PostMapping("logIn")
 	public String logIn(@ModelAttribute Member m,HttpSession session) {
@@ -92,7 +101,7 @@ public class MemberRestController {
 			}
 			
 			mailSender.send(mimeMessage);
-			
+			System.out.println(code);
 			return "sent";
 		}
 	}
@@ -126,5 +135,57 @@ public class MemberRestController {
 
 	    return "matched";
 	    
+	}
+	
+	@PostMapping("enroll")
+	public String memberEnroll(@RequestParam(value ="originProfile", required=false) MultipartFile profile,
+								@ModelAttribute Member m, @ModelAttribute MemberAgreement ma) {
+		if(m.getName()!=null&&m.getName().isBlank()) {
+			m.setName(null);
+		}
+		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
+			m.setPhone(null);
+		}
+		m.setJoinPath("LOCAL");
+		
+		String renameProfile = null;
+		File saveFile = null;
+		if(profile != null && !profile.isEmpty()) {
+			String savePath = "C:\\profiles";
+			File folder = new File(savePath);
+			if(!folder.exists()) {
+				folder.mkdirs();
+			}
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+			int ranNum = (int)(Math.random()*100000);
+			String originalFileName = profile.getOriginalFilename();
+			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
+			saveFile = new File(folder,renameProfile);
+			try {
+				profile.transferTo(saveFile);
+			} catch (IllegalStateException | IOException e) {
+				e.printStackTrace();
+				return "fileSaveFail";
+			}
+		}
+		m.setProfile(renameProfile);
+		String encPwd = bcrypt.encode(m.getMemberPwd());
+		m.setMemberPwd(encPwd);
+		
+		System.out.println(m);
+		System.out.println(ma);
+		
+		try {
+		    int result = mService.insertMember(m, ma);
+		    if (result > 1) {
+		        return "success";
+		    }
+		} catch (Exception e) {
+		    e.printStackTrace();
+		}
+		if (saveFile != null && saveFile.exists()) {
+		    saveFile.delete();
+		}
+		return "fail";
 	}
 }
