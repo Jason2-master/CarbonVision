@@ -26,9 +26,10 @@ public class HomeController {
 
         // 전체 회원 수 조회
         int totalMemberCount = memberService.getTotalMemberCount();
-
-        // HTML로 회원 수 전달
         model.addAttribute("totalMemberCount", totalMemberCount);
+        // 누적 지급 포인트 조회
+        long totalIssuedPoint = rankingService.getTotalIssuedPoint();
+        model.addAttribute("totalIssuedPoint", totalIssuedPoint);
 
         // 전체 랭킹 조회
         ArrayList<Ranking> rankingList =
