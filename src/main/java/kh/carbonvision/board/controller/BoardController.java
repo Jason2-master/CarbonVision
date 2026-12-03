@@ -33,6 +33,7 @@ import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.board.service.BoardService;
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
+import kh.carbonvision.board.vo.Reply;
 import kh.carbonvision.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -49,6 +50,7 @@ public class BoardController {
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
 			@RequestParam(value = "condition", required = false) String condition,
 			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "sort", defaultValue = "latest") String sort,
 			@RequestParam(value = "page", defaultValue = "1") int page,
 			Model model) {
 
@@ -66,9 +68,9 @@ public class BoardController {
 		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
 		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
 
-		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
+		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow);
 		List<Board> bestList = List.of();
-		if (page == 1 && categoryNo == 0 && (keyword == null || keyword.isBlank())) {
+		if (page == 1 && categoryNo == 0 && (keyword == null || keyword.isBlank()) && "latest".equals(sort)) {
 			bestList = bService.selectBestBoardList();
 		}
 
@@ -77,6 +79,7 @@ public class BoardController {
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
+		model.addAttribute("sort", sort);
 		model.addAttribute("currentPage", page);
 		model.addAttribute("maxPage", maxPage);
 		model.addAttribute("startPage", startPage);
@@ -110,10 +113,14 @@ public class BoardController {
 		}
 
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
+		List<Reply> replyList = bService.selectReplyList(boardNo);
 		boolean liked = loginUser != null && bService.isLiked(boardNo, loginUser.getMemberNo());
+		Integer loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : null;
 
 		model.addAttribute("board", board);
 		model.addAttribute("attList", attList);
+		model.addAttribute("replyList", replyList);
+		model.addAttribute("loginMemberNo", loginMemberNo);
 		model.addAttribute("canEdit", isWriter);
 		model.addAttribute("canDelete", isWriter || isAdmin);
 		model.addAttribute("liked", liked);
@@ -130,6 +137,107 @@ public class BoardController {
 			return res;
 		}
 		return bService.toggleLike(boardNo, loginUser.getMemberNo());
+	}
+
+	@GetMapping("reply/list")
+	@ResponseBody
+	public List<Reply> selectReplyList(@RequestParam("boardNo") long boardNo) {
+		return bService.selectReplyList(boardNo);
+	}
+
+	@PostMapping("reply/write")
+	@ResponseBody
+	public Map<String, Object> insertReply(
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam("replyContent") String replyContent,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			res.put("needLogin", true);
+			return res;
+		}
+
+		Board board = bService.selectBoardOne(boardNo);
+		if (board == null || !"Y".equals(board.getAllowComment())) {
+			res.put("success", false);
+			res.put("message", "댓글이 허용되지 않은 게시글입니다.");
+			return res;
+		}
+
+		if (replyContent == null || replyContent.isBlank()) {
+			res.put("success", false);
+			res.put("message", "댓글 내용을 입력하세요.");
+			return res;
+		}
+
+		Reply reply = new Reply();
+		reply.setBoardNo(boardNo);
+		reply.setMemberNo(loginUser.getMemberNo());
+		reply.setReplyContent(replyContent.trim());
+
+		int result = bService.insertReply(reply);
+		res.put("success", result > 0);
+		if (result > 0) {
+			res.put("replyList", bService.selectReplyList(boardNo));
+		}
+		return res;
+	}
+
+	@PostMapping("reply/update")
+	@ResponseBody
+	public Map<String, Object> updateReply(
+			@RequestParam("replyNo") long replyNo,
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam("replyContent") String replyContent,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			res.put("needLogin", true);
+			return res;
+		}
+
+		if (replyContent == null || replyContent.isBlank()) {
+			res.put("success", false);
+			res.put("message", "댓글 내용을 입력하세요.");
+			return res;
+		}
+
+		int result = bService.updateReply(replyNo, loginUser.getMemberNo(), replyContent.trim());
+		res.put("success", result > 0);
+		if (result > 0) {
+			res.put("replyList", bService.selectReplyList(boardNo));
+		} else {
+			res.put("message", "본인이 작성한 댓글만 수정할 수 있습니다.");
+		}
+		return res;
+	}
+
+	@PostMapping("reply/delete")
+	@ResponseBody
+	public Map<String, Object> deleteReply(
+			@RequestParam("replyNo") long replyNo,
+			@RequestParam("boardNo") long boardNo,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			res.put("needLogin", true);
+			return res;
+		}
+
+		int result = bService.deleteReply(replyNo, loginUser.getMemberNo());
+		res.put("success", result > 0);
+		if (result > 0) {
+			res.put("replyList", bService.selectReplyList(boardNo));
+		} else {
+			res.put("message", "본인이 작성한 댓글만 삭제할 수 있습니다.");
+		}
+		return res;
 	}
 
 	@GetMapping("write")
