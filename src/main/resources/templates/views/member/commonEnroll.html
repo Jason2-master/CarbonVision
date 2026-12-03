@@ -297,13 +297,13 @@
 						msg.innerText = '사용중인 이메일 입니다.';
 						msg.style.color = 'red';
 						verifyBox.style.display = 'none';
-					}else if(result = "sent"){
+					}else if(result === "sent"){
 						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
 						msg.style.color = 'black';
 						
 						verifyBox.style.display = 'flex';
 						verifyNum.focus();
-					}else if(result = "mailSendFail"){
+					}else if(result === "mailSendFail"){
 						msg.innerText = '메일발송에 실패하였습니다. 잠시 후 다시 시도해주세요';
 						msg.style.color = 'red';
 					}
@@ -372,7 +372,7 @@
     		
     		profile.addEventListener('change', (e) => {
     		    const file = e.target.files && e.target.files[0];
-
+    		    if(!file) return;
     		    const reader = new FileReader();
     		    reader.onload = (e) => {
     		        profilePreview.src = e.target.result;
@@ -444,7 +444,7 @@
 					formData.append(agree.id,agree.checked ? 'Y' : 'N');
     			}
     			
-    			enrollBtn.disable = true;
+    			enrollBtn.disabled = true;
     			
     			fetch('/rest/member/enroll',{
 					method:'post',
@@ -452,9 +452,18 @@
     			})
     			.then(res => res.text())
     			.then(result =>{
-					
+					if(result === 'success'){
+						location.href = '/home';
+					}else{
+						enrollBtn.disabled = false;
+						alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+					}
     			})
-    			.catch(err => console.log(err))
+    			.catch(err => {
+    				console.log(err)
+    				enrollBtn.disabled = false;
+    				alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+    			})
     			
     		});
     	
