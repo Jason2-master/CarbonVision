@@ -9,11 +9,11 @@
 	.detail-meta { display: flex; gap: 16px; margin-top: 8px; }
 	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
 	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
-	.btn-like, .btn-share { padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
+	.btn-like, .btn-scrap, .btn-share { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
 	.share-wrap { position: relative; }
-	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 170px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
+	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 190px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
 	.share-menu.open { display: flex; flex-direction: column; gap: 4px; }
-	.share-menu button { padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+	.share-menu button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
 	.share-menu button:hover { background: #f2f2f2; }
 	.detail-files { padding: 16px 0; border-bottom: 1px solid; }
 	.detail-files ul { margin: 8px 0 0; padding-left: 20px; }
@@ -62,11 +62,34 @@
 			좋아요 <span id="likeCount" th:text="${board.likeCount}">0</span>
 		</button>
 
+		<button type="button" id="scrapBtn" class="btn-scrap" th:data-board-no="${board.boardNo}">
+			<svg id="scrapSvg" width="16" height="16" viewBox="0 0 24 24"
+			     th:attr="fill=${scrapped} ? 'currentColor' : 'none'"
+			     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+			</svg>
+			<span id="scrapText" th:text="${scrapped} ? '스크랩됨' : '스크랩'">스크랩</span>
+		</button>
+
 		<div class="share-wrap">
-			<button type="button" id="shareBtn" class="btn-share">공유하기</button>
+			<button type="button" id="shareBtn" class="btn-share">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+				     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<line x1="22" y1="2" x2="11" y2="13"></line>
+					<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+				</svg>
+				공유하기
+			</button>
 			<div id="shareMenu" class="share-menu">
-				<button type="button" id="copyLinkBtn">링크 복사</button>
-				<button type="button" id="nativeShareBtn">다른 앱으로 공유 (카카오톡 등)</button>
+				<button type="button" id="copyLinkBtn">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+					     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+						<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+					</svg>
+					링크 복사
+				</button>
+				<button type="button" id="nativeShareBtn">다른 앱으로 공유</button>
 			</div>
 		</div>
 	</div>
@@ -136,6 +159,25 @@
 				document.getElementById('likeHeart').textContent = data.liked ? '♥' : '♡';
 				document.getElementById('likeCount').textContent = data.likeCount;
 				document.getElementById('metaLikeCount').textContent = '좋아요: ' + data.likeCount;
+			});
+		});
+
+		document.getElementById('scrapBtn').addEventListener('click', function () {
+			const boardNo = this.dataset.boardNo;
+			fetch('/board/scrap', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				document.getElementById('scrapSvg').setAttribute('fill', data.scrapped ? 'currentColor' : 'none');
+				document.getElementById('scrapText').textContent = data.scrapped ? '스크랩됨' : '스크랩';
 			});
 		});
 

@@ -24,7 +24,7 @@
 	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
 	.board-table tr.notice-row { background-color: #fff8e6; font-weight: bold; }
 	.board-empty { padding: 40px 0; }
-	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+	.board-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 	.btn-write { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
 	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
@@ -120,7 +120,7 @@
 				<td colspan="7" class="board-empty">등록된 게시글이 없습니다.</td>
 			</tr>
 			<tr th:each="b, stat : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
-			<td th:text="${b.isNotice == 'Y'} ? '공지' : ${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
+				<td th:text="${b.isNotice == 'Y'} ? '공지' : ${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
 				<td th:switch="${b.categoryNo}">
 					<span th:case="1">공지</span>
 					<span th:case="2">자유</span>
@@ -143,6 +143,7 @@
 	</table>
 
 	<div class="board-footer">
+		<a th:href="@{/board/scrap}" class="btn-write">내 스크랩</a>
 		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
 	</div>
 

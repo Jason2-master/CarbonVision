@@ -116,6 +116,7 @@ public class BoardController {
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
 		List<Reply> replyList = bService.selectReplyList(boardNo);
 		boolean liked = loginUser != null && bService.isLiked(boardNo, loginUser.getMemberNo());
+		boolean scrapped = loginUser != null && bService.isScrapped(boardNo, loginUser.getMemberNo());
 		Integer loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : null;
 
 		model.addAttribute("board", board);
@@ -125,6 +126,7 @@ public class BoardController {
 		model.addAttribute("canEdit", isWriter);
 		model.addAttribute("canDelete", isWriter || isAdmin);
 		model.addAttribute("liked", liked);
+		model.addAttribute("scrapped", scrapped);
 		return "detail";
 	}
 
@@ -138,6 +140,29 @@ public class BoardController {
 			return res;
 		}
 		return bService.toggleLike(boardNo, loginUser.getMemberNo());
+	}
+
+	@PostMapping("scrap")
+	@ResponseBody
+	public Map<String, Object> toggleScrap(@RequestParam("boardNo") long boardNo, HttpSession session) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			Map<String, Object> res = new HashMap<>();
+			res.put("needLogin", true);
+			return res;
+		}
+		return bService.toggleScrap(boardNo, loginUser.getMemberNo());
+	}
+
+	@GetMapping("scrap")
+	public String scrapList(HttpSession session, Model model) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return "redirect:/member/logIn";
+		}
+		List<Board> list = bService.selectScrapBoardList(loginUser.getMemberNo());
+		model.addAttribute("list", list);
+		return "scrap";
 	}
 
 	@GetMapping("reply/list")

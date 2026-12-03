@@ -85,6 +85,29 @@ public class BoardService {
 		return result;
 	}
 
+	public boolean isScrapped(long boardNo, int memberNo) {
+		return bMapper.checkBoardScrap(boardNo, memberNo) > 0;
+	}
+
+	@Transactional
+	public Map<String, Object> toggleScrap(long boardNo, int memberNo) {
+		boolean scrapped;
+		if (bMapper.checkBoardScrap(boardNo, memberNo) > 0) {
+			bMapper.deleteBoardScrap(boardNo, memberNo);
+			scrapped = false;
+		} else {
+			bMapper.insertBoardScrap(boardNo, memberNo);
+			scrapped = true;
+		}
+		Map<String, Object> result = new HashMap<>();
+		result.put("scrapped", scrapped);
+		return result;
+	}
+
+	public List<Board> selectScrapBoardList(int memberNo) {
+		return bMapper.selectScrapBoardList(memberNo);
+	}
+
 	public List<Reply> selectReplyList(long boardNo) {
 		return bMapper.selectReplyList(boardNo);
 	}
