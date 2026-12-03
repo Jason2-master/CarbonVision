@@ -11,6 +11,8 @@
 	.board-categories a { padding: 7px 14px; border: 1px solid; border-radius: 20px; text-decoration: none; }
 	.board-search { display: flex; gap: 6px; }
 	.board-search select, .board-search input, .board-search button { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.best-box { border: 1px solid; border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }
+	.best-box-title { font-weight: bold; margin-bottom: 10px; }
 	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
 	.board-table th { border-top: 1px solid; }
@@ -48,6 +50,41 @@
 		</form>
 	</div>
 
+	<div class="best-box" th:if="${!#lists.isEmpty(bestList)}">
+		<div class="best-box-title">베스트 게시글</div>
+		<table class="board-table">
+			<thead>
+				<tr>
+					<th style="width: 70px;">순위</th>
+					<th style="width: 100px;">카테고리</th>
+					<th>제목</th>
+					<th style="width: 120px;">작성자</th>
+					<th style="width: 120px;">작성일</th>
+					<th style="width: 70px;">조회수</th>
+					<th style="width: 70px;">좋아요</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="best, stat : ${bestList}">
+					<td th:text="${stat.count}">1</td>
+					<td th:switch="${best.categoryNo}">
+						<span th:case="1">공지</span>
+						<span th:case="2">자유</span>
+						<span th:case="3">절약팁</span>
+						<span th:case="*" th:text="${best.categoryNo}">기타</span>
+					</td>
+					<td class="title">
+						<a th:href="@{/board/detail(boardNo=${best.boardNo})}" th:text="${best.boardTitle}">제목</a>
+					</td>
+					<td th:text="${best.writerNickname}">작성자</td>
+					<td th:text="${best.createdAt}">2026-12-01</td>
+					<td th:text="${best.viewCount}">0</td>
+					<td th:text="${best.likeCount}">0</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
 	<table class="board-table">
 		<thead>
 			<tr>
@@ -56,12 +93,13 @@
 				<th>제목</th>
 				<th style="width: 120px;">작성자</th>
 				<th style="width: 120px;">작성일</th>
-				<th style="width: 80px;">조회수</th>
+				<th style="width: 70px;">조회수</th>
+				<th style="width: 70px;">좋아요</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr th:if="${#lists.isEmpty(list)}">
-				<td colspan="6" class="board-empty">등록된 게시글이 없습니다.</td>
+				<td colspan="7" class="board-empty">등록된 게시글이 없습니다.</td>
 			</tr>
 			<tr th:each="b : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
 				<td th:text="${b.boardNo}">1</td>
@@ -80,6 +118,7 @@
 				<td th:text="${b.writerNickname}">작성자</td>
 				<td th:text="${b.createdAt}">2026-12-01</td>
 				<td th:text="${b.viewCount}">0</td>
+				<td th:text="${b.likeCount}">0</td>
 			</tr>
 		</tbody>
 	</table>
