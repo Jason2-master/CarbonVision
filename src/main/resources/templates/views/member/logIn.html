@@ -108,7 +108,7 @@
             .then(res => res.text())
             .then(data => {
                 if (data.trim() === 'success') {
-                    location.href = '/';
+                    location.href = '/home';
                 } else {
                     pwd.value = '';
                     pwd.focus();
