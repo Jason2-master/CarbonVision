@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import kh.carbonvision.board.mapper.BoardMapper;
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
+import kh.carbonvision.board.vo.Reply;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -54,8 +55,8 @@ public class BoardService {
 		return bMapper.selectBoardCount(categoryNo, condition, keyword);
 	}
 
-	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, int startRow, int endRow) {
-		return bMapper.selectBoardList(categoryNo, condition, keyword, startRow, endRow);
+	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, String sort, int startRow, int endRow) {
+		return bMapper.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow);
 	}
 
 	public List<Board> selectBestBoardList() {
@@ -82,6 +83,22 @@ public class BoardService {
 		result.put("liked", liked);
 		result.put("likeCount", likeCount);
 		return result;
+	}
+
+	public List<Reply> selectReplyList(long boardNo) {
+		return bMapper.selectReplyList(boardNo);
+	}
+
+	public int insertReply(Reply reply) {
+		return bMapper.insertReply(reply);
+	}
+
+	public int updateReply(long replyNo, int memberNo, String replyContent) {
+		return bMapper.updateReply(replyNo, memberNo, replyContent);
+	}
+
+	public int deleteReply(long replyNo, int memberNo) {
+		return bMapper.deleteReply(replyNo, memberNo);
 	}
 
 	public Board selectBoardOne(long boardNo) {
