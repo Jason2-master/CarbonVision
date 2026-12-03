@@ -33,4 +33,20 @@ public interface PersonalChallengeMapper {
     int deletePersonalChallenge(
             @Param("personalChallengeNo") int personalChallengeNo,
             @Param("memberNo") int memberNo);
+
+    java.math.BigDecimal selectBillUsage(
+            @Param("memberNo") int memberNo,
+            @Param("energyTypeNo") int energyTypeNo,
+            @Param("usageYm") String usageYm);
+
+    int updateChallengeResult(PersonalChallenge challenge);
+
+    int countChallengePoint(
+            @Param("memberNo") int memberNo,
+            @Param("reason") String reason);
+
+    int insertChallengePoint(
+            @Param("memberNo") int memberNo,
+            @Param("point") int point,
+            @Param("reason") String reason);
 }

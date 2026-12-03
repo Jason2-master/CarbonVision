@@ -7,11 +7,11 @@
     <select id="selectRankingList" resultType="kh.carbonvision.ranking.model.Ranking">
         SELECT
             DENSE_RANK() OVER (
-                ORDER BY NVL(SUM(P.POINT_AMOUNT), 0) DESC
+                ORDER BY SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)) DESC
             ) AS RANKING,
             M.MEMBER_NO AS MEMBER_NO,
             M.NICKNAME AS NICKNAME,
-            NVL(SUM(P.POINT_AMOUNT), 0) AS TOTAL_POINT
+            SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)) AS TOTAL_POINT
         FROM MEMBER M
         LEFT JOIN POINT_HISTORY P
             ON M.MEMBER_NO = P.MEMBER_NO

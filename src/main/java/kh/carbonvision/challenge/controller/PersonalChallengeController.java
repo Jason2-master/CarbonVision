@@ -35,6 +35,8 @@ public class PersonalChallengeController {
             return "redirect:/member/logIn";
         }
 
+        personalChallengeService.judgeChallenges(loginUser.getMemberNo());
+
         ArrayList<PersonalChallenge> list =
                 personalChallengeService.selectPersonalChallengeList(loginUser.getMemberNo());
 
@@ -76,13 +78,22 @@ public class PersonalChallengeController {
 
         if (challenge.getStartDate() == null
                 || challenge.getEndDate() == null
-                || challenge.getStartDate().after(challenge.getEndDate())) {
+                || challenge.getStartDate().after(challenge.getEndDate())
+                || !isSameMonth(challenge)) {
 
             ArrayList<EnergyType> energyTypeList =
                     personalChallengeService.selectEnergyTypeList();
 
             model.addAttribute("energyTypeList", energyTypeList);
-            model.addAttribute("errorMessage", "시작일과 종료일을 확인해 주세요.");
+            model.addAttribute("errorMessage", "챌린지는 한 달짜리입니다. 시작일과 종료일을 같은 달로 정해 주세요.");
+
+            return "views/challenge/challengeEnrollForm";
+        }
+
+        if (isPastMonth(challenge)) {
+
+            model.addAttribute("energyTypeList", personalChallengeService.selectEnergyTypeList());
+            model.addAttribute("errorMessage", "지난달 챌린지는 등록할 수 없습니다. 이번 달 이후로 정해 주세요.");
 
             return "views/challenge/challengeEnrollForm";
         }
@@ -143,14 +154,24 @@ public class PersonalChallengeController {
 
         if (challenge.getStartDate() == null
                 || challenge.getEndDate() == null
-                || challenge.getStartDate().after(challenge.getEndDate())) {
+                || challenge.getStartDate().after(challenge.getEndDate())
+                || !isSameMonth(challenge)) {
 
             ArrayList<EnergyType> energyTypeList =
                     personalChallengeService.selectEnergyTypeList();
 
             model.addAttribute("challenge", challenge);
             model.addAttribute("energyTypeList", energyTypeList);
-            model.addAttribute("errorMessage", "시작일과 종료일을 확인해 주세요.");
+            model.addAttribute("errorMessage", "챌린지는 한 달짜리입니다. 시작일과 종료일을 같은 달로 정해 주세요.");
+
+            return "views/challenge/challengeUpdateForm";
+        }
+
+        if (isPastMonth(challenge)) {
+
+            model.addAttribute("challenge", challenge);
+            model.addAttribute("energyTypeList", personalChallengeService.selectEnergyTypeList());
+            model.addAttribute("errorMessage", "지난달로는 수정할 수 없습니다. 이번 달 이후로 정해 주세요.");
 
             return "views/challenge/challengeUpdateForm";
         }
@@ -184,5 +205,15 @@ public class PersonalChallengeController {
         );
 
         return "redirect:/challenge/list";
+    }
+
+    private boolean isSameMonth(PersonalChallenge challenge) {
+        java.text.SimpleDateFormat month = new java.text.SimpleDateFormat("yyyy-MM");
+        return month.format(challenge.getStartDate()).equals(month.format(challenge.getEndDate()));
+    }
+
+    private boolean isPastMonth(PersonalChallenge challenge) {
+        java.text.SimpleDateFormat month = new java.text.SimpleDateFormat("yyyy-MM");
+        return month.format(challenge.getStartDate()).compareTo(month.format(new java.util.Date())) < 0;
     }
 }
