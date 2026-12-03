@@ -11,13 +11,16 @@ import kh.carbonvision.ranking.model.Ranking;
 @Service
 public class RankingService {
 
-    @Autowired
-    private RankingMapper rankingMapper;
+	@Autowired
+	private RankingMapper rankingMapper;
 
-    public ArrayList<Ranking> selectRankingList(String period) {
+	public ArrayList<Ranking> selectRankingList(String period) {
 
-        return rankingMapper.selectRankingList(period);
+		return rankingMapper.selectRankingList(period);
 
-    }
+	}
 
+	public long getTotalIssuedPoint() {
+		return rankingMapper.selectTotalIssuedPoint();
+	}
 }
