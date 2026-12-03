@@ -429,6 +429,7 @@ footer {
 	<header>
 		<a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
 		<nav>
+<<<<<<< HEAD
 			<a th:href="@{/about}">서비스 소개</a>
 			<a th:href="@{/guide}">이용 안내</a> 
 			<a th:href="@{/ranking/list}">랭킹</a>
@@ -441,6 +442,13 @@ footer {
     		<!-- 로그인 시 -->
     		<a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #e74c3c;">로그아웃</a>
 </nav>
+=======
+			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
+			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
+			<a th:href="@{/board/list}">공지사항</a> <a th:href="@{/inquiry}">주요 문의</a>
+			<a th:href="@{/support}">고객센터</a> <a th:href="@{/member/logIn}"class="login-btn">로그인 &gt;</a>
+		</nav>
+>>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 	</header>
 	<!-- 히어로 영역 -->
 	<section class="hero">
@@ -459,7 +467,11 @@ footer {
 			<div class="summary-item">
 				<div class="label">🌱 전체 회원 수</div>
 				<div class="num">
+<<<<<<< HEAD
 					<span th:text="${totalMemberCount != null ? #numbers.formatInteger(totalMemberCount, 0, 'COMMA') : 0}">0</span>명
+=======
+					<span th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
+>>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 				</div>
 			</div>
 			<!-- 누적 탄소 절감량 -->
@@ -474,6 +486,7 @@ footer {
 				<!-- 멤버가 완성되면 수정 할 예정 -->
 				<div class="num">12,345P</div>
 			</div>
+<<<<<<< HEAD
 <!-- 로그인: 내 보유 포인트 -->
 <div class="summary-item" th:if="${session.loginUser != null}">
     <div class="label">🎁 내 보유 포인트</div>
@@ -481,6 +494,15 @@ footer {
         <span th:text="${session.loginUser.Point}">0</span>P
     </div>
 </div>
+=======
+			<!-- 로그인: 내 보유 포인트 -->
+			<div class="summary-item" th:if="${session.loginUser != null}">
+				<div class="label">🎁 내 보유 포인트</div>
+				<div class="num">
+					<span th:text="${session.loginUser.point}">0</span>P
+				</div>
+			</div>
+>>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 		</div>
 	</section>
 	<div class="container">
@@ -568,6 +590,7 @@ footer {
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
+<<<<<<< HEAD
 <!-- 실제 DB 랭킹 데이터 -->
 <div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
     
@@ -585,6 +608,27 @@ footer {
     </div>
  </div>   
 </div>
+=======
+				<!-- 실제 DB 랭킹 데이터 -->
+				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
+					<div th:each="item : ${rankingList}">
+						<div th:if="${item.ranking == 1}"
+							style="font-size: 14px; margin-bottom: 5px;">👑</div>
+
+						<div th:text="${item.ranking} + '위'"
+							th:style="${item.ranking == 1} ?
+                     'font-weight:bold; font-size:14px; color:#218653;' :
+                     'font-size:12px; color:#555; margin-bottom:5px;'">
+						</div>
+						<div th:text="${item.nickname}"style="font-weight: bold; font-size: 13px;"></div>
+						<div th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'" style="font-size: 11px; color: #218653;"></div>
+					</div>
+					<div th:if="${#lists.isEmpty(rankingList)}"
+						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
+						랭킹이 없습니다.</div>
+				</div>
+			</div>
+>>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
 			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -609,6 +653,7 @@ footer {
 				</div>
 			</div>
 		</div>
+<<<<<<< HEAD
 
 <!-- 하단 게시판 영역 -->
 <div class="grid-3">
@@ -629,3 +674,11 @@ footer {
 	</footer>
 </body>
 </html>
+=======
+		<!-- 하단 게시판 영역 -->
+		<div class="grid-3">
+			<div class="card">
+				<div
+					style="display: flex; justify-content: space-between; align-items: center;">
+					<h3 style="color: #218653; font-size: 15px;">📢 공지사항
+>>>>>>> b0ef52eb0e199afb7b742343838de0c2b0f62d47
