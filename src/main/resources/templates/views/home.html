@@ -429,7 +429,6 @@ footer {
 	<header>
 		<a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
 		<nav>
-<<<<<<< HEAD
 			<a th:href="@{/about}">서비스 소개</a> 
 			<a th:href="@{/guide}">이용 안내</a> 
 			<a th:href="@{/ranking/list}">랭킹</a> 
@@ -441,12 +440,6 @@ footer {
 			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>		
 			<!-- 로그인 상태일 때: 환영 문구 및 로그아웃 버튼 -->
 			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #d9534f !important;">로그아웃</a>
-=======
-			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
-			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-			<a th:href="@{/board/list}">공지사항</a> <a th:href="@{/inquiry}">주요 문의</a>
-			<a th:href="@{/support}">고객센터</a> <a th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
->>>>>>> 2afb4d5b5276878047ddddbbc8dfa0275d3f9ba7
 		</nav>
 	</header>
 	<!-- 히어로 영역 -->
@@ -472,11 +465,13 @@ footer {
 			<!-- 누적 탄소 절감량 -->
 			<div class="summary-item">
 				<div class="label">⚡ 누적 탄소 절감량</div>
+				<!-- 멤버가 완성되면 수정 할 예정 -->
 				<div class="num">567만 톤</div>
 			</div>
 			<!-- 비로그인: 누적 지급 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser == null}">
 				<div class="label">🎁 누적 지급 포인트</div>
+				<!-- 멤버가 완성되면 수정 할 예정 -->
 				<div class="num">12,345P</div>
 			</div>
 			<!-- 로그인: 내 보유 포인트 -->
@@ -499,9 +494,7 @@ footer {
 		<div class="service-intro-layout">
 			<!-- 왼쪽: 서비스 소개 카드 -->
 			<div class="service-intro-card">
-				<div>
-					<span style="font-size: 30px;">🌱</span>
-					<h3>CarbonVision 서비스 소개</h3>
+				<div><span style="font-size: 30px;">🌱</span><h3>CarbonVision 서비스 소개</h3>
 					<p>탄소중립을 위한 다양한 서비스를 한눈에 확인하고, 더 나은 환경을 함께 만들어보세요.</p>
 				</div>
 				<a th:href="@{/about}" class="intro-link"> 자세히 보기 → </a>
@@ -513,32 +506,25 @@ footer {
 					<a th:href="@{/about}" class="service-mini">
 						<div><h4>서비스 소개</h4><p>한눈에 확인</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/guide}" class="service-mini">
+					</a> <a th:href="@{/guide}" class="service-mini">
 						<div><h4>이용 안내</h4><p>이용 방법 확인</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/board/list}" class="service-mini">
+					</a> <a th:href="@{/board/list}" class="service-mini">
 						<div><h4>공지사항</h4><p>최신 소식 확인</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/usage-stats}" class="service-mini">
+					</a> <a th:href="@{/usage-stats}" class="service-mini">
 						<div><h4>사용량 통계</h4><p>전기·수도·가스 사용량 확인</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/search}" class="service-mini">
+					</a> <a th:href="@{/search}" class="service-mini">
 						<div><h4>카테고리 검색</h4><p>원하는 정보 검색</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/faq}" class="service-mini">
+					</a> <a th:href="@{/faq}" class="service-mini">
 						<div><h4>자주하는 질문</h4><p>궁금증 해결</p></div> 
 						<span>&rarr;</span>
-					</a>
-					<a href="#" class="service-mini">
+					</a> <a href="#" class="service-mini">
 						<div><h4>묻고 답하기</h4><p>질문하고 답변 확인</p></div>
 						<span>&rarr;</span>
-					</a>
-					<a href="#" class="service-mini">
+					</a> <a href="#" class="service-mini">
 						<div><h4>에너지 절약 뉴스</h4><p>친환경 관련 기사 확인</p></div> 
 						<span>&rarr;</span>
 					</a>
@@ -549,7 +535,8 @@ footer {
 		<div class="grid-weather-chart">
 			<div class="card weather-card">
 				<h3 style="color: #218653; font-size: 15px;">☀️ 오늘의 날씨</h3>
-				<p style="color: #777; font-size: 12px; margin-top: 3px;">📍 서울특별시</p>
+				<p style="color: #777; font-size: 12px; margin-top: 3px;">📍
+					서울특별시</p>
 				<div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
 					<div style="font-size: 34px; font-weight: bold; color: #218653;">26°C</div>
 					<div style="font-size: 30px;">⛅</div>
@@ -563,7 +550,8 @@ footer {
 					<h3 style="color: #218653; font-size: 15px;">📊 탄소 절감 현황</h3>
 					<div style="font-size: 11px; color: #218653; background: #eaf6ee; padding: 3px 8px; border-radius: 10px; font-weight: bold;">최근 1개월</div>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">일별 탄소 절감 추이를 그래프로 확인하세요.</p>
+				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">일별
+					탄소 절감 추이를 그래프로 확인하세요.</p>
 				<div style="height: 115px; background: #f9fbf9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #888; border: 1px dashed #d5ede0; font-size: 13px;">
 					[탄소 절감 그래프 영역]</div>
 			</div>
@@ -574,7 +562,8 @@ footer {
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
-					<a th:href="@{/ranking/list}" style="font-size: 12px; color: #666; text-decoration: none;">
+					<a th:href="@{/ranking/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
 						전체 보기 &gt; </a>
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
@@ -582,23 +571,27 @@ footer {
 				<!-- 실제 DB 랭킹 데이터 -->
 				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
 					<div th:each="item : ${rankingList}">
-						<div th:if="${item.ranking == 1}" style="font-size: 14px; margin-bottom: 5px;">👑</div>
+						<div th:if="${item.ranking == 1}"
+							style="font-size: 14px; margin-bottom: 5px;">👑</div>
+
 						<div th:text="${item.ranking} + '위'"
 							th:style="${item.ranking == 1} ?
                      'font-weight:bold; font-size:14px; color:#218653;' :
                      'font-size:12px; color:#555; margin-bottom:5px;'">
 						</div>
-						<div th:text="${item.nickname}" style="font-weight: bold; font-size: 13px;"></div>
+						<div th:text="${item.nickname}"style="font-weight: bold; font-size: 13px;"></div>
 						<div th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'" style="font-size: 11px; color: #218653;"></div>
 					</div>
-					<div th:if="${#lists.isEmpty(rankingList)}" style="width: 100%; color: #777; font-size: 12px;">
-						아직 등록된 랭킹이 없습니다.</div>
+					<div th:if="${#lists.isEmpty(rankingList)}"
+						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
+						랭킹이 없습니다.</div>
 				</div>
 			</div>
 			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE</h3>
+					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
+					</h3>
 					<a th:href="@{/challenge/list}" style="font-size: 12px; color: #666; text-decoration: none;">
 						챌린지 더보기 &gt; </a>
 				</div>
@@ -608,8 +601,10 @@ footer {
 					<div>
 						<span style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
 							+500P </span>
-						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">일회용 컵 줄이기</h4>
-						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율 66% (참여자 1,245명)</p>
+						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
+							일회용 컵 줄이기</h4>
+						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
+							66% (참여자 1,245명)</p>
 					</div>
 					<a th:href="@{/challenge/list}" style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
 						참여하기 </a>
@@ -625,7 +620,6 @@ footer {
 					<a th:href="@{/board/list}" style="font-size: 12px; color: #666; text-decoration: none;">더보기 &gt;</a>
 				</div>
 				<ul class="board-list">
-<<<<<<< HEAD
 					<!-- DB 연동 공지사항 목록 -->
 					<li th:each="notice : ${noticeList}">
 						<a th:href="@{/board/detail(id=${notice.id})}" th:text="${notice.title}" style="text-decoration: none; color: inherit; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">공지사항 제목이 들어갑니다.</a>
@@ -666,40 +660,6 @@ footer {
 	<footer>
 		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
 		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과 지속 가능한 미래를 위한 스마트 플랫폼</p>
-=======
-					<li><span>CarbonVision 서비스 오픈 안내</span><span>2026-12-01</span></li>
-					<li><span>고지서 AI 분석 포인트 적립 기준 안내</span><span>2026-12-02</span></li>
-					<li><span>월간 에너지 절감 챌린지 운영 안내</span><span>2026-12-03</span></li>
-				</ul>
-			</div>
-
-			<!-- 주요 문의 카드 -->
-			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">💬 주요 문의</h3>
-					<a th:href="@{/inquiry}" style="font-size: 12px; color: #666; text-decoration: none;">문의하기 &gt;</a>
-				</div>
-				<ul class="board-list">
-					<li><span>고지서 이미지 인식 오류 시 대처법</span><span>FAQ</span></li>
-					<li><span>기준 사용량 대비 포인트 계산 방식</span><span>안내</span></li>
-					<li><span>회원 정보 및 포인트 내역 확인 방법</span><span>지원</span></li>
-				</ul>
-			</div>
-
-			<!-- 고지서 분석 / 챌린지 배너 카드 -->
-			<div class="card banner-card">
-				<div>
-					<span style="font-size: 12px; opacity: 0.9;">AI BILL &amp; STATS</span>
-					<h3 style="margin-top: 8px;">고지서를 올리고<br>탄소 절감 포인트를 받아보세요</h3>
-				</div>
-				<a th:href="@{/bill-analysis}" class="banner-btn">고지서 분석 바로가기 &rarr;</a>
-			</div>
-		</div>
-	</div>
-
-	<footer>
-		CarbonVision · 탄소중립 실천 및 에너지 절감 리워드 플랫폼
->>>>>>> 2afb4d5b5276878047ddddbbc8dfa0275d3f9ba7
 	</footer>
 </body>
 </html>
