@@ -133,7 +133,7 @@ public class BoardController {
 
 		board.setMemberNo(loginUser.getMemberNo());
 		if (board.getAllowComment() == null) {
-			board.setAllowComment("Y");
+			board.setAllowComment("N");
 		}
 
 		List<Attachment> attList = new ArrayList<>();
