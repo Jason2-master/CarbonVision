@@ -198,6 +198,7 @@
     	const verifyBtn = document.getElementById('verifyBtn');
     	const profilePreviewBox = document.getElementById('profilePreviewBox');
     	const profilePreview = document.getElementById('profilePreview');
+    	const agreeItems = document.querySelectorAll(".agree-item");
     	const requiredAgrees = document.querySelectorAll(".agree-required");
     	const agreeAll = document.getElementById("agreeAll");
         const agreeMsg = document.getElementById("agreeMsg");
@@ -434,6 +435,10 @@
     			formData.append('email',fullEmail);
     			formData.append('phone',phone.value.trim());
     			if(profile.files.length > 0)formData.append('profile',profile.files[0]);
+    			
+    			for(const agree of agreeItems){
+					
+    			}
     		});
     	
     	
