@@ -9,6 +9,7 @@ import kh.carbonvision.board.mapper.BoardMapper;
 import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
+import kh.carbonvision.board.vo.Report;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -156,5 +157,13 @@ public class BoardService {
 			bMapper.deleteBoardAttachments(boardNo);
 		}
 		return result;
+	}
+	
+	public boolean isReported(int memberNo, String targetType, long targetNo) {
+		return bMapper.checkReport(memberNo, targetType, targetNo) > 0;
+	}
+
+	public int insertReport(Report report) {
+		return bMapper.insertReport(report);
 	}
 }

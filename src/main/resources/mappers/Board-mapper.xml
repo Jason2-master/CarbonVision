@@ -342,4 +342,22 @@
 		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
 	</select>
 
+		<select id="checkReport" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPORT
+		 WHERE MEMBER_NO = #{memberNo}
+		   AND TARGET_TYPE = #{targetType}
+		   AND TARGET_NO = #{targetNo}
+	</select>
+
+	<insert id="insertReport" parameterType="kh.carbonvision.board.vo.Report">
+		INSERT INTO REPORT (
+			REPORT_NO, MEMBER_NO, REPORT_REASON, REPORT_CONTENT,
+			REPORT_STATUS, TARGET_TYPE, TARGET_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(REPORT_NO), 0) + 1 FROM REPORT),
+			#{memberNo}, #{reportReason}, #{reportContent},
+			'PENDING', #{targetType}, #{targetNo}, SYSDATE
+		)
+	</insert>
 </mapper>
