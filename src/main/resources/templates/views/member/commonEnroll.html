@@ -444,13 +444,15 @@
 					formData.append(agree.id,agree.checked ? 'Y' : 'N');
     			}
     			
+    			enrollBtn.disable = true;
+    			
     			fetch('/rest/member/enroll',{
 					method:'post',
 					body: formData
     			})
     			.then(res => res.text())
     			.then(result =>{
-					console.log(result)
+					
     			})
     			.catch(err => console.log(err))
     			
