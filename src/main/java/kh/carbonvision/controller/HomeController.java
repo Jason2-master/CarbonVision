@@ -43,5 +43,18 @@ public class HomeController {
         model.addAttribute("rankingList", rankingList);
 
         return "views/home";
+    
+        
+        
     }
+<<<<<<< HEAD
 }
+=======
+    @GetMapping("/bill-analysis")
+    public String billAnalysisPage(Model model) {
+        model.addAttribute("activeMenu", "bill-analysis");
+        return "views/billanalysis/BillAnalysis";
+    }
+    
+}
+>>>>>>> 2afb4d5b5276878047ddddbbc8dfa0275d3f9ba7

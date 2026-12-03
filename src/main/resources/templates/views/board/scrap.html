@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>내 스크랩 게시글</title>
+<style>
+	body { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+	h1 { border-bottom: 2px solid; padding-bottom: 12px; }
+	.board-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
+	.board-table th { border-top: 1px solid; }
+	.board-table td.title { padding: 0; text-align: left; }
+	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
+	.board-empty { padding: 40px 0; }
+	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+	.btn-back { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+</style>
+</head>
+<body>
+	<h1>내 스크랩 게시글</h1>
+
+	<table class="board-table">
+		<thead>
+			<tr>
+				<th style="width: 70px;">번호</th>
+				<th style="width: 110px;">카테고리</th>
+				<th>제목</th>
+				<th style="width: 120px;">작성자</th>
+				<th style="width: 120px;">작성일</th>
+				<th style="width: 70px;">조회수</th>
+				<th style="width: 70px;">좋아요</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:if="${#lists.isEmpty(list)}">
+				<td colspan="7" class="board-empty">스크랩한 게시글이 없습니다.</td>
+			</tr>
+			<tr th:each="b, stat : ${list}">
+				<td th:text="${#lists.size(list) - stat.index}">1</td>
+				<td th:switch="${b.categoryNo}">
+					<span th:case="1">공지</span>
+					<span th:case="2">자유</span>
+					<span th:case="3">절약 꿀팁</span>
+					<span th:case="4">챌린지 인증</span>
+					<span th:case="*" th:text="${b.categoryNo}">기타</span>
+				</td>
+				<td class="title">
+					<a th:href="@{/board/detail(boardNo=${b.boardNo})}">
+						<span th:if="${b.isNotice == 'Y'}">[공지]</span>
+						<span th:text="${b.boardTitle}">제목</span>
+					</a>
+				</td>
+				<td th:text="${b.writerNickname}">작성자</td>
+				<td th:text="${b.createdAt}">2026-12-01</td>
+				<td th:text="${b.viewCount}">0</td>
+				<td th:text="${b.likeCount}">0</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="board-footer">
+		<a th:href="@{/board/list}" class="btn-back">목록으로</a>
+	</div>
+</body>
+</html>
