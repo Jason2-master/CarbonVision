@@ -18,22 +18,21 @@ const quickBillingMonth = document.getElementById("quickBillingMonth");
 const topQueryBtn = document.getElementById("topQueryBtn");
 const baselineMonthLabel = document.getElementById("baselineMonthLabel");
 const baselineUsageValue = document.getElementById("baselineUsageValue");
+const currentUsageLabel = document.getElementById("currentUsageLabel");
+const currentUsageValue = document.getElementById("currentUsageValue");
 const reductionRateText = document.getElementById("reductionRateText");
 const expectedPointText = document.getElementById("expectedPointText");
 const aiStatusLabel = document.getElementById("aiStatusLabel");
 const billHistoryBody = document.getElementById("billHistoryBody");
 const historySummaryText = document.getElementById("historySummaryText");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const saveBillBtn = document.getElementById("saveBillBtn");
+const resetBtn = document.getElementById("resetBtn");
 
 let isAiAnalyzed = false;
 let currentExtractedUsage = null;
 let currentBillMonth = CURRENT_YM;
 let savedRecords = [];
-
-const aiExtractedByKey = {
-  electric: { key: "electric", usage: 200 },
-  water: { key: "water", usage: 12.4 },
-  gas: { key: "gas", usage: 35.0 }
-};
 
 function getActiveKey() {
   return normalizeEnergyKey(energyTypeHidden.value || INITIAL_KEY);
@@ -59,6 +58,24 @@ function syncBaselineDisplay() {
 
   baselineMonthLabel.textContent = `선택 월 기준 사용량 (${year}년 ${month}월)`;
   baselineUsageValue.textContent = `${base} ${std.unit}`;
+}
+
+function syncCurrentUsageDisplay() {
+  if (!currentUsageLabel || !currentUsageValue) return;
+
+  const key = getActiveKey();
+  const std = ENERGY_STANDARDS[key];
+  const ym = getActiveYm();
+  const { year, month } = parseYearMonthParts(ym, CURRENT_YM);
+
+  if (!isAiAnalyzed || typeof currentExtractedUsage !== "number" || isNaN(currentExtractedUsage)) {
+    currentUsageLabel.textContent = "이번 달 사용량 (AI 분석 결과)";
+    currentUsageValue.textContent = "-";
+    return;
+  }
+
+  currentUsageLabel.textContent = `이번 달 사용량 (${year}년 ${month}월)`;
+  currentUsageValue.textContent = `${currentExtractedUsage.toLocaleString()} ${std.unit}`;
 }
 
 function updatePointPreview() {
@@ -126,6 +143,7 @@ function resetToInitialDisplay() {
   aiStatusLabel.textContent = "AI 분석 대기 중 (현재 날짜 기준)";
   savedRecords = savedRecords.filter((r) => !r.isDraft);
   syncBaselineDisplay();
+  syncCurrentUsageDisplay();
   updatePointPreview();
   renderHistoryTable();
 }
@@ -137,6 +155,7 @@ function syncQueriedMonth() {
     updatePointPreview();
   }
   syncBaselineDisplay();
+  syncCurrentUsageDisplay();
 }
 
 topQueryBtn.addEventListener("click", syncQueriedMonth);
@@ -170,16 +189,31 @@ uploadDropZone.addEventListener("drop", (e) => {
   }
 });
 
+function resolveEnergyKeyFromApi(rawType) {
+  if (!rawType) return INITIAL_KEY;
+  const normalized = String(rawType).trim().toLowerCase();
+  if (normalized.includes("전기") || normalized.includes("elec")) return "electric";
+  if (normalized.includes("수도") || normalized.includes("water")) return "water";
+  if (normalized.includes("가스") || normalized.includes("gas")) return "gas";
+  return normalizeEnergyKey(rawType);
+}
+
 function applyAiResult(result) {
+  const parsedUsage = Number(result.usageAmount);
+  if (isNaN(parsedUsage)) {
+    throw new Error("고지서에서 사용량 숫자를 인식하지 못했습니다.");
+  }
+
   isAiAnalyzed = true;
-  setEnergyKey(result.key);
-  currentBillMonth = result.billingMonth || quickBillingMonth.value || CURRENT_YM;
+  setEnergyKey(resolveEnergyKeyFromApi(result.energyType));
+  currentBillMonth = result.billingMonth || quickBillingMonth.value || billingMonthInput.value || CURRENT_YM;
   billingMonthInput.value = currentBillMonth;
   quickBillingMonth.value = currentBillMonth;
-  currentExtractedUsage = result.usage;
+  currentExtractedUsage = parsedUsage;
 
   aiStatusLabel.textContent = "AI 분석 완료";
   syncBaselineDisplay();
+  syncCurrentUsageDisplay();
   updatePointPreview();
 
   savedRecords = savedRecords.filter((r) => !r.isDraft);
@@ -187,25 +221,89 @@ function applyAiResult(result) {
   renderHistoryTable();
 }
 
-document.getElementById("analyzeBtn").addEventListener("click", () => {
-  applyAiResult({
-    ...aiExtractedByKey[INITIAL_KEY],
-    billingMonth: quickBillingMonth.value || CURRENT_YM
+async function requestAiBillAnalysis(file) {
+  if (!file) {
+    alert("먼저 고지서 이미지를 업로드해 주세요.");
+    return null;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch("/api/bill-analysis/analyze", {
+    method: "POST",
+    body: formData
   });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(errText || "AI 분석 요청 실패");
+  }
+
+  return await response.json();
+}
+
+analyzeBtn.addEventListener("click", async () => {
+  const file = billImageInput && billImageInput.files ? billImageInput.files[0] : null;
+  try {
+    analyzeBtn.disabled = true;
+    aiStatusLabel.textContent = "AI 분석 중...";
+    const data = await requestAiBillAnalysis(file);
+    if (!data) {
+      aiStatusLabel.textContent = "AI 분석 대기 중 (현재 날짜 기준)";
+      return;
+    }
+    applyAiResult(data);
+  } catch (err) {
+    aiStatusLabel.textContent = "AI 분석 실패";
+    alert(err.message || "AI 분석 중 오류가 발생했습니다.");
+  } finally {
+    analyzeBtn.disabled = false;
+  }
 });
 
-document.getElementById("saveBillBtn").addEventListener("click", () => {
+saveBillBtn.addEventListener("click", async () => {
   if (!isAiAnalyzed || typeof currentExtractedUsage !== "number" || isNaN(currentExtractedUsage)) {
     alert("먼저 고지서 이미지를 선택하고 AI 분석을 실행해 주세요.");
     return;
   }
-  savedRecords = savedRecords.filter((r) => !r.isDraft);
-  savedRecords.unshift(buildRecord(false));
-  renderHistoryTable();
-  alert("고지서 분석 결과가 내역에 저장되었습니다.");
+
+  const key = getActiveKey();
+  const energyTypeNoMap = { electric: 1, water: 2, gas: 3 };
+  const record = buildRecord(false);
+
+  const payload = {
+    energyTypeNo: energyTypeNoMap[key] || 1,
+    usageYm: record.billingMonth,
+    usageAmount: record.currentUsage,
+    points: record.points
+  };
+
+  try {
+    saveBillBtn.disabled = true;
+    const res = await fetch("/api/bill-analysis/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errMsg = await res.text();
+      throw new Error(errMsg || "DB 저장 요청 실패");
+    }
+
+	savedRecords = savedRecords.filter((r) => !r.isDraft);
+	savedRecords.unshift(record);
+	renderHistoryTable();
+	alert("고지서 분석 내역이 등록되었습니다.");
+  } catch (err) {
+    alert(err.message || "DB 저장 중 오류가 발생했습니다.");
+  } finally {
+    saveBillBtn.disabled = false;
+  }
 });
 
-document.getElementById("resetBtn").addEventListener("click", () => {
+resetBtn.addEventListener("click", () => {
   billImageInput.value = "";
   billPreviewImg.src = "";
   uploadDropZone.classList.remove("has-preview");

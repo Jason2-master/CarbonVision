@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.billanalysis.mapper.BillAnalysisMapper">
+
+    <insert id="insertBillAnalysis" parameterType="kh.carbonvision.billanalysis.dto.BillSaveRequestDto">
+        INSERT INTO BILL_ANALYSIS (
+            ANALYSIS_NO,
+            MEMBER_NO,
+            ENERGY_TYPE_NO,
+            USAGE_YM,
+            USAGE_AMOUNT,
+            ANALYSIS_STATUS,
+            REG_DATE
+        ) VALUES (
+            (SELECT NVL(MAX(ANALYSIS_NO), 0) + 1 FROM BILL_ANALYSIS),
+            #{memberNo},
+            #{energyTypeNo},
+            #{usageYm},
+            #{usageAmount},
+            'Y',
+            SYSDATE
+        )
+    </insert>
+
+</mapper>
