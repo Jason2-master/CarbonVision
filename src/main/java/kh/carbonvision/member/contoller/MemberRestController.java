@@ -95,12 +95,13 @@ public class MemberRestController {
 				helper.setTo(email);
 				helper.setSubject(subject);
 				helper.setText(body,true);
-				
+				mailSender.send(mimeMessage);
 			} catch (MessagingException e) {
 				e.printStackTrace();
+				return "mailSendFail";
 			}
 			
-			mailSender.send(mimeMessage);
+			
 			System.out.println(code);
 			return "sent";
 		}
@@ -130,8 +131,11 @@ public class MemberRestController {
 	        return "mismatch";
 	    }
 	    
+	    if (!savedCode.equals(code.trim())) {
+	        return "mismatch";
+	    }
+	    
 	    session.removeAttribute("emailVerifyCode");
-	    session.setAttribute("emailVerified", true);
 
 	    return "matched";
 	    
@@ -139,7 +143,10 @@ public class MemberRestController {
 	
 	@PostMapping("enroll")
 	public String memberEnroll(@RequestParam(value ="originProfile", required=false) MultipartFile profile,
-								@ModelAttribute Member m, @ModelAttribute MemberAgreement ma) {
+								@ModelAttribute Member m, @ModelAttribute MemberAgreement ma,
+								HttpSession session) {
+		
+		
 		if(m.getName()!=null&&m.getName().isBlank()) {
 			m.setName(null);
 		}
@@ -178,6 +185,8 @@ public class MemberRestController {
 		try {
 		    int result = mService.insertMember(m, ma);
 		    if (result > 1) {
+	            session.removeAttribute("targetEmail");
+	            session.removeAttribute("expireAt");
 		        return "success";
 		    }
 		} catch (Exception e) {
