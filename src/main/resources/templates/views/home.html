@@ -437,7 +437,9 @@ footer {
 			<a th:href="@{/inquiry}">주요 문의</a>
 			<a th:href="@{/support}">고객센터</a>	
 			<!-- 비로그인 상태일 때: 로그인 버튼 -->
-			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>		
+			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
+			<!-- 로그인 상태일 때: 마이페이지 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
 			<!-- 로그인 상태일 때: 환영 문구 및 로그아웃 버튼 -->
 			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #d9534f !important;">로그아웃</a>
 		</nav>
@@ -472,13 +474,15 @@ footer {
 			<div class="summary-item" th:if="${session.loginUser == null}">
 				<div class="label">🎁 누적 지급 포인트</div>
 				<!-- 멤버가 완성되면 수정 할 예정 -->
-				<div class="num">12,345P</div>
+				<div class="num">
+					<span th:text="${#numbers.formatInteger(totalIssuedPoint, 1, 'COMMA')}">0</span>P
+				</div>
 			</div>
 			<!-- 로그인: 내 보유 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser != null}">
 				<div class="label">🎁 내 보유 포인트</div>
 				<div class="num">
-					<span th:text="${session.loginUser.point}">0</span>P
+					<span th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span>P
 				</div>
 			</div>
 		</div>
