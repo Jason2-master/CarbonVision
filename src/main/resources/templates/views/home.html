@@ -259,15 +259,21 @@ nav a:hover {
 	justify-content: space-between;
 }
 
-/* 잎사귀 장식 */
+/* 커뮤니티 이미지 장식 */
 .service-intro-card::after {
-	content: "🌿";
-	position: absolute;
-	right: 20px;
-	top: 35px;
-	font-size: 105px;
-	opacity: 0.22;
-	transform: rotate(-20deg);
+    content: "";
+    position: absolute;
+    right: 15px;
+    bottom: 20px;
+    width: 240px;
+    height: 240px;
+    background-image: url('/images/group.jpg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+    pointer-events: none;
 }
 
 /* 왼쪽 카드 제목 */
@@ -581,11 +587,11 @@ footer {
 			<!-- 왼쪽: 서비스 소개 카드 -->
 			<div class="service-intro-card">
 				<div>
-					<span style="font-size: 30px;">🌱</span>
-					<h3>CarbonVision 서비스 소개</h3>
-					<p>탄소중립을 위한 다양한 서비스를 한눈에 확인하고, 더 나은 환경을 함께 만들어보세요.</p>
+					<span style="font-size: 30px;">👥</span>
+					<h3>CarbonVision 커뮤니티</h3>
+					<p>일상 속 에너지 절약 노하우를 공유하고,함께 탄소중립을 실천해 보세요.</p>
 				</div>
-				<a th:href="@{/about}" class="intro-link"> 자세히 보기 → </a>
+				<a th:href="@{/board/list}" class="intro-link"> 커뮤니티 바로가기 → </a>
 			</div>
 			<!-- 오른쪽: 핵심 기능 안내 -->
 			<div class="card service-feature-card">
