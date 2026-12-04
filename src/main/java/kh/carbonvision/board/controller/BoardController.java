@@ -53,6 +53,7 @@ public class BoardController {
 			@RequestParam(value = "keyword", required = false) String keyword,
 			@RequestParam(value = "sort", defaultValue = "latest") String sort,
 			@RequestParam(value = "page", defaultValue = "1") int page,
+			HttpSession session,
 			Model model) {
 
 		int boardLimit = 10;
@@ -86,6 +87,10 @@ public class BoardController {
 		model.addAttribute("maxPage", maxPage);
 		model.addAttribute("startPage", startPage);
 		model.addAttribute("endPage", endPage);
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		boolean isAdmin = loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		model.addAttribute("isAdmin", isAdmin);
 
 		return "list";
 	}
@@ -539,5 +544,96 @@ public class BoardController {
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_TYPE, contentType)
 				.body(resource);
+	}
+
+	@GetMapping("admin")
+	public String adminBoardList(
+			@RequestParam(value = "status", defaultValue = "ALL") String status,
+			@RequestParam(value = "notice", defaultValue = "ALL") String notice,
+			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
+			@RequestParam(value = "condition", required = false) String condition,
+			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			HttpSession session,
+			Model model) {
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			return "redirect:/board/list";
+		}
+
+		int boardLimit = 15;
+		int pageLimit = 5;
+
+		int totalCount = bService.selectAdminBoardCount(status, notice, categoryNo, condition, keyword);
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
+		if (page < 1) page = 1;
+		if (page > maxPage) page = maxPage;
+
+		int startRow = (page - 1) * boardLimit + 1;
+		int endRow = page * boardLimit;
+
+		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
+		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+		List<Board> list = bService.selectAdminBoardList(status, notice, categoryNo, condition, keyword, startRow, endRow);
+
+		model.addAttribute("list", list);
+		model.addAttribute("totalCount", totalCount);
+		model.addAttribute("status", status);
+		model.addAttribute("notice", notice);
+		model.addAttribute("categoryNo", categoryNo);
+		model.addAttribute("condition", condition);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("currentPage", page);
+		model.addAttribute("maxPage", maxPage);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
+
+		return "adminBoard";
+	}
+
+	@PostMapping("admin/notice")
+	@ResponseBody
+	public Map<String, Object> toggleNotice(
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam("isNotice") String isNotice,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		String targetNotice = "Y".equalsIgnoreCase(isNotice) ? "Y" : "N";
+		int result = bService.updateBoardNotice(boardNo, targetNotice);
+		res.put("success", result > 0);
+		res.put("isNotice", targetNotice);
+		return res;
+	}
+
+	@PostMapping("admin/status")
+	@ResponseBody
+	public Map<String, Object> updateAdminBoardStatus(
+			@RequestParam("boardNos") List<Long> boardNos,
+			@RequestParam("boardStatus") String boardStatus,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		String targetStatus = "N".equalsIgnoreCase(boardStatus) ? "N" : "Y";
+		int count = bService.bulkUpdateBoardStatus(boardNos, targetStatus);
+		res.put("success", count > 0);
+		res.put("count", count);
+		return res;
 	}
 }

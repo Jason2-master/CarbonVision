@@ -170,4 +170,33 @@ public class BoardService {
 	public int insertReport(Report report) {
 		return bMapper.insertReport(report);
 	}
+
+	public int selectAdminBoardCount(String status, String notice, int categoryNo, String condition, String keyword) {
+		return bMapper.selectAdminBoardCount(status, notice, categoryNo, condition, keyword);
+	}
+
+	public List<Board> selectAdminBoardList(String status, String notice, int categoryNo, String condition, String keyword, int startRow, int endRow) {
+		return bMapper.selectAdminBoardList(status, notice, categoryNo, condition, keyword, startRow, endRow);
+	}
+
+	public int updateBoardNotice(long boardNo, String isNotice) {
+		return bMapper.updateBoardNotice(boardNo, isNotice);
+	}
+
+	@Transactional
+	public int bulkUpdateBoardStatus(List<Long> boardNos, String boardStatus) {
+		int count = 0;
+		if (boardNos != null) {
+			for (Long boardNo : boardNos) {
+				if (boardNo != null) {
+					int res = bMapper.updateBoardStatus(boardNo, boardStatus);
+					if (res > 0) {
+						bMapper.updateBoardAttachmentsStatus(boardNo, boardStatus);
+						count++;
+					}
+				}
+			}
+		}
+		return count;
+	}
 }
