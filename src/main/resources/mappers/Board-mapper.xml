@@ -406,4 +406,83 @@
 			'PENDING', #{targetType}, #{targetNo}, SYSDATE
 		)
 	</insert>
+	
+			<sql id="adminBoardWhere">
+		<where>
+			<if test='status == "Y" or status == "N"'>
+				AND B.BOARD_STATUS = #{status}
+			</if>
+			<if test='notice == "Y" or notice == "N"'>
+				AND B.IS_NOTICE = #{notice}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				<choose>
+					<when test="condition == 'title'">
+						AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'content'">
+						AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'writer'">
+						AND M.NICKNAME LIKE '%' || #{keyword} || '%'
+					</when>
+				</choose>
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminBoardCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD B
+		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+		<include refid="adminBoardWhere"/>
+	</select>
+
+	<select id="selectAdminBoardList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT B.BOARD_NO,
+				       B.MEMBER_NO,
+				       B.BOARD_TITLE,
+				       B.VIEW_COUNT,
+				       B.IS_NOTICE,
+				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+				       B.UPDATE_AT,
+				       B.BOARD_STATUS,
+				       B.ALLOW_COMMENT,
+				       B.CATEGORY_NO,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+				  FROM BOARD B
+				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+				  <include refid="memberTierJoin"/>
+				<include refid="adminBoardWhere"/>
+				 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="updateBoardNotice">
+		UPDATE BOARD
+		   SET IS_NOTICE = #{isNotice},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+
+	<update id="updateBoardStatus">
+		UPDATE BOARD
+		   SET BOARD_STATUS = #{boardStatus},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+
+	<update id="updateBoardAttachmentsStatus">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = #{fileStatus}
+		 WHERE REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+	</update>
+	
 </mapper>

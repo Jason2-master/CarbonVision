@@ -61,4 +61,26 @@ public interface BoardMapper {
 	int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);
 	int deleteBoard(@Param("boardNo") long boardNo);
 	int deleteBoardAttachments(@Param("boardNo") long boardNo);
+
+	int selectAdminBoardCount(
+		@Param("status") String status,
+		@Param("notice") String notice,
+		@Param("categoryNo") int categoryNo,
+		@Param("condition") String condition,
+		@Param("keyword") String keyword
+	);
+
+	List<Board> selectAdminBoardList(
+		@Param("status") String status,
+		@Param("notice") String notice,
+		@Param("categoryNo") int categoryNo,
+		@Param("condition") String condition,
+		@Param("keyword") String keyword,
+		@Param("startRow") int startRow,
+		@Param("endRow") int endRow
+	);
+
+	int updateBoardNotice(@Param("boardNo") long boardNo, @Param("isNotice") String isNotice);
+	int updateBoardStatus(@Param("boardNo") long boardNo, @Param("boardStatus") String boardStatus);
+	int updateBoardAttachmentsStatus(@Param("boardNo") long boardNo, @Param("fileStatus") String fileStatus);
 }
