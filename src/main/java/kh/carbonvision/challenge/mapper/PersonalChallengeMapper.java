@@ -41,7 +41,7 @@ public interface PersonalChallengeMapper {
 
     int updateChallengeResult(PersonalChallenge challenge);
 
-    int countChallengePoint(
+    int selectChallengePointSum(
             @Param("memberNo") int memberNo,
             @Param("reason") String reason);
 

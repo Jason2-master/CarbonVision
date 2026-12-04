@@ -6,7 +6,7 @@
 <style>
 	body { max-width: 800px; margin: 40px auto; padding: 0 20px; }
 	.detail-header { border-bottom: 2px solid; padding-bottom: 12px; margin-bottom: 20px; }
-	.detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+	.detail-meta { display: flex; gap: 16px; margin-top: 8px; }
 	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
 	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
 	.btn-like, .btn-scrap, .btn-share { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
@@ -24,7 +24,7 @@
 	.reply-list { list-style: none; padding: 0; margin: 16px 0 0; }
 	.reply-item { padding: 12px 0; border-top: 1px solid; }
 	.reply-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-	.reply-writer { font-weight: bold; display: inline-flex; align-items: center; }
+	.reply-writer { font-weight: bold; }
 	.reply-right { display: flex; align-items: center; gap: 8px; }
 	.reply-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
 	.reply-report-btn, .btn-report { display: inline-flex; align-items: center; gap: 4px; color: #666; border-color: #bbb; }
@@ -44,15 +44,6 @@
 	.report-modal textarea { min-height: 80px; resize: vertical; }
 	.report-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 	.report-modal-actions button { padding: 8px 14px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
-	.tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; margin-left: 5px; vertical-align: middle; }
-	.tier-badge svg { width: 12px; height: 12px; flex-shrink: 0; }
-	.tier-MASTER { background: linear-gradient(135deg, #f3e8ff, #ede9fe); color: #6d28d9; border-color: #c4b5fd; }
-	.tier-FOREST { background: #dcfce7; color: #15803d; border-color: #86efac; }
-	.tier-TREE { background: #ecfccb; color: #3f6212; border-color: #bef264; }
-	.tier-FLOWER { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
-	.tier-SPROUT { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
-	.tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-	.tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
 </style>
 </head>
 <body>
@@ -62,39 +53,7 @@
 			<span id="postTitle" th:text="${board.boardTitle}">제목</span>
 		</h1>
 		<div class="detail-meta">
-			<span>
-				<span th:text="|작성자: ${board.writerNickname}|">작성자</span>
-				<th:block th:switch="${board.writerTier}">
-					<span th:case="'MASTER'" class="tier-badge tier-MASTER">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
-						에코 마스터
-					</span>
-					<span th:case="'FOREST'" class="tier-badge tier-FOREST">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
-						숲
-					</span>
-					<span th:case="'TREE'" class="tier-badge tier-TREE">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
-						나무
-					</span>
-					<span th:case="'FLOWER'" class="tier-badge tier-FLOWER">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
-						꽃
-					</span>
-					<span th:case="'SPROUT'" class="tier-badge tier-SPROUT">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
-						새싹
-					</span>
-					<span th:case="'ADMIN'" class="tier-badge tier-ADMIN">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
-						관리자
-					</span>
-					<span th:case="*" class="tier-badge tier-SEED">
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
-						씨앗
-					</span>
-				</th:block>
-			</span>
+			<span th:text="|작성자: ${board.writerNickname}|">작성자</span>
 			<span th:text="|작성일: ${board.createdAt}|">작성일</span>
 			<span th:text="|조회수: ${board.viewCount}|">조회수</span>
 			<span id="metaLikeCount" th:text="|좋아요: ${board.likeCount}|">좋아요: 0</span>
@@ -170,39 +129,7 @@
 			<li class="reply-empty" th:if="${#lists.isEmpty(replyList)}">등록된 댓글이 없습니다.</li>
 			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
 				<div class="reply-meta">
-					<span class="reply-writer">
-						<span th:text="${r.writerNickname}">작성자</span>
-						<th:block th:switch="${r.writerTier}">
-							<span th:case="'MASTER'" class="tier-badge tier-MASTER">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
-								에코 마스터
-							</span>
-							<span th:case="'FOREST'" class="tier-badge tier-FOREST">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
-								숲
-							</span>
-							<span th:case="'TREE'" class="tier-badge tier-TREE">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
-								나무
-							</span>
-							<span th:case="'FLOWER'" class="tier-badge tier-FLOWER">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
-								꽃
-							</span>
-							<span th:case="'SPROUT'" class="tier-badge tier-SPROUT">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
-								새싹
-							</span>
-							<span th:case="'ADMIN'" class="tier-badge tier-ADMIN">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
-								관리자
-							</span>
-							<span th:case="*" class="tier-badge tier-SEED">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
-								씨앗
-							</span>
-						</th:block>
-					</span>
+					<span class="reply-writer" th:text="${r.writerNickname}">작성자</span>
 					<div class="reply-right">
 						<span th:text="${r.createdAt}">2026-12-03 11:00</span>
 						<th:block th:if="${loginMemberNo != null and loginMemberNo == r.memberNo}">
@@ -275,24 +202,6 @@
 
 	<script>
 		const SIREN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 0 1 10 0v6"></path><path d="M5 18h14"></path><path d="M12 2v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>';
-
-		const TIER_MAP = {
-			MASTER: { cls: 'tier-MASTER', label: '에코 마스터', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>' },
-			FOREST: { cls: 'tier-FOREST', label: '숲', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>' },
-			TREE: { cls: 'tier-TREE', label: '나무', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>' },
-			FLOWER: { cls: 'tier-FLOWER', label: '꽃', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>' },
-			SPROUT: { cls: 'tier-SPROUT', label: '새싹', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>' },
-			ADMIN: { cls: 'tier-ADMIN', label: '관리자', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>' },
-			SEED: { cls: 'tier-SEED', label: '씨앗', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>' }
-		};
-
-		function createTierBadge(tier) {
-			const info = TIER_MAP[tier] || TIER_MAP.SEED;
-			const span = document.createElement('span');
-			span.className = 'tier-badge ' + info.cls;
-			span.innerHTML = info.svg + ' ' + info.label;
-			return span;
-		}
 
 		document.getElementById('likeBtn').addEventListener('click', function () {
 			const boardNo = this.dataset.boardNo;
@@ -595,10 +504,7 @@
 
 				const writer = document.createElement('span');
 				writer.className = 'reply-writer';
-				const nameSpan = document.createElement('span');
-				nameSpan.textContent = r.writerNickname || '';
-				writer.appendChild(nameSpan);
-				writer.appendChild(createTierBadge(r.writerTier));
+				writer.textContent = r.writerNickname || '';
 
 				const right = document.createElement('div');
 				right.className = 'reply-right';

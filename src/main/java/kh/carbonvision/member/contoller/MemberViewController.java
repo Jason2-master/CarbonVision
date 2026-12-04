@@ -18,7 +18,7 @@ public class MemberViewController {
 	@GetMapping("logout")
 	public String logout(HttpSession session) {
 		session.invalidate();
-		return "redirect:/";
+		return "redirect:/home";
 	}
 	
 	@GetMapping("enroll")
@@ -31,5 +31,13 @@ public class MemberViewController {
 		return "commonEnroll";
 	}
 	
+	@GetMapping("myPage")
+	public String myPage() {
+		return "myPage";
+	}
 	
+	@GetMapping("withdraw")
+	public String withdraw() {
+		return "withdraw";
+	}
 }

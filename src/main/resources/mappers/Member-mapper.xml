@@ -35,8 +35,21 @@
 	</select>
 
 	<select id="getTotalMemberCount" resultType="_int">
-		SELECT COUNT(*)
-		FROM MEMBER
-		WHERE MEMBER_STATUS = 'Y'
+	    SELECT COUNT(*)
+	    FROM MEMBER
+	    WHERE MEMBER_STATUS = 'Y'
 	</select>
+	
+	<insert id="insertMember">
+		<selectKey keyProperty="memberNo" order="BEFORE" resultType="int">
+			select SEQ_MEMBER_NO.nextval from dual
+		</selectKey>
+		insert into member values(#{memberNo},#{joinPath},#{memberId},#{memberPwd},#{name, jdbcType=VARCHAR},#{nickname},#{email},
+									#{phone, jdbcType=VARCHAR},sysdate,default,#{profile, jdbcType=VARCHAR},NULL,default)
+	</insert>
+	
+	<insert id="insertMemberAgreement">
+		insert into MEMBER_AGREEMENT values(#{memberNo},#{termsAgree},#{privacyAgree},#{thirdPartyAgree},
+											#{marketingAgree},#{over14Agree})
+	</insert>
 </mapper>
