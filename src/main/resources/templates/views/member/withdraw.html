@@ -123,7 +123,7 @@
 				})
 				.then(res => res.text())
 				.then(result => {
-					if(result === 'success'){
+					if(result.trim() === 'success'){
 						alert("회원탈퇴에 성공하셨습니다. 메인화면으로 돌아갑니다.")
 						location.href="/member/logout"
 					}else{
