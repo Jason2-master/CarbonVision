@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kh.carbonvision.carbonstats.CarbonStatsMapper">
+    <select id="selectAllMonthlyUsage"
+            resultType="kh.carbonvision.carbonstats.CarbonStats">
+        SELECT
+            BA.MEMBER_NO AS memberNo,
+            BA.USAGE_YM AS usageYm,
+            BA.ENERGY_TYPE_NO AS energyTypeNo,
+            SUM(BA.USAGE_AMOUNT) AS usageAmount
+        FROM BILL_ANALYSIS BA
+        JOIN ENERGY_TYPE ET
+            ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
+        WHERE BA.ANALYSIS_STATUS = 'Y'
+        GROUP BY
+            BA.MEMBER_NO,
+            BA.USAGE_YM,
+            BA.ENERGY_TYPE_NO
+        ORDER BY
+            BA.USAGE_YM ASC,
+            BA.MEMBER_NO ASC,
+            BA.ENERGY_TYPE_NO ASC
+    </select>
+</mapper>

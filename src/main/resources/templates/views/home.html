@@ -259,15 +259,21 @@ nav a:hover {
 	justify-content: space-between;
 }
 
-/* 잎사귀 장식 */
+/* 커뮤니티 이미지 장식 */
 .service-intro-card::after {
-	content: "🌿";
-	position: absolute;
-	right: 20px;
-	top: 35px;
-	font-size: 105px;
-	opacity: 0.22;
-	transform: rotate(-20deg);
+    content: "";
+    position: absolute;
+    right: 15px;
+    bottom: 20px;
+    width: 240px;
+    height: 240px;
+    background-image: url('/images/group.jpg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+    pointer-events: none;
 }
 
 /* 왼쪽 카드 제목 */
@@ -423,6 +429,87 @@ footer {
 		grid-template-columns: 1fr;
 	}
 }
+/* 탄소 절감 그래프 영역 */
+.carbon-chart-card {
+	min-width: 0;
+}
+
+.carbon-chart-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.carbon-chart-header h3 {
+	color: #218653;
+	font-size: 15px;
+}
+
+/* 기간 선택 버튼 */
+.carbon-period-buttons {
+	display: flex;
+	gap: 5px;
+}
+
+.carbon-period-buttons button {
+	border: 1px solid #dceee2;
+	background: #f5faf6;
+	color: #66816f;
+	padding: 5px 10px;
+	border-radius: 8px;
+	font-size: 11px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.carbon-period-buttons button:hover {
+	background: #e2f3e7;
+}
+
+.carbon-period-buttons button.active {
+	background: #218653;
+	color: white;
+	border-color: #218653;
+}
+
+/* 그래프 설명 */
+.carbon-chart-description {
+	color: #777;
+	font-size: 12px;
+	margin-bottom: 12px;
+}
+
+/* 선택 기간 탄소 절감량 */
+.carbon-chart-total {
+	color: #218653;
+	font-size: 26px;
+	font-weight: bold;
+	margin-bottom: 12px;
+}
+
+.carbon-chart-total small {
+	font-size: 12px;
+	font-weight: normal;
+	color: #777;
+}
+
+/* 그래프 크기 */
+.carbon-chart-area {
+	position: relative;
+	width: 100%;
+	height: 160px;
+}
+
+/* 데이터 안내 문구 */
+.carbon-chart-message {
+	color: #999;
+	font-size: 11px;
+	text-align: center;
+	margin-top: 8px;
+}
 </style>
 </head>
 <body>
@@ -466,22 +553,19 @@ footer {
 						th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
 				</div>
 			</div>
-			<!-- 누적 탄소 절감량 -->
 			<div class="summary-item">
 				<div class="label">⚡ 누적 탄소 절감량</div>
-				<!-- 멤버가 완성되면 수정 할 예정 -->
-				<div class="num">567만 톤</div>
+				<div class="num">
+					<span id="totalCarbonSaved">-</span> <span style="font-size: 11px;">kgCO₂eq</span>
+				</div>
 			</div>
-			<!-- 비로그인: 누적 지급 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser == null}">
 				<div class="label">🎁 누적 지급 포인트</div>
-				<!-- 멤버가 완성되면 수정 할 예정 -->
 				<div class="num">
 					<span
 						th:text="${#numbers.formatInteger(totalIssuedPoint, 1, 'COMMA')}">0</span>P
 				</div>
 			</div>
-			<!-- 로그인: 내 보유 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser != null}">
 				<div class="label">🎁 내 보유 포인트</div>
 				<div class="num">
@@ -503,11 +587,11 @@ footer {
 			<!-- 왼쪽: 서비스 소개 카드 -->
 			<div class="service-intro-card">
 				<div>
-					<span style="font-size: 30px;">🌱</span>
-					<h3>CarbonVision 서비스 소개</h3>
-					<p>탄소중립을 위한 다양한 서비스를 한눈에 확인하고, 더 나은 환경을 함께 만들어보세요.</p>
+					<span style="font-size: 30px;">👥</span>
+					<h3>CarbonVision 커뮤니티</h3>
+					<p>일상 속 에너지 절약 노하우를 공유하고,함께 탄소중립을 실천해 보세요.</p>
 				</div>
-				<a th:href="@{/about}" class="intro-link"> 자세히 보기 → </a>
+				<a th:href="@{/board/list}" class="intro-link"> 커뮤니티 바로가기 → </a>
 			</div>
 			<!-- 오른쪽: 핵심 기능 안내 -->
 			<div class="card service-feature-card">
@@ -573,136 +657,282 @@ footer {
 					style="margin-top: 15px; background: white; padding: 10px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
 					🌱 오늘도 탄소 중립을 위해 함께해요!</div>
 			</div>
-			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">📊 탄소 절감 현황</h3>
-					<div
-						style="font-size: 11px; color: #218653; background: #eaf6ee; padding: 3px 8px; border-radius: 10px; font-weight: bold;">최근
-						1개월</div>
+			<div class="card carbon-chart-card">
+				<div class="carbon-chart-header">
+					<h3>📊 탄소 절감 현황</h3>
+					<div class="carbon-period-buttons">
+						<button type="button" data-months="1">1개월</button>
+						<button type="button" data-months="3">3개월</button>
+						<button type="button" data-months="6" class="active">6개월</button>
+						<button type="button" data-months="12">1년</button>
+					</div>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">일별
-					탄소 절감 추이를 그래프로 확인하세요.</p>
-				<div
-					style="height: 115px; background: #f9fbf9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #888; border: 1px dashed #d5ede0; font-size: 13px;">
-					[탄소 절감 그래프 영역]</div>
+				<p class="carbon-chart-description">전체 회원의 월별 탄소 절감 추이를 확인하세요.</p>
+				<div class="carbon-chart-total">
+					<span id="periodCarbonSaved">-</span> <small>kgCO₂eq</small>
+				</div>
+				<div class="carbon-chart-area">
+					<canvas id="carbonChart"></canvas>
+				</div>
+				<p id="carbonChartMessage" class="carbon-chart-message"></p>
 			</div>
-		</div>
-		<!-- 랭킹 & 에코 챌린지 영역 -->
-		<div class="grid-ranking-challenge">
-			<!-- 왼쪽: 포인트 랭킹 -->
-			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
-					<a th:href="@{/ranking/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						전체 보기 &gt; </a>
-				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
-				<!-- 실제 DB 랭킹 데이터 -->
-				<div
-					style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
-					<div th:each="item : ${rankingList}">
-						<div th:if="${item.ranking == 1}"
-							style="font-size: 14px; margin-bottom: 5px;">👑</div>
+			</div>
+			<!-- 랭킹 & 에코 챌린지 영역 -->
+			<div class="grid-ranking-challenge">
+				<!-- 왼쪽: 포인트 랭킹 -->
+				<div class="card">
+					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+						<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
+						<a th:href="@{/ranking/list}"
+							style="font-size: 12px; color: #666; text-decoration: none;">
+							전체 보기 &gt; </a>
+					</div>
+					<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
+						지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
+					<!-- 실제 DB 랭킹 데이터 -->
+					<div
+						style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
+						<div th:each="item : ${rankingList}">
+							<div th:if="${item.ranking == 1}"
+								style="font-size: 14px; margin-bottom: 5px;">👑</div>
 
-						<div th:text="${item.ranking} + '위'"
-							th:style="${item.ranking == 1} ?
+							<div th:text="${item.ranking} + '위'"
+								th:style="${item.ranking == 1} ?
                      'font-weight:bold; font-size:14px; color:#218653;' :
                      'font-size:12px; color:#555; margin-bottom:5px;'">
+							</div>
+							<div th:text="${item.nickname}"
+								style="font-weight: bold; font-size: 13px;"></div>
+							<div
+								th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
+								style="font-size: 11px; color: #218653;"></div>
 						</div>
-						<div th:text="${item.nickname}"
-							style="font-weight: bold; font-size: 13px;"></div>
-						<div
-							th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
-							style="font-size: 11px; color: #218653;"></div>
+						<div th:if="${#lists.isEmpty(rankingList)}"
+							style="width: 100%; color: #777; font-size: 12px;">아직 등록된
+							랭킹이 없습니다.</div>
 					</div>
-					<div th:if="${#lists.isEmpty(rankingList)}"
-						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
-						랭킹이 없습니다.</div>
+				</div>
+				<!-- 오른쪽: ECO CHALLENGE -->
+				<div class="card">
+					<div
+						style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+						<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
+						</h3>
+						<a th:href="@{/challenge/list}"
+							style="font-size: 12px; color: #666; text-decoration: none;">
+							챌린지 더보기 &gt; </a>
+					</div>
+					<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
+						지금 도전하고, 친환경 습관을 만들어보세요!</p>
+					<div
+						style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
+						<div>
+							<span
+								style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
+								+500P </span>
+							<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
+								일회용 컵 줄이기</h4>
+							<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
+								66% (참여자 1,245명)</p>
+						</div>
+						<a th:href="@{/challenge/list}"
+							style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
+							참여하기 </a>
+					</div>
 				</div>
 			</div>
-			<!-- 오른쪽: ECO CHALLENGE -->
-			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
-					</h3>
-					<a th:href="@{/challenge/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						챌린지 더보기 &gt; </a>
+			<div class="grid-3">
+				<div class="card">
+					<div
+						style="display: flex; justify-content: space-between; align-items: center;">
+						<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
+						<a th:href="@{/notice/list}"
+							style="font-size: 12px; color: #666; text-decoration: none;">
+							더보기 &gt; </a>
+					</div>
+					<ul class="board-list">
+						<li th:each="notice : ${noticeList}"><a
+							th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
+							th:text="${notice.title}"
+							style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
+							th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
+								작성일 </span></li>
+						<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
+							등록된 공지사항이 없습니다.</li>
+					</ul>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-					지금 도전하고, 친환경 습관을 만들어보세요!</p>
-				<div
-					style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
+				<div class="card">
+					<div
+						style="display: flex; justify-content: space-between; align-items: center;">
+						<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
+						<a th:href="@{/faq}"
+							style="font-size: 12px; color: #666; text-decoration: none;">더보기
+							&gt;</a>
+					</div>
+					<ul class="board-list">
+						<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
+						<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
+						<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
+					</ul>
+				</div>
+				<!-- 고객지원 배너 카드 -->
+				<div class="card banner-card">
 					<div>
-						<span
-							style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
-							+500P </span>
-						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
-							일회용 컵 줄이기</h4>
-						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
-							66% (참여자 1,245명)</p>
+						<h3>
+							도움이 필요하신가요?<br>CarbonVision 고객센터
+						</h3>
+						<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
+							점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
 					</div>
-					<a th:href="@{/challenge/list}"
-						style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
-						참여하기 </a>
+					<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
 				</div>
 			</div>
 		</div>
-		<div class="grid-3">
-			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
-					<a th:href="@{/notice/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						더보기 &gt; </a>
-				</div>
-				<ul class="board-list">
-					<li th:each="notice : ${noticeList}"><a
-						th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
-						th:text="${notice.title}"
-						style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
-						th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
-							작성일 </span></li>
-					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
-						등록된 공지사항이 없습니다.</li>
-				</ul>
-			</div>
-			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
-					<a th:href="@{/faq}"
-						style="font-size: 12px; color: #666; text-decoration: none;">더보기
-						&gt;</a>
-				</div>
-				<ul class="board-list">
-					<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
-					<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
-					<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
-				</ul>
-			</div>
-			<!-- 고객지원 배너 카드 -->
-			<div class="card banner-card">
-				<div>
-					<h3>
-						도움이 필요하신가요?<br>CarbonVision 고객센터
-					</h3>
-					<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
-						점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
-				</div>
-				<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
-			</div>
-		</div>
-	</div>
-	<footer>
-		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
-		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
-			지속 가능한 미래를 위한 스마트 플랫폼</p>
-	</footer>
+		<footer>
+			<p>&copy; 2026 CarbonVision. All rights reserved.</p>
+			<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
+				지속 가능한 미래를 위한 스마트 플랫폼</p>
+		</footer>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+		<script th:src="@{/js/energy-standards.js}"></script>
+		<script th:inline="javascript">
+    const carbonStats = /*[[${carbonStats}]]*/ [];
+    const energyTypeMap = {
+        1: "electric",
+        2: "water",
+        3: "gas"
+    };
+    const monthlyCarbon = {};
+    carbonStats.forEach(row => {
+        const energyKey = energyTypeMap[row.energyTypeNo];
+        if (!energyKey || !row.usageYm) return;
+        const month = Number(row.usageYm.substring(5, 7));
+        const standard = ENERGY_STANDARDS[energyKey];
+        const baseline = standard.baselineByMonth[month];
+        if (baseline == null) return;
+        const reduction =
+            (baseline * row.memberCount - row.totalUsage)
+            * standard.emissionFactor;
+        monthlyCarbon[row.usageYm] =
+            (monthlyCarbon[row.usageYm] || 0) + reduction;
+    });
+    function formatCarbon(value) {
+        return value.toLocaleString("ko-KR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+    const totalCarbon = Object.values(monthlyCarbon)
+        .reduce((sum, value) => sum + value, 0);
+    document.getElementById("totalCarbonSaved").textContent =
+        Object.keys(monthlyCarbon).length
+            ? formatCarbon(totalCarbon)
+            : "-";
+
+    let carbonChart = null;
+    function renderCarbonChart(months) {
+        const labels = [];
+        const values = [];
+        const now = new Date();
+        for (let i = months - 1; i >= 0; i--) {
+            const date = new Date(
+                now.getFullYear(),
+                now.getMonth() - i,
+                1
+            );
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1)
+                .padStart(2, "0");
+            const key = year + "-" + month;
+            labels.push(year + "." + month);
+            values.push(
+                monthlyCarbon[key] !== undefined
+                    ? Number(monthlyCarbon[key].toFixed(2))
+                    : null
+            );
+        }
+        const periodTotal = values.reduce(
+            (sum, value) => sum + (value ?? 0), 0
+        );
+        const hasData = values.some(value => value !== null);
+        document.getElementById("periodCarbonSaved").textContent =
+            hasData ? formatCarbon(periodTotal) : "-";
+        document.getElementById("carbonChartMessage").textContent =
+            hasData
+                ? "고지서 분석 완료 데이터를 기준으로 계산됩니다."
+                : "해당 기간에 등록된 데이터가 없습니다.";
+        if (carbonChart) {
+            carbonChart.destroy();
+        }
+        carbonChart = new Chart(
+            document.getElementById("carbonChart"), {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "탄소 절감량 (kgCO₂eq)",
+                        data: values,
+                        borderColor: "#218653",
+                        backgroundColor: "rgba(33, 134, 83, 0.08)",
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: "#218653",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+
+                        y: {
+                            grid: {
+                                color: "#edf3ee"
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    }
+    // 기간 선택 버튼
+    document.querySelectorAll(".carbon-period-buttons button")
+        .forEach(button => {
+            button.addEventListener("click", function() {
+                document.querySelectorAll(".carbon-period-buttons button")
+                    .forEach(btn => btn.classList.remove("active"));
+                this.classList.add("active");
+                renderCarbonChart(Number(this.dataset.months));
+            });
+        });
+    renderCarbonChart(6);
+</script>
 </body>
 </html>
