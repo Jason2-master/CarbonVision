@@ -101,9 +101,42 @@
         <p id="withdrawMsg"></p>
 
         <div class="btn-group">
-            <button type="button" id="withdrawBtn">회원탈퇴</button>
+        	<button type="button" id="withdrawBtn" disabled>회원탈퇴</button>
             <button type="button" id="cancelBtn" onclick="location.href='/member/myPage'">취소</button>
         </div>
     </main>
+    <script>
+    	window.addEventListener('load',()=>{
+			const agree = document.getElementById('withdrawAgree');
+			const withdrawBtn = document.getElementById('withdrawBtn');
+			agree.addEventListener('change',()=>{
+				if(agree.checked){
+					withdrawBtn.disabled = false;
+				}else{
+					withdrawBtn.disabled = true;
+				}
+			});
+			
+			withdrawBtn.addEventListener('click',()=>{
+				fetch('/rest/member/withdraw',{
+					method : 'PATCH'
+				})
+				.then(res => res.text())
+				.then(result => {
+					if(result === 'success'){
+						alert("회원탈퇴에 성공하셨습니다. 메인화면으로 돌아갑니다.")
+						location.href="/member/logout"
+					}else{
+						alert("회원탈퇴 처리에 실패하였습니다. 잠시 후 다시 시도해주세요.")
+					}
+				})
+				.catch(err => {
+					console.log(err)
+					alert("회원탈퇴 처리에 실패하였습니다. 잠시 후 다시 시도해주세요.")
+				})
+			});
+    	});
+    </script>
+    
 </body>
 </html>
