@@ -124,6 +124,7 @@ public class BoardController {
 		model.addAttribute("attList", attList);
 		model.addAttribute("replyList", replyList);
 		model.addAttribute("loginMemberNo", loginMemberNo);
+		model.addAttribute("isAdmin", isAdmin);
 		model.addAttribute("canEdit", isWriter);
 		model.addAttribute("canDelete", isWriter || isAdmin);
 		model.addAttribute("liked", liked);
@@ -165,7 +166,7 @@ public class BoardController {
 		model.addAttribute("list", list);
 		return "scrap";
 	}
-	
+
 	@PostMapping("report")
 	@ResponseBody
 	public Map<String, Object> insertReport(
@@ -303,7 +304,10 @@ public class BoardController {
 			return res;
 		}
 
-		int result = bService.deleteReply(replyNo, loginUser.getMemberNo());
+		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		int result = isAdmin
+				? bService.deleteReplyByAdmin(replyNo)
+				: bService.deleteReply(replyNo, loginUser.getMemberNo());
 		res.put("success", result > 0);
 		if (result > 0) {
 			res.put("replyList", bService.selectReplyList(boardNo));
