@@ -13,7 +13,7 @@ import kh.carbonvision.board.vo.Report;
 @Mapper
 public interface BoardMapper {
 	List<Board> selectBoardList(Map<String, Object> params);
-	
+
 	int updateViewCount(long boardNo);
 	Board selectBoardDetail(long boardNo);
 	List<Attachment> selectAttachmentList(long boardNo);
@@ -55,6 +55,7 @@ public interface BoardMapper {
 	int insertReply(Reply reply);
 	int updateReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo, @Param("replyContent") String replyContent);
 	int deleteReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo);
+	int deleteReplyByAdmin(long replyNo);
 
 	int updateBoard(Board board);
 	int deleteAttachment(@Param("fileNo") long fileNo, @Param("boardNo") long boardNo);

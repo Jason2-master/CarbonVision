@@ -125,6 +125,10 @@ public class BoardService {
 		return bMapper.deleteReply(replyNo, memberNo);
 	}
 
+	public int deleteReplyByAdmin(long replyNo) {
+		return bMapper.deleteReplyByAdmin(replyNo);
+	}
+
 	public Board selectBoardOne(long boardNo) {
 		return bMapper.selectBoardDetail(boardNo);
 	}
@@ -158,7 +162,7 @@ public class BoardService {
 		}
 		return result;
 	}
-	
+
 	public boolean isReported(int memberNo, String targetType, long targetNo) {
 		return bMapper.checkReport(memberNo, targetType, targetNo) > 0;
 	}

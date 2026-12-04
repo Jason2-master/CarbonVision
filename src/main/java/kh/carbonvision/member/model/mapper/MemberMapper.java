@@ -23,4 +23,6 @@ public interface MemberMapper {
 
 	int insertMemberAgreement(MemberAgreement ma);
 
+	int withdraw(int memberNo);
+
 }

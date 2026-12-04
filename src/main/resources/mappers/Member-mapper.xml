@@ -52,4 +52,10 @@
 		insert into MEMBER_AGREEMENT values(#{memberNo},#{termsAgree},#{privacyAgree},#{thirdPartyAgree},
 											#{marketingAgree},#{over14Agree})
 	</insert>
+	
+	<update id="withdraw">
+		update member
+		set member_status = 'N'
+		where member_no = #{memberNo}
+	</update>
 </mapper>
