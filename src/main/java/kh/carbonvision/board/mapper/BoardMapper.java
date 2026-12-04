@@ -83,4 +83,23 @@ public interface BoardMapper {
 	int updateBoardNotice(@Param("boardNo") long boardNo, @Param("isNotice") String isNotice);
 	int updateBoardStatus(@Param("boardNo") long boardNo, @Param("boardStatus") String boardStatus);
 	int updateBoardAttachmentsStatus(@Param("boardNo") long boardNo, @Param("fileStatus") String fileStatus);
+	
+	int selectAdminReplyCount(
+			@Param("status") String status,
+			@Param("allowComment") String allowComment,
+			@Param("condition") String condition,
+			@Param("keyword") String keyword
+		);
+
+		List<Reply> selectAdminReplyList(
+			@Param("status") String status,
+			@Param("allowComment") String allowComment,
+			@Param("condition") String condition,
+			@Param("keyword") String keyword,
+			@Param("startRow") int startRow,
+			@Param("endRow") int endRow
+		);
+
+		int updateReplyStatus(@Param("replyNo") long replyNo, @Param("replyStatus") String replyStatus);
+		int updateBoardAllowComment(@Param("boardNo") long boardNo, @Param("allowComment") String allowComment);
 }

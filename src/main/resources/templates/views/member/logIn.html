@@ -108,7 +108,9 @@
             .then(res => res.text())
             .then(data => {
                 if (data.trim() === 'success') {
-                    location.href = '/home';
+                	const ref = document.referrer;
+                    const isInternal = ref && ref.startsWith(location.origin) && !ref.includes('/member/logIn');
+                    location.href = isInternal ? ref : '/home';
                 } else {
                     pwd.value = '';
                     pwd.focus();
