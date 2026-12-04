@@ -12,10 +12,6 @@
   <div th:replace="~{fragments/layout :: subBanner('고지서 분석', '고지서 분석', '고지서 분석')}"></div>
 
   <main class="page-container">
-    <div class="toolbar-row">
-      <input type="month" id="quickBillingMonth" class="filter-input" value="2026-12">
-      <button type="button" class="btn-dark" id="topQueryBtn">조회</button>
-    </div>
 
     <div class="info-box" th:if="${session.loginUser == null}">
       현재 비로그인 상태이므로 분석 결과 저장 및 포인트 적립이 제한될 수 있습니다. 로그인 후 회원님의 고지서 분석 내역을 저장할 수 있습니다.
@@ -33,9 +29,11 @@
             <span>고객번호·주소 등 개인정보는 가린 뒤 업로드해 주세요</span>
           </div>
           <img id="billPreviewImg" alt="고지서 미리보기">
+          <div id="billPreviewList" class="preview-multi-grid"></div>
         </label>
-        <input type="file" id="billImageInput" accept="image/*" style="display: none;">
+        <input type="file" id="billImageInput" accept="image/*" multiple style="display: none;">
         <div class="panel-actions">
+          <span id="uploadCountText" class="upload-count-text"></span>
           <button type="button" class="btn-outline" id="resetBtn">초기화</button>
           <button type="button" class="btn-outline" id="uploadTriggerBtn">파일 업로드</button>
           <button type="button" class="btn-dark" id="analyzeBtn">AI 분석</button>
