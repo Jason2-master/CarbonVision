@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공지사항 상세 | CarbonVision</title>
+
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+	background: #f6faf7;
+	color: #333;
+}
+
+/* 상단 네비게이션 */
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 20px;
+    color: #218653;
+    text-decoration: none;
+}
+
+.logo span {
+    background: #218653;
+    color: white;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #218653;
+}
+
+.login-btn {
+    background: #218653;
+    color: white !important;
+    padding: 8px 18px;
+    border-radius: 20px;
+}
+
+.container {
+	max-width: 1000px;
+	margin: 60px auto;
+	padding: 0 20px;
+}
+
+.page-title {
+	text-align: center;
+	margin-bottom: 35px;
+}
+
+.page-title h1 {
+	color: #218653;
+	font-size: 30px;
+	margin-bottom: 12px;
+}
+
+.page-title p {
+	color: #777;
+	font-size: 14px;
+}
+
+.notice-card {
+	background: white;
+	border: 1px solid #e5eee8;
+	border-radius: 16px;
+	padding: 40px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.notice-title {
+	font-size: 24px;
+	font-weight: bold;
+	margin-bottom: 20px;
+	overflow-wrap: anywhere;
+}
+
+.notice-info {
+	display: flex;
+	justify-content: space-between;
+	color: #888;
+	font-size: 13px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid #e5eee8;
+}
+
+.notice-content {
+	min-height: 250px;
+	padding: 35px 0;
+	font-size: 15px;
+	line-height: 1.9;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.bottom-area {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	border-top: 1px solid #e5eee8;
+	padding-top: 25px;
+}
+
+.admin-buttons {
+	display: flex;
+	gap: 10px;
+}
+
+.btn {
+	display: inline-block;
+	padding: 12px 22px;
+	border-radius: 8px;
+	background: #218653;
+	color: white;
+	border: none;
+	text-decoration: none;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.btn:hover {
+	background: #176b41;
+}
+
+.btn-gray {
+	background: #777;
+}
+
+.btn-gray:hover {
+	background: #555;
+}
+
+.btn-red {
+	background: #d9534f;
+}
+
+.btn-red:hover {
+	background: #b83d39;
+}
+
+@media ( max-width : 600px) {
+	.container {
+		margin: 35px auto;
+	}
+	.notice-card {
+		padding: 22px;
+	}
+	.notice-title {
+		font-size: 20px;
+	}
+}
+</style>
+</head>
+<body>
+	<header>
+		<a th:href="@{/home}" class="logo"> <span>C</span> CarbonVision
+		</a>
+		<nav>
+			<a th:href="@{/about}">서비스 소개</a>
+			<a th:href="@{/guide}">이용 안내</a> 
+			<a th:href="@{/ranking/list}">랭킹</a>
+			<a th:href="@{/challenge/list}">챌린지 참여하기</a>
+			<a th:href="@{/notice/list}" style="color: #218653; font-weight: bold;">공지사항</a>
+			<a th:href="@{/inquiry}">주요문의</a>
+			<a th:href="@{/support}">고객센터</a>
+			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
+				class="login-btn"> 로그인 &gt; </a>
+			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
+				class="login-btn"> 마이페이지 </a>
+			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
+				class="login-btn" style="background: #d9534f !important;"> 로그아웃
+			</a>
+		</nav>
+	</header>
+	<div class="container">
+		<div class="page-title">
+			<h1>📢 공지사항</h1>
+			<p>CarbonVision의 새로운 소식을 확인하세요.</p>
+		</div>
+		<div class="notice-card">
+			<h2 class="notice-title" th:text="${notice.title}">공지사항 제목</h2>
+			<div class="notice-info">
+				<span th:text="|공지사항 번호 : ${notice.noticeNo}|"> 공지사항 번호 </span> <span
+					th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
+					작성일 </span>
+			</div>
+			<div class="notice-content" th:text="${notice.content}">공지사항
+				내용이 표시됩니다.</div>
+			<div class="bottom-area">
+				<a th:href="@{/notice/list}" class="btn"> ← 목록으로 </a>
+				<div class="admin-buttons"
+					th:if="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}">
+					<a th:href="@{/notice/edit/{noticeNo}(noticeNo=${notice.noticeNo})}"
+						class="btn btn-gray"> 수정 </a>
+					<form th:action="@{/notice/delete/{noticeNo}(noticeNo=${notice.noticeNo})}"
+						method="post" onsubmit="return confirm('정말 이 공지사항을 삭제하시겠습니까?');">
+						<button type="submit" class="btn btn-red">삭제</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

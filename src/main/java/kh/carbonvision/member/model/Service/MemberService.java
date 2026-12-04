@@ -46,5 +46,9 @@ public class MemberService {
 		}
 		
 		return result1 + result2;
+	}
+
+	public int withdraw(int memberNo) {
+		return mapper.withdraw(memberNo);
 	}		
 }

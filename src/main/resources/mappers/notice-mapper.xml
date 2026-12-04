@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kh.carbonvision.notice.NoticeMapper">
+    <select id="selectNoticeList"
+            resultType="kh.carbonvision.notice.Notice">
+        SELECT NOTICE_NO, TITLE, CONTENT, REG_DATE, MEMBER_NO
+        FROM NOTICE
+        ORDER BY NOTICE_NO DESC
+    </select>
+    <select id="selectNotice"
+            parameterType="long"
+            resultType="kh.carbonvision.notice.Notice">
+        SELECT NOTICE_NO, TITLE, CONTENT, REG_DATE, MEMBER_NO
+        FROM NOTICE
+        WHERE NOTICE_NO = #{noticeNo}
+    </select>
+
+    <insert id="insertNotice"
+            parameterType="kh.carbonvision.notice.Notice">
+        INSERT INTO NOTICE (
+            NOTICE_NO, TITLE, CONTENT, REG_DATE, MEMBER_NO
+        )
+        VALUES (
+            SEQ_NOTICE_NO.NEXTVAL,
+            #{title},
+            #{content},
+            SYSDATE,
+            #{memberNo}
+        )
+    </insert>
+
+    <update id="updateNotice"
+            parameterType="kh.carbonvision.notice.Notice">
+        UPDATE NOTICE
+        SET TITLE = #{title},
+            CONTENT = #{content}
+        WHERE NOTICE_NO = #{noticeNo}
+    </update>
+
+    <delete id="deleteNotice" parameterType="long">
+        DELETE FROM NOTICE
+        WHERE NOTICE_NO = #{noticeNo}
+    </delete>
+
+</mapper>

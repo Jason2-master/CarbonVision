@@ -9,9 +9,9 @@ import java.util.HashMap;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -198,5 +198,16 @@ public class MemberRestController {
 		    saveFile.delete();
 		}
 		return "fail";
+	}
+	
+	@PatchMapping("withdraw")
+	public String withdraw(HttpSession session) {
+		int memberNo = ((Member)session.getAttribute("loginUser")).getMemberNo();
+		int result = mService.withdraw(memberNo);
+		if(result > 0) {
+			return "success";
+		}else {
+			return "fail";
+		}
 	}
 }

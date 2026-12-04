@@ -64,7 +64,19 @@
 
       <aside class="point-panel" aria-label="내 포인트 적립현황">
         <div>
-          <div class="point-panel-title">내 포인트 적립현황</div>
+          <div class="point-panel-header">
+            <h2 class="point-panel-title">포인트 적립현황</h2>
+            <span class="login-account-badge"
+                  th:if="${session.loginUser != null}"
+                  th:title="${session.loginUser.nickname }"
+                  th:text="${session.loginUser.nickname }">
+              로그인 계정
+            </span>
+            <span class="login-account-badge is-guest"
+                  th:if="${session.loginUser == null}">
+              비로그인
+            </span>
+          </div>
           <div class="point-split-list">
             <div class="point-split-row"><span class="point-split-label">사용량 포인트</span><span class="point-split-val" id="usagePointVal">0 P</span></div>
             <div class="point-split-row"><span class="point-split-label">챌린지 성공 포인트</span><span class="point-split-val" id="challengePointVal">0 P</span></div>
