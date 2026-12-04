@@ -20,11 +20,6 @@ public class HomeController {
 
     // 랭킹 서비스 추가
     private final RankingService rankingService;
-    
-    @GetMapping("/bill-analysis")
-    public String billAnalysisPage() {
-        return "views/billanalysis/BillAnalysis";
-    }
 
     @GetMapping({"/home"})
     public String home(Model model) {

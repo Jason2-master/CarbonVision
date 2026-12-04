@@ -26,42 +26,6 @@ public class PersonalChallenge {
     private int energyTypeNo;
     
     
-	public int getRewardPoint() {
-		if (targetValue == null) {
-			return 0;
-		}
-		if (targetValue.compareTo(BigDecimal.valueOf(20)) >= 0) {
-			return 10000;
-		}
-		if (targetValue.compareTo(BigDecimal.valueOf(10)) >= 0) {
-			return 5000;
-		}
-		if (targetValue.compareTo(BigDecimal.valueOf(5)) >= 0) {
-			return 3000;
-		}
-		return 0;
-	}
-	public String getDifficulty() {
-		switch (getRewardPoint()) {
-			case 10000: return "어려움";
-			case 5000: return "보통";
-			case 3000: return "쉬움";
-			default: return "-";
-		}
-	}
-	public String getAchievedValueText() {
-		return toResultText(achievedValue, "%");
-	}
-	public String getAchievedAmountText() {
-		return toResultText(achievedAmount, energyTypeNo == 1 ? "kWh" : "㎥");
-	}
-	private String toResultText(BigDecimal value, String unit) {
-		if (value == null || "PROGRESS".equals(status)) {
-			return "-";
-		}
-		String text = value.abs().stripTrailingZeros().toPlainString() + unit;
-		return value.signum() < 0 ? text + " 증가" : text;
-	}
 	public int getPersonalChallengeNo() {
 		return personalChallengeNo;
 	}
