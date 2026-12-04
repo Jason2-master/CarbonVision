@@ -11,6 +11,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/bill-analysis")
 public class BillAnalysisController {
@@ -25,13 +28,33 @@ public class BillAnalysisController {
     }
 
     @PostMapping("/analyze")
-    public ResponseEntity<?> analyze(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> analyze(
+            @RequestParam(value = "files", required = false) List<MultipartFile> files,
+            @RequestParam(value = "file", required = false) List<MultipartFile> singleFiles
+    ) {
         try {
-            if (file == null || file.isEmpty()) {
+            List<MultipartFile> targetFiles = new ArrayList<>();
+            if (files != null && !files.isEmpty()) {
+                targetFiles.addAll(files);
+            } else if (singleFiles != null && !singleFiles.isEmpty()) {
+                targetFiles.addAll(singleFiles);
+            }
+
+            List<MultipartFile> validFiles = targetFiles.stream()
+                    .filter(f -> f != null && !f.isEmpty())
+                    .toList();
+
+            if (validFiles.isEmpty()) {
                 return ResponseEntity.badRequest().body("고지서 이미지 파일이 없습니다.");
             }
-            BillAnalysisDto result = geminiBillService.analyzeBillImage(file);
-            return ResponseEntity.ok(result);
+
+            List<BillAnalysisDto> results = new ArrayList<>();
+            for (MultipartFile file : validFiles) {
+                BillAnalysisDto result = geminiBillService.analyzeBillImage(file);
+                results.add(result);
+            }
+
+            return ResponseEntity.ok(results);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("AI 분석 오류: " + e.getMessage());
         }
