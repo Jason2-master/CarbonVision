@@ -86,7 +86,6 @@
             ENERGY_TYPE_NO = #{energyTypeNo}
         WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
           AND MEMBER_NO = #{memberNo}
-          AND STATUS = 'PROGRESS'
     </update>
 		
     <!-- 개인 챌린지 삭제 -->
@@ -116,8 +115,8 @@
           AND STATUS = 'PROGRESS'
     </update>
 
-    <select id="selectChallengePointSum" resultType="int">
-        SELECT NVL(SUM(CHALLENGE_POINT), 0)
+    <select id="countChallengePoint" resultType="int">
+        SELECT COUNT(*)
         FROM POINT_HISTORY
         WHERE MEMBER_NO = #{memberNo}
           AND POINT_REASON = #{reason}

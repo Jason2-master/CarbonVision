@@ -1,18 +1,19 @@
 package kh.carbonvision.challenge.controller;
 
-import java.time.YearMonth;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
+import kh.carbonvision.challenge.model.EnergyType;
 import kh.carbonvision.challenge.model.PersonalChallenge;
 import kh.carbonvision.challenge.service.PersonalChallengeService;
 import kh.carbonvision.member.model.vo.Member;
@@ -25,7 +26,7 @@ public class PersonalChallengeController {
     private PersonalChallengeService personalChallengeService;
 
     // 개인 챌린지 목록 조회
-    @GetMapping("/my")
+    @GetMapping("/list")
     public String challengeList(HttpSession session, Model model) {
 
         Member loginUser = (Member) session.getAttribute("loginUser");
@@ -45,7 +46,7 @@ public class PersonalChallengeController {
     }
 
     // 개인 챌린지 등록 화면
-    @GetMapping("/list")
+    @GetMapping("/enrollForm")
     public String enrollForm(HttpSession session, Model model) {
 
         Member loginUser = (Member) session.getAttribute("loginUser");
@@ -54,16 +55,18 @@ public class PersonalChallengeController {
             return "redirect:/member/logIn";
         }
 
-        personalChallengeService.judgeChallenges(loginUser.getMemberNo());
+        ArrayList<EnergyType> energyTypeList =
+                personalChallengeService.selectEnergyTypeList();
 
-        return showEnrollForm(model, YearMonth.now().toString(), null);
+        model.addAttribute("energyTypeList", energyTypeList);
+
+        return "views/challenge/challengeEnrollForm";
     }
 
     // 개인 챌린지 등록
     @PostMapping("/insert")
     public String insertChallenge(
-            @RequestParam("preset") String preset,
-            @RequestParam("month") String month,
+            @ModelAttribute PersonalChallenge challenge,
             HttpSession session,
             Model model) {
 
@@ -73,23 +76,37 @@ public class PersonalChallengeController {
             return "redirect:/member/logIn";
         }
 
-        PersonalChallenge challenge = personalChallengeService.createChallenge(preset, month);
+        if (challenge.getStartDate() == null
+                || challenge.getEndDate() == null
+                || challenge.getStartDate().after(challenge.getEndDate())
+                || !isSameMonth(challenge)) {
 
-        if (challenge == null) {
-            return showEnrollForm(model, month, "도전할 달과 챌린지를 다시 선택해 주세요.");
+            ArrayList<EnergyType> energyTypeList =
+                    personalChallengeService.selectEnergyTypeList();
+
+            model.addAttribute("energyTypeList", energyTypeList);
+            model.addAttribute("errorMessage", "챌린지는 한 달짜리입니다. 시작일과 종료일을 같은 달로 정해 주세요.");
+
+            return "views/challenge/challengeEnrollForm";
+        }
+
+        if (isPastMonth(challenge)) {
+
+            model.addAttribute("energyTypeList", personalChallengeService.selectEnergyTypeList());
+            model.addAttribute("errorMessage", "지난달 챌린지는 등록할 수 없습니다. 이번 달 이후로 정해 주세요.");
+
+            return "views/challenge/challengeEnrollForm";
         }
 
         challenge.setMemberNo(loginUser.getMemberNo());
 
-        String errorMessage = personalChallengeService.checkChallenge(challenge);
+        int result = personalChallengeService.insertPersonalChallenge(challenge);
 
-        if (errorMessage != null) {
-            return showEnrollForm(model, month, errorMessage);
+        if (result > 0) {
+            return "redirect:/challenge/list";
         }
 
-        personalChallengeService.insertPersonalChallenge(challenge);
-
-        return "redirect:/challenge/my";
+        return "redirect:/challenge/enrollForm";
     }
 
     // 개인 챌린지 수정 화면
@@ -109,21 +126,23 @@ public class PersonalChallengeController {
                 personalChallengeService.selectPersonalChallenge(
                         personalChallengeNo, loginUser.getMemberNo());
 
-        if (challenge == null || !"PROGRESS".equals(challenge.getStatus())) {
-            return "redirect:/challenge/my";
+        if (challenge == null) {
+            return "redirect:/challenge/list";
         }
 
-        String month = new java.text.SimpleDateFormat("yyyy-MM").format(challenge.getStartDate());
+        ArrayList<EnergyType> energyTypeList =
+                personalChallengeService.selectEnergyTypeList();
 
-        return showUpdateForm(model, challenge, month, null);
+        model.addAttribute("challenge", challenge);
+        model.addAttribute("energyTypeList", energyTypeList);
+
+        return "views/challenge/challengeUpdateForm";
     }
 
     // 개인 챌린지 수정
     @PostMapping("/update")
     public String updateChallenge(
-            @RequestParam("personalChallengeNo") int personalChallengeNo,
-            @RequestParam("preset") String preset,
-            @RequestParam("month") String month,
+            @ModelAttribute PersonalChallenge challenge,
             HttpSession session,
             Model model) {
 
@@ -133,32 +152,39 @@ public class PersonalChallengeController {
             return "redirect:/member/logIn";
         }
 
-        PersonalChallenge current =
-                personalChallengeService.selectPersonalChallenge(
-                        personalChallengeNo, loginUser.getMemberNo());
+        if (challenge.getStartDate() == null
+                || challenge.getEndDate() == null
+                || challenge.getStartDate().after(challenge.getEndDate())
+                || !isSameMonth(challenge)) {
 
-        if (current == null || !"PROGRESS".equals(current.getStatus())) {
-            return "redirect:/challenge/my";
+            ArrayList<EnergyType> energyTypeList =
+                    personalChallengeService.selectEnergyTypeList();
+
+            model.addAttribute("challenge", challenge);
+            model.addAttribute("energyTypeList", energyTypeList);
+            model.addAttribute("errorMessage", "챌린지는 한 달짜리입니다. 시작일과 종료일을 같은 달로 정해 주세요.");
+
+            return "views/challenge/challengeUpdateForm";
         }
 
-        PersonalChallenge challenge = personalChallengeService.createChallenge(preset, month);
+        if (isPastMonth(challenge)) {
 
-        if (challenge == null) {
-            return showUpdateForm(model, current, month, "도전할 달과 챌린지를 다시 선택해 주세요.");
+            model.addAttribute("challenge", challenge);
+            model.addAttribute("energyTypeList", personalChallengeService.selectEnergyTypeList());
+            model.addAttribute("errorMessage", "지난달로는 수정할 수 없습니다. 이번 달 이후로 정해 주세요.");
+
+            return "views/challenge/challengeUpdateForm";
         }
 
-        challenge.setPersonalChallengeNo(personalChallengeNo);
         challenge.setMemberNo(loginUser.getMemberNo());
 
-        String errorMessage = personalChallengeService.checkChallenge(challenge);
+        int result = personalChallengeService.updatePersonalChallenge(challenge);
 
-        if (errorMessage != null) {
-            return showUpdateForm(model, current, month, errorMessage);
+        if (result > 0) {
+            return "redirect:/challenge/list";
         }
 
-        personalChallengeService.updatePersonalChallenge(challenge);
-
-        return "redirect:/challenge/my";
+        return "redirect:/challenge/list";
     }
 
     // 개인 챌린지 삭제
@@ -178,20 +204,16 @@ public class PersonalChallengeController {
                 loginUser.getMemberNo()
         );
 
-        return "redirect:/challenge/my";
+        return "redirect:/challenge/list";
     }
 
-    private String showEnrollForm(Model model, String month, String errorMessage) {
-        model.addAttribute("presetList", personalChallengeService.selectPresetList());
-        model.addAttribute("thisMonth", YearMonth.now().toString());
-        model.addAttribute("month", month);
-        model.addAttribute("errorMessage", errorMessage);
-        return "views/challenge/challengeEnrollForm";
+    private boolean isSameMonth(PersonalChallenge challenge) {
+        java.text.SimpleDateFormat month = new java.text.SimpleDateFormat("yyyy-MM");
+        return month.format(challenge.getStartDate()).equals(month.format(challenge.getEndDate()));
     }
 
-    private String showUpdateForm(Model model, PersonalChallenge challenge, String month, String errorMessage) {
-        showEnrollForm(model, month, errorMessage);
-        model.addAttribute("challenge", challenge);
-        return "views/challenge/challengeUpdateForm";
+    private boolean isPastMonth(PersonalChallenge challenge) {
+        java.text.SimpleDateFormat month = new java.text.SimpleDateFormat("yyyy-MM");
+        return month.format(challenge.getStartDate()).compareTo(month.format(new java.util.Date())) < 0;
     }
 }

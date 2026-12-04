@@ -27,4 +27,6 @@ public class Board {
 
 	private String writerNickname;
 	private int likeCount;
+	
+	private String writerTier;
 }
