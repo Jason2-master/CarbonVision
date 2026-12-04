@@ -22,6 +22,4 @@ public class Reply {
 	private String replyStatus;
 
 	private String writerNickname;
-	
-	private String writerTier;
 }

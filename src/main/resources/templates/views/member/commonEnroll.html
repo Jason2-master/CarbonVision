@@ -291,18 +291,21 @@
 					body: new URLSearchParams({email:fullEmail})
 				})
 				.then(res => res.text())
-				.then(data => {
+				.then(result => {
 
-					if(data === "1"){
+					if(result === "1"){
 						msg.innerText = '사용중인 이메일 입니다.';
 						msg.style.color = 'red';
 						verifyBox.style.display = 'none';
-					}else{
+					}else if(result === "sent"){
 						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
 						msg.style.color = 'black';
 						
 						verifyBox.style.display = 'flex';
 						verifyNum.focus();
+					}else if(result === "mailSendFail"){
+						msg.innerText = '메일발송에 실패하였습니다. 잠시 후 다시 시도해주세요';
+						msg.style.color = 'red';
 					}
 					
 				})
@@ -335,8 +338,8 @@
 					})
 			    })
 			    .then(res => res.text())
-			    .then(data => {
-			    	const status = data.trim();
+			    .then(result => {
+			    	const status = result.trim();
 
 			        if (status === 'matched') {
 			            isEmailVerified = true;
@@ -369,7 +372,7 @@
     		
     		profile.addEventListener('change', (e) => {
     		    const file = e.target.files && e.target.files[0];
-
+    		    if(!file) return;
     		    const reader = new FileReader();
     		    reader.onload = (e) => {
     		        profilePreview.src = e.target.result;
@@ -396,6 +399,8 @@
     			})
     		
     		enrollBtn.addEventListener('click', () => {
+    			
+    			
 				if(!isIdValid){
 					memberId.focus();
 					return;
@@ -434,11 +439,32 @@
     			formData.append('nickname',nickname.value.trim());
     			formData.append('email',fullEmail);
     			formData.append('phone',phone.value.trim());
-    			if(profile.files.length > 0)formData.append('profile',profile.files[0]);
-    			
+    			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			for(const agree of agreeItems){
-					
+					formData.append(agree.id,agree.checked ? 'Y' : 'N');
     			}
+    			
+    			enrollBtn.disabled = true;
+    			
+    			fetch('/rest/member/enroll',{
+					method:'post',
+					body: formData
+    			})
+    			.then(res => res.text())
+    			.then(result =>{
+					if(result === 'success'){
+						location.href = '/home';
+					}else{
+						enrollBtn.disabled = false;
+						alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+					}
+    			})
+    			.catch(err => {
+    				console.log(err)
+    				enrollBtn.disabled = false;
+    				alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+    			})
+    			
     		});
     	
     	

@@ -2,34 +2,6 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.carbonvision.board.mapper.BoardMapper">
 
-	<sql id="memberTierJoin">
-		LEFT JOIN (
-			SELECT M2.MEMBER_NO,
-			       CASE
-			           WHEN M2.MEMBER_ROLE = 'ADMIN' THEN 'ADMIN'
-			           WHEN NVL(P2.TOTAL_POINT, 0) &lt;= 0 THEN 'SEED'
-			           WHEN P2.PCT &lt;= 1 THEN 'MASTER'
-			           WHEN P2.PCT &lt;= 5 THEN 'FOREST'
-			           WHEN P2.PCT &lt;= 15 THEN 'TREE'
-			           WHEN P2.PCT &lt;= 30 THEN 'FLOWER'
-			           WHEN P2.PCT &lt;= 50 THEN 'SPROUT'
-			           ELSE 'SEED'
-			       END AS WRITER_TIER
-			  FROM MEMBER M2
-			  LEFT JOIN (
-			      SELECT M3.MEMBER_NO,
-			             SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) AS TOTAL_POINT,
-			             PERCENT_RANK() OVER (ORDER BY SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) DESC) * 100 AS PCT
-			        FROM MEMBER M3
-			        JOIN POINT_HISTORY PH ON M3.MEMBER_NO = PH.MEMBER_NO
-			       WHERE M3.MEMBER_STATUS = 'Y'
-			         AND M3.MEMBER_ROLE = 'USER'
-			       GROUP BY M3.MEMBER_NO
-			      HAVING SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) &gt; 0
-			  ) P2 ON M2.MEMBER_NO = P2.MEMBER_NO
-		) T ON (M.MEMBER_NO = T.MEMBER_NO)
-	</sql>
-
 	<select id="selectBoardCount" resultType="_int">
 		SELECT COUNT(*)
 		  FROM BOARD B
@@ -67,11 +39,9 @@
 				       B.ALLOW_COMMENT,
 				       B.CATEGORY_NO,
 				       M.NICKNAME AS WRITER_NICKNAME,
-				       T.WRITER_TIER,
 				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
-				  <include refid="memberTierJoin"/>
 				 WHERE B.BOARD_STATUS = 'Y'
 				<if test="categoryNo != null and categoryNo != 0">
 				   AND B.CATEGORY_NO = #{categoryNo}
@@ -119,11 +89,9 @@
 			       B.ALLOW_COMMENT,
 			       B.CATEGORY_NO,
 			       M.NICKNAME AS WRITER_NICKNAME,
-			       T.WRITER_TIER,
 			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 			  FROM BOARD B
 			  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
-			  <include refid="memberTierJoin"/>
 			 WHERE B.BOARD_STATUS = 'Y'
 			   AND B.IS_NOTICE = 'N'
 			   AND B.CREATED_AT &gt;= SYSDATE - 7
@@ -166,11 +134,9 @@
 		       B.ALLOW_COMMENT,
 		       B.CATEGORY_NO,
 		       M.NICKNAME AS WRITER_NICKNAME,
-		       T.WRITER_TIER,
 		       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 		  FROM BOARD B
 		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
-		  <include refid="memberTierJoin"/>
 		 WHERE B.BOARD_NO = #{boardNo}
 		   AND B.BOARD_STATUS = 'Y'
 	</select>
@@ -207,11 +173,9 @@
 		       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
 		       R.UPDATE_AT,
 		       R.REPLY_STATUS,
-		       M.NICKNAME AS WRITER_NICKNAME,
-		       T.WRITER_TIER
+		       M.NICKNAME AS WRITER_NICKNAME
 		  FROM REPLY R
 		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
-		  <include refid="memberTierJoin"/>
 		 WHERE R.BOARD_NO = #{boardNo}
 		   AND R.REPLY_STATUS = 'Y'
 		 ORDER BY R.REPLY_NO ASC
@@ -339,8 +303,8 @@
 		   AND REF_NO = #{boardNo}
 		   AND FILE_STATUS = 'Y'
 	</update>
-
-	<select id="checkBoardScrap" resultType="_int">
+	
+		<select id="checkBoardScrap" resultType="_int">
 		SELECT COUNT(*)
 		  FROM SCRAP
 		 WHERE BOARD_NO = #{boardNo}
@@ -369,18 +333,16 @@
 			TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
 			B.BOARD_STATUS,
 			M.NICKNAME AS WRITER_NICKNAME,
-			T.WRITER_TIER,
 			(SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 		  FROM SCRAP S
 		  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
 		  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
-		  <include refid="memberTierJoin"/>
 		 WHERE S.MEMBER_NO = #{memberNo}
 		   AND B.BOARD_STATUS = 'Y'
 		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
 	</select>
 
-	<select id="checkReport" resultType="_int">
+		<select id="checkReport" resultType="_int">
 		SELECT COUNT(*)
 		  FROM REPORT
 		 WHERE MEMBER_NO = #{memberNo}

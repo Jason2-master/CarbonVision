@@ -2,22 +2,28 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>개인 챌린지 수정</title>
+    <title>개인 챌린지 변경</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
-        .container { width: 500px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
+        .container { width: 600px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
         h2 { text-align: center; margin-bottom: 30px; }
         .form-group { margin-bottom: 18px; }
         label { display: block; margin-bottom: 7px; font-weight: bold; }
-        input, select { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
-        button { width: 100%; padding: 12px; background-color: #4b9b70; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+        th { background-color: #e8f3ed; }
+        button { padding: 7px 16px; background-color: #4b9b70; color: white; border: none; border-radius: 5px; cursor: pointer; }
         .cancel { display: block; margin-top: 15px; text-align: center; color: #555; text-decoration: none; }
         .error-message { color: #d93025; margin-bottom: 15px; text-align: center; font-size: 14px; }
+        .current { text-align: center; margin-bottom: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>개인 챌린지 수정</h2>
+        <h2>개인 챌린지 변경</h2>
+
+        <p class="current" th:text="|현재 챌린지: ${challenge.challengeName}|"></p>
 
         <p class="error-message"
            th:if="${errorMessage != null}"
@@ -31,49 +37,33 @@
                    th:value="${challenge.personalChallengeNo}">
 
             <div class="form-group">
-                <label>챌린지 이름</label>
-                <input type="text" name="challengeName"
-                       th:value="${challenge.challengeName}" required>
+                <label>도전할 달</label>
+                <input type="month" name="month" th:value="${month}" th:min="${thisMonth}" required>
             </div>
 
-            <div class="form-group">
-                <label>목표 수치</label>
-                <input type="number" name="targetValue"
-                       step="0.01" min="0"
-                       th:value="${challenge.targetValue}" required>
-            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>챌린지</th>
+                        <th>난이도</th>
+                        <th>성공 포인트</th>
+                        <th>변경</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="preset : ${presetList}">
+                        <td th:text="${preset.challengeName}"></td>
+                        <td th:text="${preset.difficulty}"></td>
+                        <td th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></td>
+                        <td>
+                            <button type="submit" name="preset"
+                                    th:value="|${preset.energyTypeNo}_${preset.targetValue}|">선택</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-            <div class="form-group">
-                <label>목표 단위</label>
-                <input type="text" name="targetUnit" value="%" readonly>
-            </div>
-
-            <div class="form-group">
-                <label>시작일</label>
-                <input type="date" name="startDate"
-                       th:value="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}" required>
-            </div>
-
-            <div class="form-group">
-                <label>종료일</label>
-                <input type="date" name="endDate"
-                       th:value="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}" required>
-            </div>
-
-            <div class="form-group">
-                <label>에너지 종류</label>
-                <select name="energyTypeNo" required>
-                    <option value="">에너지 종류를 선택하세요</option>
-                    <option th:each="energy : ${energyTypeList}"
-                            th:value="${energy.energyTypeNo}"
-                            th:text="${energy.energyName}"
-                            th:selected="${energy.energyTypeNo == challenge.energyTypeNo}">
-                    </option>
-                </select>
-            </div>
-
-            <button type="submit">수정 완료</button>
-            <a th:href="@{/challenge/list}" class="cancel">목록으로 돌아가기</a>
+            <a th:href="@{/challenge/my}" class="cancel">나의 챌린지로 돌아가기</a>
 
         </form>
     </div>
