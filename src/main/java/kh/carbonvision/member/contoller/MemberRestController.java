@@ -38,12 +38,10 @@ public class MemberRestController {
 	@PostMapping("logIn")
 	public String logIn(@ModelAttribute Member m,HttpSession session) {
 		Member loginUser = mService.logIn(m);
-		System.out.println(bcrypt.matches(m.getMemberPwd(), loginUser.getMemberPwd()));
-		System.out.println(bcrypt.encode(m.getMemberPwd()) );
-		System.out.println(loginUser.getMemberPwd());
 		if(loginUser != null && bcrypt.matches(m.getMemberPwd(), loginUser.getMemberPwd())) {
 			loginUser.setMemberPwd(null);
 			session.setAttribute("loginUser", loginUser);
+			session.setMaxInactiveInterval(60*60);
 			return "success";
 		}else {
 			return "fail";

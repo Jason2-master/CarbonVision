@@ -488,7 +488,7 @@
 			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
 			.then(res=> res.json())
 			.then(data => {
-				if(data == 1){
+				if(data > 0){
 					resultSpan.innerText = '이미 사용 중입니다.';
 					resultSpan.style.color = 'red';
 					setValidState(false);
