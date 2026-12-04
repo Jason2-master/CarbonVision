@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공지사항 | CarbonVision</title>
+
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+	background: #f6faf7;
+	color: #333;
+}
+
+header {
+	background: white;
+	padding: 18px 6%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.logo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: bold;
+	font-size: 20px;
+	color: #218653;
+	text-decoration: none;
+}
+
+.logo span {
+	background: #218653;
+	color: white;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+}
+
+nav {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+nav a {
+	text-decoration: none;
+	color: #555;
+	font-weight: 500;
+	font-size: 14px;
+}
+
+nav a:hover {
+	color: #218653;
+}
+
+.login-btn {
+	background: #218653;
+	color: white !important;
+	padding: 8px 18px;
+	border-radius: 20px;
+}
+
+.container {
+	max-width: 1100px;
+	margin: 60px auto;
+	padding: 0 20px;
+}
+
+.page-title {
+	text-align: center;
+	margin-bottom: 40px;
+}
+
+.page-title h1 {
+	color: #218653;
+	font-size: 32px;
+	margin-bottom: 12px;
+}
+
+.page-title p {
+	color: #777;
+	font-size: 15px;
+}
+
+.notice-card {
+	background: white;
+	border: 1px solid #e5eee8;
+	border-radius: 16px;
+	padding: 30px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.notice-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.notice-table th {
+	padding: 16px;
+	background: #eaf6ee;
+	color: #218653;
+	border-bottom: 2px solid #d5ede0;
+}
+
+.notice-table td {
+	padding: 18px 12px;
+	text-align: center;
+	border-bottom: 1px solid #edf2ee;
+	font-size: 14px;
+}
+
+.notice-table td.title-cell {
+	text-align: left;
+}
+
+.notice-table a {
+	color: #333;
+	text-decoration: none;
+}
+
+.notice-table a:hover {
+	color: #218653;
+	text-decoration: underline;
+}
+
+.empty-message {
+	text-align: center;
+	padding: 55px 0;
+	color: #999;
+}
+
+.bottom-area {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 25px;
+}
+
+.btn {
+	display: inline-block;
+	background: #218653;
+	color: white;
+	padding: 12px 22px;
+	border-radius: 8px;
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.btn:hover {
+	background: #176b41;
+}
+
+@media ( max-width : 600px) {
+	.container {
+		margin: 35px auto;
+	}
+	.notice-card {
+		padding: 15px;
+	}
+	.notice-table th, .notice-table td {
+		padding: 12px 6px;
+		font-size: 12px;
+	}
+}
+</style>
+</head>
+
+<body>
+	<header>
+		<a th:href="@{/home}" class="logo"> <span>C</span> CarbonVision
+		</a>
+		<nav>
+			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> <a
+				th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지
+				참여하기</a> <a th:href="@{/notice/list}"
+				style="color: #218653; font-weight: bold;"> 공지사항 </a> <a
+				th:href="@{/inquiry}">주요 문의</a> <a th:href="@{/support}">고객센터</a> <a
+				th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
+				class="login-btn"> 로그인 &gt; </a> <a
+				th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
+				class="login-btn"> 마이페이지 </a> <a
+				th:if="${session.loginUser != null}" th:href="@{/member/logout}"
+				class="login-btn" style="background: #d9534f !important;"> 로그아웃
+			</a>
+		</nav>
+	</header>
+	<div class="container">
+		<div class="page-title">
+			<h1>📢 공지사항</h1>
+			<p>CarbonVision의 새로운 소식과 주요 안내사항을 확인하세요.</p>
+		</div>
+		<div class="notice-card">
+			<table class="notice-table">
+				<thead>
+					<tr>
+						<th width="12%">번호</th>
+						<th>제목</th>
+						<th width="18%">작성일</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="notice : ${noticeList}">
+						<td th:text="${notice.noticeNo}">1</td>
+						<td class="title-cell"><a
+							th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
+							th:text="${notice.title}"> 공지사항 제목 </a></td>
+						<td
+							th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
+							2026-12-04</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(noticeList)}">
+						<td colspan="3" class="empty-message">등록된 공지사항이 없습니다.</td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="bottom-area">
+				<a th:href="@{/home}" class="btn">← 메인으로</a> <a
+					th:if="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}"
+					th:href="@{/notice/write}" class="btn"> 공지사항 작성 </a>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>
