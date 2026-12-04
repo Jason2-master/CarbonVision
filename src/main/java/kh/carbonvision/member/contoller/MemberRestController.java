@@ -143,9 +143,20 @@ public class MemberRestController {
 	
 	@PostMapping("enroll")
 	public String memberEnroll(@RequestParam(value ="originProfile", required=false) MultipartFile profile,
+								@RequestParam(value = "kakaoProfileUrl", required=false) String kakaoProfile,
 								@ModelAttribute Member m, @ModelAttribute MemberAgreement ma,
 								HttpSession session) {
 		
+		boolean isKakao = "KAKAO".equals(m.getJoinPath());
+		
+		if(isKakao) {
+			Member kakaoTemp = (Member) session.getAttribute("kakaoTempUser");
+			m.setMemberId(kakaoTemp.getMemberId());
+			m.setEmail(kakaoTemp.getEmail());
+			m.setMemberPwd(null);
+		}else {
+			m.setMemberPwd(bcrypt.encode(m.getMemberPwd()));
+		}
 		
 		if(m.getName()!=null&&m.getName().isBlank()) {
 			m.setName(null);
@@ -153,11 +164,10 @@ public class MemberRestController {
 		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
 			m.setPhone(null);
 		}
-		m.setJoinPath("LOCAL");
-		
+		String originalFileName = null;
 		String renameProfile = null;
 		File saveFile = null;
-		if(profile != null && !profile.isEmpty()) {
+		if(profile != null && !profile.isEmpty() || isKakao && kakaoProfile !=null && !kakaoProfile.isBlank() ) {
 			String savePath = "C:\\profiles";
 			File folder = new File(savePath);
 			if(!folder.exists()) {
@@ -165,7 +175,7 @@ public class MemberRestController {
 			}
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 			int ranNum = (int)(Math.random()*100000);
-			String originalFileName = profile.getOriginalFilename();
+			originalFileName = (profile.getOriginalFilename()) != null ? profile.getOriginalFilename() : kakaoProfile;
 			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
 			saveFile = new File(folder,renameProfile);
 			try {
@@ -176,17 +186,17 @@ public class MemberRestController {
 			}
 		}
 		m.setProfile(renameProfile);
-		String encPwd = bcrypt.encode(m.getMemberPwd());
-		m.setMemberPwd(encPwd);
 		
-		System.out.println(m);
-		System.out.println(ma);
 		
 		try {
 		    int result = mService.insertMember(m, ma);
 		    if (result > 1) {
-	            session.removeAttribute("targetEmail");
-	            session.removeAttribute("expireAt");
+		    	if(isKakao) {
+		    		session.removeAttribute("kakaoTempUser");
+		    	}else {
+		    		session.removeAttribute("targetEmail");
+		    		session.removeAttribute("expireAt");
+		    	}
 		        return "success";
 		    }
 		} catch (Exception e) {

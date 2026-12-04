@@ -44,7 +44,7 @@
 		<selectKey keyProperty="memberNo" order="BEFORE" resultType="int">
 			select SEQ_MEMBER_NO.nextval from dual
 		</selectKey>
-		insert into member values(#{memberNo},#{joinPath},#{memberId},#{memberPwd},#{name, jdbcType=VARCHAR},#{nickname},#{email},
+		insert into member values(#{memberNo},#{joinPath},#{memberId},#{memberPwd, jdbcType=VARCHAR},#{name, jdbcType=VARCHAR},#{nickname},#{email},
 									#{phone, jdbcType=VARCHAR},sysdate,default,#{profile, jdbcType=VARCHAR},NULL,default)
 	</insert>
 	

@@ -177,7 +177,7 @@
 			
             <div class="btn-group">
                 <button type="button" id="enrollBtn">가입하기</button>
-                <button type="button" id="cancelBtn" onclick="location.href='/'">취소</button>
+                <button type="button" id="cancelBtn" onclick="location.href='/home'">취소</button>
             </div>
         </form>
         
@@ -439,6 +439,7 @@
     			formData.append('nickname',nickname.value.trim());
     			formData.append('email',fullEmail);
     			formData.append('phone',phone.value.trim());
+    			formData.append('joinPath','LOCAL')
     			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			for(const agree of agreeItems){
 					formData.append(agree.id,agree.checked ? 'Y' : 'N');
