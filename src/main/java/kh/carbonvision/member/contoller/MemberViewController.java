@@ -1,18 +1,27 @@
 package kh.carbonvision.member.contoller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("/member")
 public class MemberViewController {
-
+	
+	@Value("${kakao.client-id}")
+	private String clientId;
+	
+	@Value("${kakao.redirect-uri}")
+	private String redirectUri;
+	
 	@GetMapping("logIn")
-	public String logInPage() {
-		return "logIn";
+	public String logInPage(HttpServletRequest request, HttpSession session) {
+	    saveBeforeUrl(request, session);
+	    return "logIn";
 	}
 	
 	@GetMapping("logout")
@@ -22,13 +31,25 @@ public class MemberViewController {
 	}
 	
 	@GetMapping("enroll")
-	public String enroll() {
-		return "enrollSelect";
+	public String enroll(HttpServletRequest request, HttpSession session) {
+	    saveBeforeUrl(request, session);
+	    return "enrollSelect";
 	}
 	
 	@GetMapping("commonEnroll")
 	public String commonEnroll() {
 		return "commonEnroll";
+	}
+	
+	@GetMapping("kakaoAuth")
+	public String kakaoAuth() {
+		String kakaoAuthUrl = "https://kauth.kakao.com/oauth/authorize"
+							+"?client_id="+clientId
+							+"&redirect_uri=" + redirectUri
+							+"&response_type=code"
+							+"&prompt=login";
+		
+		return "redirect:"+ kakaoAuthUrl;
 	}
 	
 	@GetMapping("myPage")
@@ -39,5 +60,15 @@ public class MemberViewController {
 	@GetMapping("withdraw")
 	public String withdraw() {
 		return "withdraw";
+	}
+	
+	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {
+	    String referer = request.getHeader("Referer");
+	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
+
+	    // 우리 사이트 내부 주소이면서, 회원 관련 페이지(/member/...)가 아닐 때만 저장
+	    if (referer != null && referer.startsWith(origin) && !referer.contains("/member/")) {
+	        session.setAttribute("beforeURL", referer);
+	    }
 	}
 }
