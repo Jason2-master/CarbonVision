@@ -11,6 +11,7 @@ import kh.carbonvision.ranking.model.Ranking;
 import kh.carbonvision.ranking.service.RankingService;
 import kh.carbonvision.notice.Notice;
 import kh.carbonvision.notice.NoticeService;
+import kh.carbonvision.carbonstats.CarbonStatsService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -20,6 +21,7 @@ public class HomeController {
 	private final MemberService memberService;
 	private final RankingService rankingService;
 	private final NoticeService noticeService;
+	private final CarbonStatsService carbonStatsService;
 	@GetMapping("/bill-analysis")
 	public String billAnalysisPage() {
 		return "views/billanalysis/BillAnalysis";
@@ -41,6 +43,7 @@ public class HomeController {
 			noticeList = new ArrayList<>(noticeList.subList(0, 5));
 		}
 		model.addAttribute("noticeList", noticeList);
+		model.addAttribute("carbonStats", carbonStatsService.getMonthlySummary());
 		return "views/home";
 	}
 }
