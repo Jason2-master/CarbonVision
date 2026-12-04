@@ -24,4 +24,9 @@ public class Reply {
 	private String writerNickname;
 	
 	private String writerTier;
+	
+	private String boardTitle;
+	private String boardStatus;
+	private String allowComment;
 }
+

@@ -485,4 +485,76 @@
 		   AND REF_NO = #{boardNo}
 	</update>
 	
+		<sql id="adminReplyWhere">
+		<where>
+			<if test='status == "Y" or status == "N"'>
+				AND R.REPLY_STATUS = #{status}
+			</if>
+			<if test='allowComment == "Y" or allowComment == "N"'>
+				AND B.ALLOW_COMMENT = #{allowComment}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				<choose>
+					<when test="condition == 'content'">
+						AND R.REPLY_CONTENT LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'writer'">
+						AND M.NICKNAME LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'boardTitle'">
+						AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+					</when>
+				</choose>
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminReplyCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPLY R
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		<include refid="adminReplyWhere"/>
+	</select>
+
+	<select id="selectAdminReplyList" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT R.REPLY_NO,
+				       R.BOARD_NO,
+				       R.MEMBER_NO,
+				       R.REPLY_CONTENT,
+				       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       R.UPDATE_AT,
+				       R.REPLY_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       B.BOARD_TITLE,
+				       B.BOARD_STATUS,
+				       B.ALLOW_COMMENT
+				  FROM REPLY R
+				  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+				  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+				  <include refid="memberTierJoin"/>
+				<include refid="adminReplyWhere"/>
+				 ORDER BY R.REPLY_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="updateReplyStatus">
+		UPDATE REPLY
+		   SET REPLY_STATUS = #{replyStatus},
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+	</update>
+
+	<update id="updateBoardAllowComment">
+		UPDATE BOARD
+		   SET ALLOW_COMMENT = #{allowComment},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+	
 </mapper>
