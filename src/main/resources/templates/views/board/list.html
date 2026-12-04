@@ -17,11 +17,13 @@
 	.board-sort { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
 	.board-sort a { text-decoration: none; }
 	.board-sort a.active { font-weight: bold; }
-	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
 	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
 	.board-table th { border-top: 1px solid; }
-	.board-table td.title { padding: 0; text-align: left; }
-	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
+	.board-table td.title { padding: 0 10px; text-align: left; }
+	.board-table td.title .title-wrap { display: flex; align-items: center; gap: 6px; padding: 12px 0; min-width: 0; }
+	.board-table td.title a.title-link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; min-width: 0; }
+	.board-table td.title .reply-count { flex-shrink: 0; font-size: 12px; font-weight: 600; color: #059669; }
 	.board-table td.writer-cell { white-space: nowrap; }
 	.board-table tr.notice-row { background-color: #fff8e6; font-weight: bold; }
 	.board-empty { padding: 40px 0; }
@@ -91,11 +93,18 @@
 						<span th:case="*" th:text="${best.categoryNo}">기타</span>
 					</td>
 					<td class="title">
-						<a th:href="@{/board/detail(boardNo=${best.boardNo})}" th:text="${best.boardTitle}">제목</a>
+						<div class="title-wrap">
+							<a class="title-link"
+							   th:href="@{/board/detail(boardNo=${best.boardNo})}"
+							   th:text="${best.boardTitle}"
+							   th:title="${best.boardTitle}">제목</a>
+							<span class="reply-count" th:if="${best.replyCount > 0}" th:text="|[${best.replyCount}]|">[0]</span>
+						</div>
 					</td>
 					<td class="writer-cell">
 						<span th:text="${best.writerNickname}">작성자</span>
 						<th:block th:switch="${best.writerTier}">
+							<th:block th:case="'BANNED'"></th:block>
 							<span th:case="'MASTER'" class="tier-badge tier-MASTER">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
 								에코 마스터
@@ -171,14 +180,20 @@
 					<span th:case="*" th:text="${b.categoryNo}">기타</span>
 				</td>
 				<td class="title">
-					<a th:href="@{/board/detail(boardNo=${b.boardNo})}">
-						<span th:if="${b.isNotice == 'Y'}">[공지]</span>
-						<span th:text="${b.boardTitle}">제목</span>
-					</a>
+					<div class="title-wrap">
+						<a class="title-link"
+						   th:href="@{/board/detail(boardNo=${b.boardNo})}"
+						   th:title="${b.isNotice == 'Y' ? '[공지] ' + b.boardTitle : b.boardTitle}">
+							<span th:if="${b.isNotice == 'Y'}">[공지]</span>
+							<span th:text="${b.boardTitle}">제목</span>
+						</a>
+						<span class="reply-count" th:if="${b.replyCount > 0}" th:text="|[${b.replyCount}]|">[0]</span>
+					</div>
 				</td>
 				<td class="writer-cell">
 					<span th:text="${b.writerNickname}">작성자</span>
 					<th:block th:switch="${b.writerTier}">
+						<th:block th:case="'BANNED'"></th:block>
 						<span th:case="'MASTER'" class="tier-badge tier-MASTER">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
 							에코 마스터
@@ -217,22 +232,26 @@
 	</table>
 
 	<div class="board-footer">
-			<a th:if="${isAdmin}" th:href="@{/board/admin}" class="btn-write">게시물·공지 관리</a>
-			<a th:href="@{/board/scrap}" class="btn-write">내 스크랩</a>
-			<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
+		<a th:if="${isAdmin}" th:href="@{/board/admin}" class="btn-write">게시물·공지 관리</a>
+		<a th:href="@{/board/scrap}" class="btn-write">내 스크랩</a>
+		<a th:href="@{/board/write}" class="btn-write">글쓰기</a>
 	</div>
 
 	<div class="board-pagination" th:if="${maxPage > 0}">
 		<a th:if="${currentPage > 1}"
-			  th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">이전</a>
+		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">이전</a>
 
 		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
-			th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
-			th:text="${p}"
-			th:classappend="${p == currentPage} ? 'active'">1</a>
+		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
 
 		<a th:if="${currentPage < maxPage}"
-			th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">다음</a>
+		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">다음</a>
 	</div>
+
+	<script th:if="${sanctionMsg}" th:inline="javascript">
+		alert(/*[[${sanctionMsg}]]*/ '');
+	</script>
 </body>
 </html>

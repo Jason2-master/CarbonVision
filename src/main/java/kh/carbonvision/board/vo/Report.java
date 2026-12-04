@@ -12,5 +12,12 @@ public class Report {
 	private String targetType;
 	private long targetNo;
 	private String createdAt;
+	
+	private String reporterNickname;
+	private int targetMemberNo;
+	private String targetNickname;
+	private String targetContent;
+	private String targetStatus;
+	private long boardNoForLink;
 }
 
