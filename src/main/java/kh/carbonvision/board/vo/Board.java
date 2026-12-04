@@ -29,4 +29,6 @@ public class Board {
 	private String writerTier;
 	
 	private int likeCount;
+	
+	private int replyCount;
 }

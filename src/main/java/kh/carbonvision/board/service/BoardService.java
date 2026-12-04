@@ -10,6 +10,7 @@ import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
 import kh.carbonvision.board.vo.Report;
+import kh.carbonvision.board.vo.Sanction;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -223,5 +224,62 @@ public class BoardService {
 
 	public int updateBoardAllowComment(long boardNo, String allowComment) {
 		return bMapper.updateBoardAllowComment(boardNo, allowComment);
+	}
+	
+	public Sanction selectActiveSanction(int memberNo) {
+		return bMapper.selectActiveSanction(memberNo);
+	}
+
+	public int selectAdminReportCount(String status, String targetType, String condition, String keyword) {
+		return bMapper.selectAdminReportCount(status, targetType, condition, keyword);
+	}
+
+	public List<Report> selectAdminReportList(String status, String targetType, String condition, String keyword, int startRow, int endRow) {
+		return bMapper.selectAdminReportList(status, targetType, condition, keyword, startRow, endRow);
+	}
+
+	public int selectAdminSanctionCount(String sanctionType, String keyword) {
+		return bMapper.selectAdminSanctionCount(sanctionType, keyword);
+	}
+
+	public List<Sanction> selectAdminSanctionList(String sanctionType, String keyword, int startRow, int endRow) {
+		return bMapper.selectAdminSanctionList(sanctionType, keyword, startRow, endRow);
+	}
+
+	@Transactional
+	public boolean processReport(long reportNo, String reportStatus, boolean hideTarget, String sanctionType, String sanctionReason, Integer days) {
+		Report report = bMapper.selectReportDetail(reportNo);
+		if (report == null) return false;
+
+		bMapper.updateReportStatus(reportNo, reportStatus);
+
+		if (hideTarget) {
+			if ("BOARD".equals(report.getTargetType())) {
+				bMapper.updateBoardStatus(report.getTargetNo(), "N");
+				bMapper.updateBoardAttachmentsStatus(report.getTargetNo(), "N");
+			} else if ("REPLY".equals(report.getTargetType())) {
+				bMapper.updateReplyStatus(report.getTargetNo(), "N");
+			}
+		}
+
+		if (sanctionType != null && !"NONE".equals(sanctionType) && report.getTargetMemberNo() > 0) {
+			String reason = (sanctionReason == null || sanctionReason.isBlank()) ? report.getReportReason() : sanctionReason.trim();
+			Integer suspendDays = "정지".equals(sanctionType) ? (days != null && days > 0 ? days : 7) : null;
+			bMapper.insertSanction(reportNo, report.getTargetMemberNo(), sanctionType, reason, suspendDays);
+
+			if ("정지".equals(sanctionType)) {
+				bMapper.updateMemberSuspendEndDate(report.getTargetMemberNo(), suspendDays, false);
+			} else if ("영구 차단".equals(sanctionType)) {
+				bMapper.updateMemberSuspendEndDate(report.getTargetMemberNo(), null, true);
+			}
+		}
+		return true;
+	}
+
+	@Transactional
+	public boolean releaseSanction(long sanctionNo, int memberNo) {
+		int r1 = bMapper.releaseSanction(sanctionNo);
+		bMapper.clearMemberSuspendEndDate(memberNo);
+		return r1 > 0;
 	}
 }

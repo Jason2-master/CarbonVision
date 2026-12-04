@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>관리자 · 신고처리 및 회원 제재</title>
+<style>
+	body { max-width: 1180px; margin: 40px auto; padding: 0 20px; }
+	.admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid; padding-bottom: 12px; }
+	.admin-header-actions { display: flex; gap: 8px; }
+	.btn { display: inline-block; padding: 7px 13px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; font-size: 13px; }
+	.btn-sm { padding: 4px 9px; font-size: 12px; }
+	.btn-danger { color: #b91c1c; border-color: #fca5a5; }
+	.btn-restore { color: #15803d; border-color: #86efac; }
+	.admin-tabs { display: flex; gap: 8px; margin: 16px 0 8px; }
+	.admin-tabs a { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.admin-tabs a.active { font-weight: bold; background: #f3f4f6; }
+	.admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+	.admin-filters, .admin-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	.admin-filters select, .admin-search select, .admin-search input { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.board-table { width: 100%; border-collapse: collapse; }
+	.board-table th, .board-table td { padding: 10px 8px; border-bottom: 1px solid; text-align: center; font-size: 14px; }
+	.board-table th { border-top: 1px solid; }
+	.board-table td.left { text-align: left; }
+	.board-table td.left a { text-decoration: none; }
+	.status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; }
+	.st-PENDING { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+	.st-RESOLVED { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+	.st-REJECTED { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
+	.st-BAN { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+	.board-empty { padding: 40px 0; }
+	.board-pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 20px; }
+	.board-pagination a { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination a.active { font-weight: bold; }
+	.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 1000; }
+	.modal-backdrop.open { display: flex; }
+	.modal-box { background: #fff; padding: 22px; border-radius: 8px; width: 420px; max-width: 92vw; border: 1px solid #d1d5db; }
+	.modal-box h3 { margin: 0 0 12px; }
+	.modal-row { margin-bottom: 12px; font-size: 14px; }
+	.modal-row label { display: block; font-weight: 600; margin-bottom: 4px; }
+	.modal-row select, .modal-row textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+	.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+</style>
+</head>
+<body>
+	<div class="admin-header">
+		<h1>신고처리 · 회원 제재 관리</h1>
+		<div class="admin-header-actions">
+			<a th:href="@{/board/admin}" class="btn">게시물·공지 관리</a>
+			<a th:href="@{/board/admin/report}" class="btn">신고·제재 관리</a>
+			<a th:href="@{/board/list}" class="btn">게시판으로</a>
+		</div>
+	</div>
+
+	<div class="admin-tabs">
+		<a th:href="@{/board/admin/report(tab='report')}" th:classappend="${tab == 'report'} ? 'active'">신고 내역</a>
+		<a th:href="@{/board/admin/report(tab='sanction')}" th:classappend="${tab == 'sanction'} ? 'active'">회원 제재 이력</a>
+	</div>
+
+	<th:block th:if="${tab == 'report'}">
+		<form class="admin-toolbar" th:action="@{/board/admin/report}" method="get">
+			<input type="hidden" name="tab" value="report">
+			<div class="admin-filters">
+				<select name="status" onchange="this.form.submit()">
+					<option value="ALL" th:selected="${status == 'ALL'}">처리상태: 전체</option>
+					<option value="PENDING" th:selected="${status == 'PENDING'}">대기중</option>
+					<option value="RESOLVED" th:selected="${status == 'RESOLVED'}">처리완료</option>
+					<option value="REJECTED" th:selected="${status == 'REJECTED'}">반려</option>
+				</select>
+				<select name="targetType" onchange="this.form.submit()">
+					<option value="ALL" th:selected="${targetType == 'ALL'}">대상: 전체</option>
+					<option value="BOARD" th:selected="${targetType == 'BOARD'}">게시글</option>
+					<option value="REPLY" th:selected="${targetType == 'REPLY'}">댓글</option>
+				</select>
+			</div>
+			<div class="admin-search">
+				<select name="condition">
+					<option value="targetWriter" th:selected="${condition == 'targetWriter'}">피신고자</option>
+					<option value="reporter" th:selected="${condition == 'reporter'}">신고자</option>
+					<option value="reason" th:selected="${condition == 'reason'}">신고사유</option>
+				</select>
+				<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+				<button type="submit" class="btn">검색</button>
+			</div>
+		</form>
+
+		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>건</div>
+
+		<table class="board-table">
+			<thead>
+				<tr>
+					<th style="width: 55px;">번호</th>
+					<th style="width: 75px;">상태</th>
+					<th style="width: 70px;">구분</th>
+					<th style="width: 110px;">피신고자</th>
+					<th>대상 내용</th>
+					<th style="width: 120px;">신고사유</th>
+					<th style="width: 100px;">신고자</th>
+					<th style="width: 125px;">신고일</th>
+					<th style="width: 90px;">관리</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:if="${#lists.isEmpty(reportList)}">
+					<td colspan="9" class="board-empty">신고 내역이 없습니다.</td>
+				</tr>
+				<tr th:each="rp : ${reportList}">
+					<td th:text="${rp.reportNo}">1</td>
+					<td>
+						<span th:if="${rp.reportStatus == 'PENDING'}" class="status-pill st-PENDING">대기중</span>
+						<span th:if="${rp.reportStatus == 'RESOLVED'}" class="status-pill st-RESOLVED">처리완료</span>
+						<span th:if="${rp.reportStatus == 'REJECTED'}" class="status-pill st-REJECTED">반려</span>
+					</td>
+					<td th:text="${rp.targetType == 'BOARD' ? '게시글' : '댓글'}">게시글</td>
+					<td th:text="${rp.targetNickname}">피신고자</td>
+					<td class="left">
+						<a th:if="${rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink})}" th:text="${rp.targetContent}">대상 내용</a>
+						<span th:if="${rp.boardNoForLink == 0}" th:text="${rp.targetContent}">대상 내용</span>
+					</td>
+					<td th:text="${rp.reportReason}" th:title="${rp.reportContent}">사유</td>
+					<td th:text="${rp.reporterNickname}">신고자</td>
+					<td th:text="${rp.createdAt}">2026-12-04</td>
+					<td>
+						<button type="button" class="btn btn-sm btn-danger"
+						        th:data-report-no="${rp.reportNo}"
+						        th:data-target-nick="${rp.targetNickname}"
+						        th:data-reason="${rp.reportReason}"
+						        onclick="openProcessModal(this)">처리</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</th:block>
+
+	<th:block th:if="${tab == 'sanction'}">
+		<form class="admin-toolbar" th:action="@{/board/admin/report}" method="get">
+			<input type="hidden" name="tab" value="sanction">
+			<div class="admin-filters">
+				<select name="sanctionType" onchange="this.form.submit()">
+					<option value="ALL" th:selected="${sanctionType == 'ALL'}">제재 종류: 전체</option>
+					<option value="경고" th:selected="${sanctionType == '경고'}">경고</option>
+					<option value="정지" th:selected="${sanctionType == '정지'}">정지</option>
+					<option value="영구 차단" th:selected="${sanctionType == '영구 차단'}">영구 차단</option>
+					<option value="해제" th:selected="${sanctionType == '해제'}">해제됨</option>
+				</select>
+			</div>
+			<div class="admin-search">
+				<input type="text" name="keyword" th:value="${keyword}" placeholder="닉네임 또는 아이디">
+				<button type="submit" class="btn">검색</button>
+			</div>
+		</form>
+
+		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>건</div>
+
+		<table class="board-table">
+			<thead>
+				<tr>
+					<th style="width: 60px;">번호</th>
+					<th style="width: 110px;">회원</th>
+					<th style="width: 90px;">제재 종류</th>
+					<th>제재 사유</th>
+					<th style="width: 130px;">시작일</th>
+					<th style="width: 130px;">종료일</th>
+					<th style="width: 85px;">상태</th>
+					<th style="width: 85px;">관리</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:if="${#lists.isEmpty(sanctionList)}">
+					<td colspan="8" class="board-empty">제재 이력이 없습니다.</td>
+				</tr>
+				<tr th:each="s : ${sanctionList}">
+					<td th:text="${s.sanctionNo}">1</td>
+					<td th:text="|${s.memberNickname}(${s.memberId})|">닉네임</td>
+					<td>
+						<span class="status-pill"
+						      th:classappend="${s.sanctionType == '영구 차단' or s.sanctionType == '정지'} ? 'st-BAN' : 'st-REJECTED'"
+						      th:text="${s.sanctionType}">정지</span>
+					</td>
+					<td class="left" th:text="${s.sanctionReason}">사유</td>
+					<td th:text="${s.startAt}">2026-12-04</td>
+					<td th:text="${s.endAt != null ? s.endAt : (s.sanctionType == '영구 차단' ? '영구' : '-')}">-</td>
+					<td>
+						<span th:if="${s.active}" class="status-pill st-BAN">적용중</span>
+						<span th:if="${!s.active}" class="status-pill st-REJECTED">종료</span>
+					</td>
+					<td>
+						<button th:if="${s.active}" type="button" class="btn btn-sm btn-restore"
+						        th:data-sanction-no="${s.sanctionNo}"
+						        th:data-member-no="${s.memberNo}"
+						        onclick="releaseSanction(this)">해제</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</th:block>
+
+	<div class="board-pagination" th:if="${maxPage > 0}">
+		<a th:if="${currentPage > 1}"
+		   th:href="@{/board/admin/report(tab=${tab}, page=${currentPage - 1}, status=${status}, targetType=${targetType}, sanctionType=${sanctionType}, condition=${condition}, keyword=${keyword})}">이전</a>
+		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
+		   th:href="@{/board/admin/report(tab=${tab}, page=${p}, status=${status}, targetType=${targetType}, sanctionType=${sanctionType}, condition=${condition}, keyword=${keyword})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
+		<a th:if="${currentPage < maxPage}"
+		   th:href="@{/board/admin/report(tab=${tab}, page=${currentPage + 1}, status=${status}, targetType=${targetType}, sanctionType=${sanctionType}, condition=${condition}, keyword=${keyword})}">다음</a>
+	</div>
+
+	<div class="modal-backdrop" id="processModal">
+		<div class="modal-box">
+			<h3>신고 처리 및 회원 제재</h3>
+			<input type="hidden" id="mReportNo">
+			<div class="modal-row">피신고자: <strong id="mTargetNick"></strong></div>
+			<div class="modal-row">
+				<label>신고 처리 결과</label>
+				<select id="mReportStatus">
+					<option value="RESOLVED">처리완료 (제재/삭제)</option>
+					<option value="REJECTED">반려 (문제없음)</option>
+				</select>
+			</div>
+			<div class="modal-row">
+				<label><input type="checkbox" id="mHideTarget" checked> 신고된 게시글/댓글 삭제(숨김) 처리</label>
+			</div>
+			<div class="modal-row">
+				<label>회원 제재</label>
+				<select id="mSanctionType" onchange="toggleDays()">
+					<option value="NONE">제재 안 함</option>
+					<option value="경고">경고</option>
+					<option value="정지">기간 정지</option>
+					<option value="영구 차단">영구 차단 (티어 제외)</option>
+				</select>
+			</div>
+			<div class="modal-row" id="mDaysRow" style="display:none;">
+				<label>정지 기간</label>
+				<select id="mDays">
+					<option value="3">3일</option>
+					<option value="7" selected>7일</option>
+					<option value="30">30일</option>
+				</select>
+			</div>
+			<div class="modal-row">
+				<label>상세 사유</label>
+				<textarea id="mReason" rows="3" placeholder="제재 사유를 입력하세요"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn" onclick="closeProcessModal()">취소</button>
+				<button type="button" class="btn btn-danger" onclick="submitProcess()">적용</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function openProcessModal(btn) {
+			document.getElementById('mReportNo').value = btn.dataset.reportNo;
+			document.getElementById('mTargetNick').textContent = btn.dataset.targetNick || '-';
+			document.getElementById('mReason').value = btn.dataset.reason || '';
+			document.getElementById('mSanctionType').value = 'NONE';
+			toggleDays();
+			document.getElementById('processModal').classList.add('open');
+		}
+		function closeProcessModal() {
+			document.getElementById('processModal').classList.remove('open');
+		}
+		function toggleDays() {
+			document.getElementById('mDaysRow').style.display =
+				document.getElementById('mSanctionType').value === '정지' ? 'block' : 'none';
+		}
+		function submitProcess() {
+			const params = new URLSearchParams();
+			params.append('reportNo', document.getElementById('mReportNo').value);
+			params.append('reportStatus', document.getElementById('mReportStatus').value);
+			params.append('hideTarget', document.getElementById('mHideTarget').checked);
+			params.append('sanctionType', document.getElementById('mSanctionType').value);
+			params.append('sanctionReason', document.getElementById('mReason').value);
+			params.append('days', document.getElementById('mDays').value);
+
+			fetch('/board/admin/report/process', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: params.toString()
+			})
+			.then(r => r.json())
+			.then(d => {
+				if (!d.success) { alert(d.message || '처리에 실패했습니다.'); return; }
+				location.reload();
+			});
+		}
+		function releaseSanction(btn) {
+			if (!confirm('이 회원의 제재를 해제할까요?')) return;
+			const params = new URLSearchParams();
+			params.append('sanctionNo', btn.dataset.sanctionNo);
+			params.append('memberNo', btn.dataset.memberNo);
+
+			fetch('/board/admin/sanction/release', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: params.toString()
+			})
+			.then(r => r.json())
+			.then(d => {
+				if (!d.success) { alert(d.message || '해제에 실패했습니다.'); return; }
+				location.reload();
+			});
+		}
+	</script>
+</body>
+</html>

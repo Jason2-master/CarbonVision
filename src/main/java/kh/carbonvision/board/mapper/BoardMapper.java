@@ -9,6 +9,7 @@ import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
 import kh.carbonvision.board.vo.Report;
+import kh.carbonvision.board.vo.Sanction;
 
 @Mapper
 public interface BoardMapper {
@@ -102,4 +103,43 @@ public interface BoardMapper {
 
 		int updateReplyStatus(@Param("replyNo") long replyNo, @Param("replyStatus") String replyStatus);
 		int updateBoardAllowComment(@Param("boardNo") long boardNo, @Param("allowComment") String allowComment);
+		
+		Sanction selectActiveSanction(int memberNo);
+
+		int selectAdminReportCount(
+			@Param("status") String status,
+			@Param("targetType") String targetType,
+			@Param("condition") String condition,
+			@Param("keyword") String keyword
+		);
+
+		List<Report> selectAdminReportList(
+			@Param("status") String status,
+			@Param("targetType") String targetType,
+			@Param("condition") String condition,
+			@Param("keyword") String keyword,
+			@Param("startRow") int startRow,
+			@Param("endRow") int endRow
+		);
+
+		Report selectReportDetail(long reportNo);
+		int updateReportStatus(@Param("reportNo") long reportNo, @Param("reportStatus") String reportStatus);
+		int insertSanction(
+			@Param("reportNo") long reportNo,
+			@Param("memberNo") int memberNo,
+			@Param("sanctionType") String sanctionType,
+			@Param("sanctionReason") String sanctionReason,
+			@Param("days") Integer days
+		);
+		int updateMemberSuspendEndDate(@Param("memberNo") int memberNo, @Param("days") Integer days, @Param("permanent") boolean permanent);
+
+		int selectAdminSanctionCount(@Param("sanctionType") String sanctionType, @Param("keyword") String keyword);
+		List<Sanction> selectAdminSanctionList(
+			@Param("sanctionType") String sanctionType,
+			@Param("keyword") String keyword,
+			@Param("startRow") int startRow,
+			@Param("endRow") int endRow
+		);
+		int releaseSanction(long sanctionNo);
+		int clearMemberSuspendEndDate(int memberNo);
 }

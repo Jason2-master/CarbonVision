@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.board.service.BoardService;
@@ -35,6 +36,7 @@ import kh.carbonvision.board.vo.Attachment;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.vo.Reply;
 import kh.carbonvision.board.vo.Report;
+import kh.carbonvision.board.vo.Sanction;
 import kh.carbonvision.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
@@ -89,6 +91,16 @@ public class BoardController {
 		model.addAttribute("endPage", endPage);
 
 		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser != null && session.getAttribute("sanctionAlertShown") == null && !model.containsAttribute("sanctionMsg")) {
+			Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+			if (sanction != null) {
+				String msg = "영구 차단".equals(sanction.getSanctionType())
+						? "영구 차단된 계정입니다. (사유: " + sanction.getSanctionReason() + ")"
+						: "활동 정지된 계정입니다. (해제일: " + sanction.getEndAt() + " / 사유: " + sanction.getSanctionReason() + ")";
+				model.addAttribute("sanctionMsg", msg);
+				session.setAttribute("sanctionAlertShown", true);
+			}
+		}
 		boolean isAdmin = loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		model.addAttribute("isAdmin", isAdmin);
 
@@ -144,6 +156,16 @@ public class BoardController {
 		if (loginUser == null) {
 			Map<String, Object> res = new HashMap<>();
 			res.put("needLogin", true);
+			return res;
+		}
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			Map<String, Object> res = new HashMap<>();
+			res.put("success", false);
+			String msg = "영구 차단".equals(sanction.getSanctionType())
+					? "영구 차단된 회원은 좋아요를 누를 수 없습니다."
+					: "정지된 회원은 좋아요를 누를 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
+			res.put("message", msg);
 			return res;
 		}
 		return bService.toggleLike(boardNo, loginUser.getMemberNo());
@@ -238,6 +260,16 @@ public class BoardController {
 			return res;
 		}
 
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			res.put("success", false);
+			String msg = "영구 차단".equals(sanction.getSanctionType())
+					? "영구 차단된 회원은 댓글을 작성할 수 없습니다."
+					: "정지된 회원은 댓글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
+			res.put("message", msg);
+			return res;
+		}
+
 		Board board = bService.selectBoardOne(boardNo);
 		if (board == null || !"Y".equals(board.getAllowComment())) {
 			res.put("success", false);
@@ -323,10 +355,18 @@ public class BoardController {
 	}
 
 	@GetMapping("write")
-	public String writeForm(HttpSession session, Model model) {
+	public String writeForm(HttpSession session, Model model, RedirectAttributes ra) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
+		}
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			String msg = "영구 차단".equals(sanction.getSanctionType())
+					? "영구 차단된 회원은 게시글을 작성할 수 없습니다."
+					: "정지된 회원은 게시글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
+			ra.addFlashAttribute("sanctionMsg", msg);
+			return "redirect:/board/list";
 		}
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		model.addAttribute("isAdmin", isAdmin);
@@ -337,11 +377,20 @@ public class BoardController {
 	public String writeBoard(
 			@ModelAttribute Board board,
 			@RequestParam(value = "files", required = false) List<MultipartFile> files,
-			HttpSession session) throws IOException {
+			HttpSession session,
+			RedirectAttributes ra) throws IOException {
 
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
+		}
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			String msg = "영구 차단".equals(sanction.getSanctionType())
+					? "영구 차단된 회원은 게시글을 작성할 수 없습니다."
+					: "정지된 회원은 게시글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
+			ra.addFlashAttribute("sanctionMsg", msg);
+			return "redirect:/board/list";
 		}
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
@@ -723,6 +772,103 @@ public class BoardController {
 		int result = bService.updateBoardAllowComment(boardNo, targetAllow);
 		res.put("success", result > 0);
 		res.put("allowComment", targetAllow);
+		return res;
+	}
+
+	@GetMapping("admin/report")
+	public String adminReportList(
+			@RequestParam(value = "tab", defaultValue = "report") String tab,
+			@RequestParam(value = "status", defaultValue = "ALL") String status,
+			@RequestParam(value = "targetType", defaultValue = "ALL") String targetType,
+			@RequestParam(value = "sanctionType", defaultValue = "ALL") String sanctionType,
+			@RequestParam(value = "condition", required = false) String condition,
+			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			HttpSession session,
+			Model model) {
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			return "redirect:/board/list";
+		}
+
+		int boardLimit = 15;
+		int pageLimit = 5;
+		int totalCount = "sanction".equals(tab)
+				? bService.selectAdminSanctionCount(sanctionType, keyword)
+				: bService.selectAdminReportCount(status, targetType, condition, keyword);
+
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
+		if (page < 1) page = 1;
+		if (page > maxPage) page = maxPage;
+
+		int startRow = (page - 1) * boardLimit + 1;
+		int endRow = page * boardLimit;
+		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
+		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+		if ("sanction".equals(tab)) {
+			model.addAttribute("sanctionList", bService.selectAdminSanctionList(sanctionType, keyword, startRow, endRow));
+		} else {
+			model.addAttribute("reportList", bService.selectAdminReportList(status, targetType, condition, keyword, startRow, endRow));
+		}
+
+		model.addAttribute("tab", tab);
+		model.addAttribute("totalCount", totalCount);
+		model.addAttribute("status", status);
+		model.addAttribute("targetType", targetType);
+		model.addAttribute("sanctionType", sanctionType);
+		model.addAttribute("condition", condition);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("currentPage", page);
+		model.addAttribute("maxPage", maxPage);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
+
+		return "adminReport";
+	}
+
+	@PostMapping("admin/report/process")
+	@ResponseBody
+	public Map<String, Object> processReport(
+			@RequestParam("reportNo") long reportNo,
+			@RequestParam("reportStatus") String reportStatus,
+			@RequestParam(value = "hideTarget", defaultValue = "false") boolean hideTarget,
+			@RequestParam(value = "sanctionType", defaultValue = "NONE") String sanctionType,
+			@RequestParam(value = "sanctionReason", required = false) String sanctionReason,
+			@RequestParam(value = "days", required = false) Integer days,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		String targetStatus = "REJECTED".equalsIgnoreCase(reportStatus) ? "REJECTED" : "RESOLVED";
+		boolean ok = bService.processReport(reportNo, targetStatus, hideTarget, sanctionType, sanctionReason, days);
+		res.put("success", ok);
+		return res;
+	}
+
+	@PostMapping("admin/sanction/release")
+	@ResponseBody
+	public Map<String, Object> releaseSanction(
+			@RequestParam("sanctionNo") long sanctionNo,
+			@RequestParam("memberNo") int memberNo,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		res.put("success", bService.releaseSanction(sanctionNo, memberNo));
 		return res;
 	}
 }
