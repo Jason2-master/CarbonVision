@@ -199,4 +199,29 @@ public class BoardService {
 		}
 		return count;
 	}
+	
+	public int selectAdminReplyCount(String status, String allowComment, String condition, String keyword) {
+		return bMapper.selectAdminReplyCount(status, allowComment, condition, keyword);
+	}
+
+	public List<Reply> selectAdminReplyList(String status, String allowComment, String condition, String keyword, int startRow, int endRow) {
+		return bMapper.selectAdminReplyList(status, allowComment, condition, keyword, startRow, endRow);
+	}
+
+	@Transactional
+	public int bulkUpdateReplyStatus(List<Long> replyNos, String replyStatus) {
+		int count = 0;
+		if (replyNos != null) {
+			for (Long replyNo : replyNos) {
+				if (replyNo != null) {
+					count += bMapper.updateReplyStatus(replyNo, replyStatus);
+				}
+			}
+		}
+		return count;
+	}
+
+	public int updateBoardAllowComment(long boardNo, String allowComment) {
+		return bMapper.updateBoardAllowComment(boardNo, allowComment);
+	}
 }

@@ -636,4 +636,93 @@ public class BoardController {
 		res.put("count", count);
 		return res;
 	}
+	
+	@GetMapping("admin/reply")
+	public String adminReplyList(
+			@RequestParam(value = "status", defaultValue = "ALL") String status,
+			@RequestParam(value = "allowComment", defaultValue = "ALL") String allowComment,
+			@RequestParam(value = "condition", required = false) String condition,
+			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			HttpSession session,
+			Model model) {
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			return "redirect:/board/list";
+		}
+
+		int boardLimit = 15;
+		int pageLimit = 5;
+
+		int totalCount = bService.selectAdminReplyCount(status, allowComment, condition, keyword);
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
+		if (page < 1) page = 1;
+		if (page > maxPage) page = maxPage;
+
+		int startRow = (page - 1) * boardLimit + 1;
+		int endRow = page * boardLimit;
+
+		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
+		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+		List<Reply> list = bService.selectAdminReplyList(status, allowComment, condition, keyword, startRow, endRow);
+
+		model.addAttribute("list", list);
+		model.addAttribute("totalCount", totalCount);
+		model.addAttribute("status", status);
+		model.addAttribute("allowComment", allowComment);
+		model.addAttribute("condition", condition);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("currentPage", page);
+		model.addAttribute("maxPage", maxPage);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
+
+		return "adminReply";
+	}
+
+	@PostMapping("admin/reply/status")
+	@ResponseBody
+	public Map<String, Object> updateAdminReplyStatus(
+			@RequestParam("replyNos") List<Long> replyNos,
+			@RequestParam("replyStatus") String replyStatus,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		String targetStatus = "N".equalsIgnoreCase(replyStatus) ? "N" : "Y";
+		int count = bService.bulkUpdateReplyStatus(replyNos, targetStatus);
+		res.put("success", count > 0);
+		res.put("count", count);
+		return res;
+	}
+
+	@PostMapping("admin/allow-comment")
+	@ResponseBody
+	public Map<String, Object> toggleAllowComment(
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam("allowComment") String allowComment,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		String targetAllow = "N".equalsIgnoreCase(allowComment) ? "N" : "Y";
+		int result = bService.updateBoardAllowComment(boardNo, targetAllow);
+		res.put("success", result > 0);
+		res.put("allowComment", targetAllow);
+		return res;
+	}
 }
