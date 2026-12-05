@@ -72,7 +72,7 @@ public class MemberViewController {
 	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
 
 	    // 우리 사이트 내부 주소이면서, 회원 관련 페이지(/member/...)가 아닐 때만 저장
-	    if (referer != null && referer.startsWith(origin) && !referer.contains("/member/")) {
+	    if (referer != null && referer.startsWith(origin) && !referer.contains("/member/") && !referer.contains("/auth/")) {
 	        session.setAttribute("beforeURL", referer);
 	    }
 	}
