@@ -142,14 +142,14 @@
                         <option value="kakao.com">kakao.com</option>
                         <option value="direct">직접 입력</option>
                     </select>
-                    <button type="button" id="sendEmailBtn">인증번호</button>
+                    <button type="button" id="sendEmailBtn">본인인증</button>
                 </div>
                 <input type="text" id="emailDomainDirect" placeholder="도메인 직접 입력" style="display: none;">
                 <span id="emailMsg"></span>
 
                 <div class="input-row" id="emailVerifyBox" style="display: none;">
                     <input type="text" id="verifyNum" placeholder="인증번호 입력" maxlength="6">
-                    <button type="button" id="verifyBtn">인증 확인</button>
+                    <button type="button" id="verifyBtn">인증확인</button>
                 </div>
                 <span id="verifyMsg"></span>
             </div>
@@ -542,9 +542,11 @@
 		}
    		
    		const resetEmailVerification = () => {
+   			const msg = document.getElementById('emailMsg');
    			isEmailVerified = false;
    		    verifyNum.value = '';
    		    verifyNum.disabled = false;
+   		 	msg.innerText = '본인인증 버튼을 눌러 인증해 주세요'
    		    if (verifyBtn) verifyBtn.disabled = false;
    		    if (verifyMsg) verifyMsg.innerText = '';
    		}

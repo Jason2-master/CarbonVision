@@ -56,9 +56,9 @@ public class MemberRestController {
 	
 	@PostMapping("email")
 	public String checkEmail(@RequestParam("email") String email, HttpSession session) {
-		
+		Member loginUser = (Member)session.getAttribute("loginUser");
 		int count = mService.checkEmail(email);
-		if(count > 0) {
+		if(loginUser == null && count > 0) {
 			return "1";
 		}else {
 			
@@ -170,7 +170,7 @@ public class MemberRestController {
 		
 		
 		
-		if(!isKakao &&profile != null && !profile.isEmpty()) {
+		if(profile != null && !profile.isEmpty()) {
 			
 			File folder = new File(savePath);
 			if(!folder.exists()) {

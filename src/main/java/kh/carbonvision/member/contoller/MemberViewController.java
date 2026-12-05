@@ -67,6 +67,11 @@ public class MemberViewController {
 		return "kakaoEnroll";
 	}
 	
+	@GetMapping("info")
+	public String Info() {
+		return "info";
+	}
+	
 	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {
 	    String referer = request.getHeader("Referer");
 	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
