@@ -56,9 +56,9 @@ public class MemberRestController {
 	
 	@PostMapping("email")
 	public String checkEmail(@RequestParam("email") String email, HttpSession session) {
-		
+		Member loginUser = (Member)session.getAttribute("loginUser");
 		int count = mService.checkEmail(email);
-		if(count > 0) {
+		if(loginUser == null && count > 0) {
 			return "1";
 		}else {
 			
@@ -164,18 +164,21 @@ public class MemberRestController {
 		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
 			m.setPhone(null);
 		}
-		String originalFileName = null;
 		String renameProfile = null;
 		File saveFile = null;
-		if(profile != null && !profile.isEmpty() || isKakao && kakaoProfile !=null && !kakaoProfile.isBlank() ) {
-			String savePath = "C:\\profiles";
+		String savePath = "C:\\profiles";
+		
+		
+		
+		if(profile != null && !profile.isEmpty()) {
+			
 			File folder = new File(savePath);
 			if(!folder.exists()) {
 				folder.mkdirs();
 			}
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 			int ranNum = (int)(Math.random()*100000);
-			originalFileName = (profile.getOriginalFilename()) != null ? profile.getOriginalFilename() : kakaoProfile;
+			String originalFileName = profile.getOriginalFilename();
 			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
 			saveFile = new File(folder,renameProfile);
 			try {
@@ -184,7 +187,11 @@ public class MemberRestController {
 				e.printStackTrace();
 				return "fileSaveFail";
 			}
+		}else if(isKakao && kakaoProfile !=null && !kakaoProfile.isBlank() ) {
+			renameProfile = kakaoProfile;
 		}
+		
+		
 		m.setProfile(renameProfile);
 		
 		

@@ -67,12 +67,17 @@ public class MemberViewController {
 		return "kakaoEnroll";
 	}
 	
+	@GetMapping("info")
+	public String Info() {
+		return "info";
+	}
+	
 	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {
 	    String referer = request.getHeader("Referer");
 	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
 
 	    // 우리 사이트 내부 주소이면서, 회원 관련 페이지(/member/...)가 아닐 때만 저장
-	    if (referer != null && referer.startsWith(origin) && !referer.contains("/member/")) {
+	    if (referer != null && referer.startsWith(origin) && !referer.contains("/member/") && !referer.contains("/auth/")) {
 	        session.setAttribute("beforeURL", referer);
 	    }
 	}
