@@ -758,4 +758,12 @@
 		 WHERE MEMBER_NO = #{memberNo}
 	</update>
 
+
+	<select id="selectMemberTier" resultType="string">
+		SELECT T.WRITER_TIER
+		  FROM MEMBER M
+		<include refid="memberTierJoin"/>
+		 WHERE M.MEMBER_NO = #{memberNo}
+	</select>
+
 </mapper>

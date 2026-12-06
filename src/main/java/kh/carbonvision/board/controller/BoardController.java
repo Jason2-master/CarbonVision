@@ -101,6 +101,8 @@ public class BoardController {
 				session.setAttribute("sanctionAlertShown", true);
 			}
 		}
+		String myTier = loginUser != null ? bService.selectMemberTier(loginUser.getMemberNo()) : null;
+		model.addAttribute("myTier", myTier);
 		boolean isAdmin = loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		model.addAttribute("isAdmin", isAdmin);
 
