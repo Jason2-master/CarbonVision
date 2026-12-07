@@ -56,6 +56,9 @@
 </style>
 </head>
 <body>
+	<div style="margin-bottom: 10px;">
+		<a th:href="@{/}">홈으로</a>
+	</div>
 	<div class="detail-header">
 		<h1>
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
@@ -232,7 +235,7 @@
 	</div>
 
 	<div class="detail-actions">
-		<a th:href="@{/board/list}">목록으로</a>
+		<a th:href="@{/board/list(page=${page}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">목록으로</a>
 		<button type="button" id="boardReportBtn" class="btn-report"
 		        th:if="${loginMemberNo == null or loginMemberNo != board.memberNo}"
 		        th:data-board-no="${board.boardNo}">
@@ -333,6 +336,10 @@
 				if (data.needLogin) {
 					alert('로그인 후 이용할 수 있습니다.');
 					location.href = '/member/logIn';
+					return;
+				}
+				if (data.success === false) {
+					alert(data.message || '제재 중인 회원은 이용할 수 없습니다.');
 					return;
 				}
 				document.getElementById('scrapSvg').setAttribute('fill', data.scrapped ? 'currentColor' : 'none');
@@ -653,6 +660,12 @@
 				replyListEl.appendChild(li);
 			});
 		}
+	</script>
+	<script th:if="${sanctionMsg}" th:inline="javascript">
+		alert(/*[[${sanctionMsg}]]*/ '');
+	</script>
+	<script th:if="${errorMsg}" th:inline="javascript">
+		alert(/*[[${errorMsg}]]*/ '');
 	</script>
 </body>
 </html>

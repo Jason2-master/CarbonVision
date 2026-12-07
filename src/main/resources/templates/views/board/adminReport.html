@@ -45,15 +45,17 @@
 	<div class="admin-header">
 		<h1>신고처리 · 회원 제재 관리</h1>
 		<div class="admin-header-actions">
-			<a th:href="@{/board/admin}" class="btn">게시물·공지 관리</a>
+			<a th:href="@{/board/admin}" class="btn">게시물 관리</a>
+			<a th:href="@{/board/admin/reply}" class="btn">댓글 관리</a>
 			<a th:href="@{/board/admin/report}" class="btn">신고·제재 관리</a>
-			<a th:href="@{/board/list}" class="btn">게시판으로</a>
+			<a th:href="@{/board/list}" class="btn">커뮤니티</a>
 		</div>
 	</div>
 
 	<div class="admin-tabs">
 		<a th:href="@{/board/admin/report(tab='report')}" th:classappend="${tab == 'report'} ? 'active'">신고 내역</a>
 		<a th:href="@{/board/admin/report(tab='sanction')}" th:classappend="${tab == 'sanction'} ? 'active'">회원 제재 이력</a>
+		<a th:href="@{/board/admin/report(tab='member')}" th:classappend="${tab == 'member'} ? 'active'">회원 관리</a>
 	</div>
 
 	<th:block th:if="${tab == 'report'}">
@@ -120,11 +122,13 @@
 					<td th:text="${rp.reporterNickname}">신고자</td>
 					<td th:text="${rp.createdAt}">2026-12-04</td>
 					<td>
-						<button type="button" class="btn btn-sm btn-danger"
+						<button th:if="${rp.reportStatus == 'PENDING'}" type="button" class="btn btn-sm btn-danger"
 						        th:data-report-no="${rp.reportNo}"
 						        th:data-target-nick="${rp.targetNickname}"
 						        th:data-reason="${rp.reportReason}"
 						        onclick="openProcessModal(this)">처리</button>
+						<span th:if="${rp.reportStatus == 'RESOLVED'}" class="status-pill st-RESOLVED">처리 완료</span>
+						<span th:if="${rp.reportStatus == 'REJECTED'}" class="status-pill st-REJECTED">반려 완료</span>
 					</td>
 				</tr>
 			</tbody>
@@ -173,7 +177,7 @@
 					<td th:text="|${s.memberNickname}(${s.memberId})|">닉네임</td>
 					<td>
 						<span class="status-pill"
-						      th:classappend="${s.sanctionType == '영구 차단' or s.sanctionType == '정지'} ? 'st-BAN' : 'st-REJECTED'"
+						      th:classappend="${s.sanctionType == '영구 차단' or #strings.contains(s.sanctionType, '정지')} ? 'st-BAN' : 'st-REJECTED'"
 						      th:text="${s.sanctionType}">정지</span>
 					</td>
 					<td class="left" th:text="${s.sanctionReason}">사유</td>
@@ -188,6 +192,77 @@
 						        th:data-sanction-no="${s.sanctionNo}"
 						        th:data-member-no="${s.memberNo}"
 						        onclick="releaseSanction(this)">해제</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</th:block>
+
+	<th:block th:if="${tab == 'member'}">
+		<form class="admin-toolbar" th:action="@{/board/admin/report}" method="get">
+			<input type="hidden" name="tab" value="member">
+			<div class="admin-filters">
+				<select name="status" onchange="this.form.submit()">
+					<option value="ALL" th:selected="${status == 'ALL'}">상태: 전체</option>
+					<option value="ACTIVE" th:selected="${status == 'ACTIVE'}">정상</option>
+					<option value="SANCTIONED" th:selected="${status == 'SANCTIONED'}">정지·차단중</option>
+					<option value="WITHDRAWN" th:selected="${status == 'WITHDRAWN'}">탈퇴</option>
+				</select>
+			</div>
+			<div class="admin-search">
+				<input type="text" name="keyword" th:value="${keyword}" placeholder="아이디 / 닉네임 / 이메일">
+				<button type="submit" class="btn">검색</button>
+			</div>
+		</form>
+
+		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>명</div>
+
+		<table class="board-table">
+			<thead>
+				<tr>
+					<th style="width: 70px;">회원번호</th>
+					<th style="width: 170px;">아이디 / 닉네임</th>
+					<th>이메일</th>
+					<th style="width: 180px;">권한 / 상태</th>
+					<th style="width: 110px;">가입일</th>
+					<th style="width: 150px;">관리</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:if="${#lists.isEmpty(memberList)}">
+					<td colspan="6" class="board-empty">조회된 회원이 없습니다.</td>
+				</tr>
+				<tr th:each="m : ${memberList}">
+					<td th:text="${m.memberNo}">1</td>
+					<td class="left">
+						<div th:text="${m.memberId}">user01</div>
+						<div th:text="${m.memberNickname}">닉네임</div>
+					</td>
+					<td class="left" th:text="${m.email}">user@test.com</td>
+					<td>
+						<span th:if="${m.memberStatus == 'N'}" class="status-pill st-REJECTED">탈퇴</span>
+						<span th:if="${m.memberStatus == 'Y' and m.memberRole == 'ADMIN'}" class="status-pill st-PENDING">관리자</span>
+						<span th:if="${m.memberStatus == 'Y' and m.memberRole != 'ADMIN' and m.sanctionNo > 0 and m.sanctionType == '영구 차단'}" class="status-pill st-BAN">영구 차단</span>
+						<span th:if="${m.memberStatus == 'Y' and m.memberRole != 'ADMIN' and m.sanctionNo > 0 and m.sanctionType != '영구 차단'}"
+						      class="status-pill st-BAN" th:text="|정지중(~${m.endAt})|">정지중</span>
+						<span th:if="${m.memberStatus == 'Y' and m.memberRole != 'ADMIN' and m.sanctionNo == 0}" class="status-pill st-RESOLVED">정상</span>
+						<span th:if="${m.warningCount > 0}" class="status-pill st-PENDING" th:text="|경고 ${m.warningCount}회|">경고 0회</span>
+					</td>
+					<td th:text="${m.enrollDate}">2026-01-01</td>
+					<td>
+						<span th:if="${m.memberRole == 'ADMIN' and m.memberStatus == 'Y'}">관리자</span>
+						<span th:if="${m.memberStatus == 'N'}">-</span>
+						<th:block th:if="${m.memberRole != 'ADMIN' and m.memberStatus == 'Y'}">
+							<button th:if="${m.sanctionNo > 0}" type="button" class="btn btn-sm btn-restore"
+							        th:data-sanction-no="${m.sanctionNo}"
+							        th:data-member-no="${m.memberNo}"
+							        onclick="releaseSanction(this)">해제</button>
+							<button type="button" class="btn btn-sm btn-danger"
+							        th:data-member-no="${m.memberNo}"
+							        th:data-member-label="|${m.memberNickname} (${m.memberId})|"
+							        onclick="openMemberSanctionModal(this)"
+							        th:text="${m.sanctionNo > 0} ? '추가 제재' : '제재'">제재</button>
+						</th:block>
 					</td>
 				</tr>
 			</tbody>
@@ -248,28 +323,82 @@
 		</div>
 	</div>
 
+	<div class="modal-backdrop" id="memberSanctionModal">
+		<div class="modal-box">
+			<h3>회원 제재</h3>
+			<input type="hidden" id="msMemberNo">
+			<div class="modal-row">대상 회원: <strong id="msMemberLabel"></strong></div>
+			<div class="modal-row">
+				<label>제재 종류</label>
+				<select id="msSanctionType">
+					<option value="경고">경고</option>
+					<option value="3일 정지">3일 정지</option>
+					<option value="7일 정지" selected>7일 정지</option>
+					<option value="30일 정지">30일 정지</option>
+					<option value="영구 차단">영구 차단 (티어 제외)</option>
+				</select>
+			</div>
+			<div class="modal-row">
+				<label>제재 사유</label>
+				<textarea id="msReason" rows="3" placeholder="제재 사유를 입력하세요"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn" onclick="closeMemberSanctionModal()">취소</button>
+				<button type="button" class="btn btn-danger" onclick="submitMemberSanction()">적용</button>
+			</div>
+		</div>
+	</div>
+
 	<script>
 		function openProcessModal(btn) {
 			document.getElementById('mReportNo').value = btn.dataset.reportNo;
 			document.getElementById('mTargetNick').textContent = btn.dataset.targetNick || '-';
 			document.getElementById('mReason').value = btn.dataset.reason || '';
+			document.getElementById('mReportStatus').value = 'RESOLVED';
+			document.getElementById('mHideTarget').checked = true;
 			document.getElementById('mSanctionType').value = 'NONE';
-			toggleDays();
+			syncReportStatus();
 			document.getElementById('processModal').classList.add('open');
 		}
 		function closeProcessModal() {
 			document.getElementById('processModal').classList.remove('open');
 		}
-		function toggleDays() {
+
+		// 반려(문제없음)를 고르면 숨김 처리를 해제·비활성화하고 제재도 고를 수 없게 둡니다. (반려인데 글이 숨는 버그 방지)
+		function syncReportStatus() {
+			const rejected = document.getElementById('mReportStatus').value === 'REJECTED';
+			const hideBox = document.getElementById('mHideTarget');
+			const sanctionSel = document.getElementById('mSanctionType');
+			if (rejected) {
+				hideBox.checked = false;
+				hideBox.disabled = true;
+				sanctionSel.value = 'NONE';
+				sanctionSel.disabled = true;
+			} else {
+				hideBox.disabled = false;
+				sanctionSel.disabled = false;
+			}
 			document.getElementById('mDaysRow').style.display =
-				document.getElementById('mSanctionType').value === '정지' ? 'block' : 'none';
+				(!sanctionSel.disabled && sanctionSel.value === '정지') ? 'block' : 'none';
 		}
+
+		function toggleDays() {
+			const sanctionSel = document.getElementById('mSanctionType');
+			document.getElementById('mDaysRow').style.display =
+				(!sanctionSel.disabled && sanctionSel.value === '정지') ? 'block' : 'none';
+		}
+
+		document.getElementById('mReportStatus').addEventListener('change', syncReportStatus);
+
 		function submitProcess() {
+			const status = document.getElementById('mReportStatus').value;
+			const rejected = status === 'REJECTED';
+
 			const params = new URLSearchParams();
 			params.append('reportNo', document.getElementById('mReportNo').value);
-			params.append('reportStatus', document.getElementById('mReportStatus').value);
-			params.append('hideTarget', document.getElementById('mHideTarget').checked);
-			params.append('sanctionType', document.getElementById('mSanctionType').value);
+			params.append('reportStatus', status);
+			params.append('hideTarget', rejected ? 'false' : document.getElementById('mHideTarget').checked);
+			params.append('sanctionType', rejected ? 'NONE' : document.getElementById('mSanctionType').value);
 			params.append('sanctionReason', document.getElementById('mReason').value);
 			params.append('days', document.getElementById('mDays').value);
 
@@ -298,6 +427,37 @@
 			.then(r => r.json())
 			.then(d => {
 				if (!d.success) { alert(d.message || '해제에 실패했습니다.'); return; }
+				location.reload();
+			});
+		}
+		function openMemberSanctionModal(btn) {
+			document.getElementById('msMemberNo').value = btn.dataset.memberNo;
+			document.getElementById('msMemberLabel').textContent = btn.dataset.memberLabel || '-';
+			document.getElementById('msSanctionType').value = '7일 정지';
+			document.getElementById('msReason').value = '';
+			document.getElementById('memberSanctionModal').classList.add('open');
+		}
+		function closeMemberSanctionModal() {
+			document.getElementById('memberSanctionModal').classList.remove('open');
+		}
+		function submitMemberSanction() {
+			const memberNo = document.getElementById('msMemberNo').value;
+			const sanctionType = document.getElementById('msSanctionType').value;
+			if (!confirm('이 회원에게 [' + sanctionType + '] 제재를 적용할까요?')) return;
+
+			const params = new URLSearchParams();
+			params.append('memberNo', memberNo);
+			params.append('sanctionType', sanctionType);
+			params.append('sanctionReason', document.getElementById('msReason').value);
+
+			fetch('/board/admin/member/sanction', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: params.toString()
+			})
+			.then(r => r.json())
+			.then(d => {
+				if (!d.success) { alert(d.message || '제재 처리에 실패했습니다.'); return; }
 				location.reload();
 			});
 		}

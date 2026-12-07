@@ -16,4 +16,11 @@ public class Sanction {
 	private String memberNickname;
 	private String memberId;
 	private boolean active;
+	
+	private String email;
+	private String memberStatus;
+	private String memberRole;
+	private String enrollDate;
+	private String suspendEndDate;
+	private int warningCount;
 }

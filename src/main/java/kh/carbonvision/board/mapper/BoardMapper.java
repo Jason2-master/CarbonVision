@@ -141,7 +141,24 @@ public interface BoardMapper {
 			@Param("endRow") int endRow
 		);
 		int releaseSanction(long sanctionNo);
+		int countActiveSanctions(@Param("memberNo") int memberNo);
 		int clearMemberSuspendEndDate(int memberNo);
+
+		/* 관리자 '회원 관리' 탭 */
+		int selectAdminMemberCount(
+			@Param("status") String status,
+			@Param("keyword") String keyword
+		);
+
+		List<Sanction> selectAdminMemberList(
+			@Param("status") String status,
+			@Param("keyword") String keyword,
+			@Param("startRow") int startRow,
+			@Param("endRow") int endRow
+		);
+
+		Sanction selectMemberForSanction(@Param("memberNo") int memberNo);
+
 	String selectMemberTier(int memberNo);
 
 }
