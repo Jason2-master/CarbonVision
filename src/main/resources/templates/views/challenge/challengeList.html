@@ -13,6 +13,7 @@
         th, td { padding: 14px; border: 1px solid #ddd; text-align: center; }
         th { background-color: #e8f3ed; }
         .empty { padding: 30px; text-align: center; color: #777; }
+        .name-link { color: #218653; font-weight: bold; text-decoration: underline; }
         .update-btn { display: inline-block; padding: 7px 12px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; }
         .delete-btn { display: inline-block; padding: 7px 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; }
     </style>
@@ -42,7 +43,10 @@
 
         <tbody>
             <tr th:each="challenge : ${list}">
-                <td th:text="${challenge.challengeName}"></td>
+                <td>
+                    <a th:href="@{/challenge/detail/{no}(no=${challenge.personalChallengeNo})}"
+                       class="name-link" th:text="${challenge.challengeName}"></a>
+                </td>
                 <td th:text="${challenge.difficulty}"></td>
                 <td th:text="|${#numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA')}P|"></td>
                 <td th:text="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}"></td>
