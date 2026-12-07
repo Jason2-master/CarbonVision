@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>챌린지 상세</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
+        .container { width: 600px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
+        h2 { text-align: center; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { width: 150px; background-color: #e8f3ed; }
+        .bar { width: 100%; height: 16px; background-color: #e5e5e5; border-radius: 8px; overflow: hidden; }
+        .bar-fill { height: 100%; background-color: #4b9b70; }
+        .rate { margin-top: 6px; font-weight: bold; }
+        .note { margin-top: 15px; padding: 12px 14px; background-color: #fff8e1; border: 1px solid #f0d58c; border-radius: 6px; font-size: 14px; line-height: 1.6; }
+        .back { display: block; margin-top: 20px; text-align: center; color: #555; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>챌린지 상세</h2>
+
+        <table>
+            <tr>
+                <th>챌린지</th>
+                <td th:text="${detail.challenge.challengeName}"></td>
+            </tr>
+            <tr>
+                <th>난이도</th>
+                <td th:text="${detail.challenge.difficulty}"></td>
+            </tr>
+            <tr>
+                <th>성공 포인트</th>
+                <td th:text="|${#numbers.formatInteger(detail.challenge.rewardPoint, 1, 'COMMA')}P|"></td>
+            </tr>
+            <tr>
+                <th>기간</th>
+                <td th:text="|${#dates.format(detail.challenge.startDate, 'yyyy-MM-dd')} ~ ${#dates.format(detail.challenge.endDate, 'yyyy-MM-dd')}|"></td>
+            </tr>
+            <tr>
+                <th>상태</th>
+                <td th:text="${detail.challenge.status == 'SUCCESS' ? '성공' : (detail.challenge.status == 'FAIL' ? '실패' : '진행 중')}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th th:text="${detail.baselineName}"></th>
+                <td th:text="${detail.baselineText}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th>목표 사용량</th>
+                <td th:text="${detail.targetUsageText}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th>실제 사용량</th>
+                <td th:text="${detail.usageText}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th>달성 수치</th>
+                <td th:text="${detail.challenge.achievedValueText}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th>절감량</th>
+                <td th:text="${detail.challenge.achievedAmountText}"></td>
+            </tr>
+            <tr th:if="${detail.baseline != null}">
+                <th>목표 달성률</th>
+                <td>
+                    <div class="bar">
+                        <div class="bar-fill"
+                             th:style="|width:${detail.achievementRate != null ? detail.achievementRate : 0}%|"></div>
+                    </div>
+                    <div class="rate"
+                         th:text="${detail.achievementRate != null ? detail.achievementRate + '%' : '0% (결과 대기 중)'}"></div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="note" th:if="${detail.challenge.status == 'PROGRESS' and detail.baseline != null}">
+            이번 달 사용량이 목표 사용량 이하가 되면 성공입니다.<br>
+            고지서를 등록하고 챌린지 화면을 열면 결과와 달성률이 나옵니다.
+        </div>
+
+        <a th:href="@{/challenge/my}" class="back">나의 챌린지로 돌아가기</a>
+    </div>
+</body>
+</html>
