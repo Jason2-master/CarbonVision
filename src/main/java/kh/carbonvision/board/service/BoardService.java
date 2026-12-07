@@ -346,4 +346,9 @@ public class BoardService {
 		return bMapper.selectMemberTier(memberNo);
 	}
 
+	/** 작성자 미니 프로필: 닉네임·티어·가입일·작성 글/댓글 수 */
+	public Map<String, Object> selectWriterProfile(int memberNo) {
+		return bMapper.selectWriterProfile(memberNo);
+	}
+
 }

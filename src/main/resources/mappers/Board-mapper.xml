@@ -884,6 +884,20 @@
 		 WHERE MEMBER_NO = #{memberNo}
 	</select>
 
+	<!-- 작성자 미니 프로필: 닉네임·티어·가입일·작성 글/댓글 수 (resultType=map + Oracle 큰따옴표 별칭으로 camelCase 키 고정) -->
+	<select id="selectWriterProfile" resultType="map">
+		SELECT M.MEMBER_NO AS "memberNo",
+		       M.NICKNAME AS "nickname",
+		       NVL(T.WRITER_TIER, 'SEED') AS "writerTier",
+		       TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS "enrollDate",
+		       (SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO AND B.BOARD_STATUS = 'Y') AS "boardCount",
+		       (SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO AND R.REPLY_STATUS = 'Y') AS "replyCount"
+		  FROM MEMBER M
+		  <include refid="memberTierJoin"/>
+		 WHERE M.MEMBER_NO = #{memberNo}
+		   AND M.MEMBER_STATUS = 'Y'
+	</select>
+
 	<select id="selectMemberTier" resultType="string">
 		SELECT T.WRITER_TIER
 		  FROM MEMBER M
