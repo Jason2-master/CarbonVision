@@ -41,6 +41,25 @@ public class PersonalChallenge {
 		}
 		return 0;
 	}
+	public int getEarnedPoint() {
+		if ("PROGRESS".equals(status) || achievedValue == null || targetValue == null
+				|| achievedValue.signum() <= 0 || targetValue.signum() <= 0) {
+			return 0;
+		}
+		if (achievedValue.compareTo(targetValue) >= 0) {
+			return getRewardPoint();
+		}
+		return BigDecimal.valueOf(getRewardPoint())
+				.multiply(achievedValue)
+				.divide(targetValue, 0, java.math.RoundingMode.FLOOR)
+				.intValue();
+	}
+	public String getEarnedPointText() {
+		if ("PROGRESS".equals(status)) {
+			return "-";
+		}
+		return String.format("%,dP", getEarnedPoint());
+	}
 	public String getDifficulty() {
 		switch (getRewardPoint()) {
 			case 10000: return "어려움";

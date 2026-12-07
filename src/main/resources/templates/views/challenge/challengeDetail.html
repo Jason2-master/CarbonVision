@@ -35,6 +35,10 @@
                 <td th:text="|${#numbers.formatInteger(detail.challenge.rewardPoint, 1, 'COMMA')}P|"></td>
             </tr>
             <tr>
+                <th>받은 포인트</th>
+                <td th:text="${detail.challenge.earnedPointText}"></td>
+            </tr>
+            <tr>
                 <th>기간</th>
                 <td th:text="|${#dates.format(detail.challenge.startDate, 'yyyy-MM-dd')} ~ ${#dates.format(detail.challenge.endDate, 'yyyy-MM-dd')}|"></td>
             </tr>

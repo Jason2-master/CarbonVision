@@ -75,10 +75,10 @@ public class PersonalChallengeService {
 
         int updated = personalChallengeMapper.updateChallengeResult(challenge);
 
-        if (updated == 1 && success) {
-            String reason = "[개인챌린지 " + month + " " + ENERGY_NAME[type - 1] + "] 성공 보상";
+        if (updated == 1 && challenge.getEarnedPoint() > 0) {
+            String reason = "[개인챌린지 " + month + " " + ENERGY_NAME[type - 1] + "] 달성 보상";
 
-            int point = challenge.getRewardPoint()
+            int point = challenge.getEarnedPoint()
                     - personalChallengeMapper.selectChallengePointSum(challenge.getMemberNo(), reason);
 
             if (point > 0) {
