@@ -76,7 +76,7 @@ public class MemberService {
 	    params.put("endDate", endDate);
 
 	    int listCount = mapper.selectPointHistoryCount(params);
-	    PageInfo pi = PageInfo.of(page, listCount, 10, 5); // 10건 기준 페이징, 페이지 버튼 5개씩 표시
+	    PageInfo pi = PageInfo.of(page, listCount, 7, 5); // 10건 기준 페이징, 페이지 버튼 5개씩 표시
 
 	    List<PointHistory> list = Collections.emptyList();
 	    if (listCount > 0) {
