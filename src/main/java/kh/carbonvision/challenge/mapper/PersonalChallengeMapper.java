@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import kh.carbonvision.challenge.model.ChallengeParticipation;
 import kh.carbonvision.challenge.model.EnergyType;
 import kh.carbonvision.challenge.model.PersonalChallenge;
 
@@ -44,6 +45,9 @@ public interface PersonalChallengeMapper {
     int selectChallengePointSum(
             @Param("memberNo") int memberNo,
             @Param("reason") String reason);
+
+    ArrayList<ChallengeParticipation> selectParticipationList(
+            @Param("month") String month);
 
     int insertChallengePoint(
             @Param("memberNo") int memberNo,

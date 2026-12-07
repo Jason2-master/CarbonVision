@@ -5,7 +5,8 @@
     <title>챌린지 목록</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
-        .container { width: 600px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
+        .stat-note { margin: 0 0 12px; font-size: 14px; color: #555; }
+        .container { width: 760px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
         h2 { text-align: center; margin-bottom: 30px; }
         .form-group { margin-bottom: 18px; }
         label { display: block; margin-bottom: 7px; font-weight: bold; }
@@ -49,8 +50,12 @@
         <form th:action="@{/challenge/insert}" method="post">
             <div class="form-group">
                 <label>도전할 달</label>
-                <input type="month" name="month" th:value="${month}" th:min="${thisMonth}" required>
+                <input type="month" name="month" th:value="${month}" th:min="${thisMonth}" required
+                       th:data-url="@{/challenge/list}"
+                       onchange="if (this.value) location.href = this.dataset.url + '?month=' + this.value;">
             </div>
+
+            <p class="stat-note"><strong th:text="${month}"></strong> 달에 모든 회원이 참여한 현황입니다.</p>
 
             <table>
                 <thead>
@@ -58,6 +63,9 @@
                         <th>챌린지</th>
                         <th>난이도</th>
                         <th>성공 포인트</th>
+                        <th>참여 인원</th>
+                        <th>성공 인원</th>
+                        <th>성공률</th>
                         <th>참여</th>
                     </tr>
                 </thead>
@@ -66,6 +74,9 @@
                         <td th:text="${preset.challengeName}"></td>
                         <td th:text="${preset.difficulty}"></td>
                         <td th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></td>
+                        <td th:text="|${preset.participation.joinCount}명|"></td>
+                        <td th:text="|${preset.participation.successCount}명|"></td>
+                        <td th:text="${preset.participation.successRateText}"></td>
                         <td>
                             <button type="submit" name="preset"
                                     th:value="|${preset.energyTypeNo}_${preset.targetValue}|">참여</button>

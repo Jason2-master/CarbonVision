@@ -72,7 +72,10 @@ public class PersonalChallengeController {
 
     // 개인 챌린지 등록 화면
     @GetMapping("/list")
-    public String enrollForm(HttpSession session, Model model) {
+    public String enrollForm(
+            @RequestParam(value = "month", required = false) String month,
+            HttpSession session,
+            Model model) {
 
         Member loginUser = (Member) session.getAttribute("loginUser");
 
@@ -82,7 +85,17 @@ public class PersonalChallengeController {
 
         personalChallengeService.judgeChallenges(loginUser.getMemberNo());
 
-        return showEnrollForm(model, YearMonth.now().toString(), null);
+        String selectedMonth = YearMonth.now().toString();
+
+        if (month != null) {
+            try {
+                selectedMonth = YearMonth.parse(month).toString();
+            } catch (java.time.format.DateTimeParseException e) {
+                selectedMonth = YearMonth.now().toString();
+            }
+        }
+
+        return showEnrollForm(model, selectedMonth, null);
     }
 
     // 개인 챌린지 등록
@@ -208,7 +221,7 @@ public class PersonalChallengeController {
     }
 
     private String showEnrollForm(Model model, String month, String errorMessage) {
-        model.addAttribute("presetList", personalChallengeService.selectPresetList());
+        model.addAttribute("presetList", personalChallengeService.selectPresetList(month));
         model.addAttribute("thisMonth", YearMonth.now().toString());
         model.addAttribute("month", month);
         model.addAttribute("errorMessage", errorMessage);
