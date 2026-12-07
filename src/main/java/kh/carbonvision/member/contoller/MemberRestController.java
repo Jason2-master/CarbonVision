@@ -42,6 +42,7 @@ public class MemberRestController {
 			loginUser.setMemberPwd(null);
 			session.setAttribute("loginUser", loginUser);
 			session.setMaxInactiveInterval(60*60);
+			System.out.println(loginUser);
 			return "success";
 		}else {
 			return "fail";
