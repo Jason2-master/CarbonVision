@@ -212,7 +212,7 @@
 			    <div class="profile-btn-row">
 			        <input type="file" id="profile" name="profile" accept="image/*">
 			        <label for="profile" class="profile-btn">파일 선택</label>
-			        <button type="button" id="defaultProfileBtn" class="profile-btn">기본프로필 사진</button>
+			        <button type="button" id="defaultProfileBtn" class="profile-btn">기본프로필 이미지로 변경</button>
 			    </div>
 			    <div id="profilePreviewBox" th:with="profile=${session.loginUser.profile}">
 			        <img id="profilePreview" th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필 미리보기">
@@ -223,7 +223,7 @@
 			
 			
             <div class="btn-group">
-                <button type="button" id="modifyBtn" disabled>수정하기</button>
+                <button type="button" id="modifyBtn">수정하기</button>
                 <button type="button" id="backBtn" onclick="location.href='/member/myPage'">뒤로가기</button>
             </div>
         </form>
@@ -245,6 +245,7 @@
     	const memberId = document.getElementById("memberId");
     	const name = document.getElementById("name");
     	const nickname = document.getElementById("nickname");
+    	const nicknameMsg = document.getElementById('nicknameMsg');
     	const phone = document.getElementById("phone");
     	const profile = document.getElementById("profile");
     	const profilePreviewBox = document.getElementById('profilePreviewBox');
@@ -255,7 +256,7 @@
     	let fullEmail;
     	let isPwdConfirmValid = false;
     	let isPwdValid = false;
-    	let isNicknameValid = false;
+    	let isNicknameValid = true;
     	let isEmailVerified = true;
     	
     	
@@ -266,6 +267,8 @@
 	    			if(changePwd.style.display === 'none'){
 		    			changePwd.style.display = 'block'
 		    			e.target.innerText = '비밀번호 변경 취소'
+		    			emailMsg.innerText = '우측의 [본인인증] 버튼을 눌러 인증을 완료해 주세요.'
+		    		    emailMsg.style.color = 'red'
 		    			isEmailVerified = false;
 	    			}else if(changePwd.style.display === 'block'){
 	    				changePwd.style.display = 'none'
@@ -377,11 +380,13 @@
     			
     		});
     		}
-    		modifyBtn.disabled = true;
     		nickname.addEventListener('focusout',()=>{
-				if(nickname.value != /*[[${session.loginUser.nickname}]]*/''){
-					checkDuplicate(nickname)
+				if(nickname.value.trim() === /*[[${session.loginUser.nickname}]]*/''){
+					nicknameMsg.innerText = '';
+					isNicknameValid = true;
+			        return;
 				}
+				checkDuplicate(nickname)
 			});
     		nickname.addEventListener('input', () =>isNicknameValid = false);
     		
@@ -430,6 +435,7 @@
 					return;
 				}
     			
+				
     			
     			const formData = new FormData();
     			if (memberPwd) {
@@ -480,6 +486,8 @@
 				setValidState(false);
 				return;
 			}
+			
+			
 			
 			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
 			.then(res=> res.json())

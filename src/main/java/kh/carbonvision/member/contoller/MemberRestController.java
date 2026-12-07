@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -215,6 +216,53 @@ public class MemberRestController {
 		}
 		return "fail";
 	}
+	
+	@PutMapping("edit")
+	public String editInfo(@ModelAttribute Member m, @RequestParam(value ="originProfile", required=false) MultipartFile profile
+							,HttpSession session) {
+		System.out.println(profile);
+		System.out.println(m);
+		
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		
+		if(m.getName()!=null&&m.getName().isBlank()) {
+			m.setName(null);
+		}
+		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
+			m.setPhone(null);
+		}
+		if(m.getMemberPwd() != null) {
+			m.setMemberId(bcrypt.encode(m.getMemberPwd()));
+		}else {
+			m.setMemberPwd(loginUser.getMemberPwd());
+		}
+		
+		
+		String renameProfile = null;
+		File saveFile = null;
+		String savePath = "C:\\profiles";
+		
+		if(profile != null && !profile.isEmpty()) {
+			File folder = new File(savePath);
+			if(!folder.exists()) {
+				folder.mkdirs();
+			}
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+			int ranNum = (int)(Math.random()*100000);
+			String originalFileName = profile.getOriginalFilename();
+			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
+			m.setProfile(renameProfile);
+			saveFile = new File(folder,renameProfile);
+			try {
+				profile.transferTo(saveFile);
+			} catch (IllegalStateException | IOException e) {
+				e.printStackTrace();
+				return "fileSaveFail";
+			}
+		}
+		return null;
+	}
+	
 	
 	@PatchMapping("withdraw")
 	public String withdraw(HttpSession session) {
