@@ -53,12 +53,21 @@ public class BoardService {
 		return result;
 	}
 
+	/* HomeController 등 기존 호출부를 위해 writerNo 없이 부르는 기존 시그니처도 유지합니다. */
 	public int selectBoardCount(int categoryNo, String condition, String keyword) {
-		return bMapper.selectBoardCount(categoryNo, condition, keyword);
+		return selectBoardCount(categoryNo, condition, keyword, null);
+	}
+
+	public int selectBoardCount(int categoryNo, String condition, String keyword, Integer writerNo) {
+		return bMapper.selectBoardCount(categoryNo, condition, keyword, writerNo);
 	}
 
 	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, String sort, int startRow, int endRow) {
-		return bMapper.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow);
+		return selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow, null);
+	}
+
+	public List<Board> selectBoardList(int categoryNo, String condition, String keyword, String sort, int startRow, int endRow, Integer writerNo) {
+		return bMapper.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow, writerNo);
 	}
 
 	public List<Board> selectBestBoardList() {
@@ -168,6 +177,11 @@ public class BoardService {
 		return bMapper.checkReport(memberNo, targetType, targetNo) > 0;
 	}
 
+	/** 신고 대상(글/댓글)의 작성자 번호와 상태. 대상이 없으면 null. */
+	public Report selectReportTarget(String targetType, long targetNo) {
+		return bMapper.selectReportTarget(targetType, targetNo);
+	}
+
 	public int insertReport(Report report) {
 		return bMapper.insertReport(report);
 	}
@@ -190,11 +204,9 @@ public class BoardService {
 		if (boardNos != null) {
 			for (Long boardNo : boardNos) {
 				if (boardNo != null) {
-					int res = bMapper.updateBoardStatus(boardNo, boardStatus);
-					if (res > 0) {
-						bMapper.updateBoardAttachmentsStatus(boardNo, boardStatus);
-						count++;
-					}
+					// 첨부 상태는 함께 바꾸지 않습니다. 복구할 때 작성자가 지운 첨부까지 되살아나기 때문입니다.
+					// 숨김·삭제된 글의 첨부는 selectAttachment의 게시글 상태 조건으로 내려주지 않습니다.
+					count += bMapper.updateBoardStatus(boardNo, boardStatus);
 				}
 			}
 		}
@@ -296,6 +308,23 @@ public class BoardService {
 		return null;
 	}
 
+	/**
+	 * 신고 처리 모달이 보내는 제재 종류를 저장용 종류로 맞춥니다.
+	 * 화면은 기간 정지를 '정지' + 기간(3/7/30일)로 보내므로 '3일 정지'처럼 종류에 기간을 넣고,
+	 * 허용 목록(경고·3일/7일/30일 정지·영구 차단)에 없는 값은 null을 돌려줍니다.
+	 */
+	private String normalizeSanctionType(String sanctionType, Integer days) {
+		if (sanctionType == null) return null;
+		if ("경고".equals(sanctionType) || "영구 차단".equals(sanctionType)) return sanctionType;
+		if ("3일 정지".equals(sanctionType) || "7일 정지".equals(sanctionType) || "30일 정지".equals(sanctionType)) return sanctionType;
+		if ("정지".equals(sanctionType) && days != null) {
+			if (days == 3) return "3일 정지";
+			if (days == 7) return "7일 정지";
+			if (days == 30) return "30일 정지";
+		}
+		return null;
+	}
+
 	@Transactional
 	public boolean processReport(long reportNo, String reportStatus, boolean hideTarget, String sanctionType, String sanctionReason, Integer days) {
 		Report report = bMapper.selectReportDetail(reportNo);
@@ -307,26 +336,43 @@ public class BoardService {
 		boolean rejected = "REJECTED".equals(reportStatus);
 		if (!rejected && !"RESOLVED".equals(reportStatus)) return false;
 
+		// 제재 종류를 먼저 검증합니다. 잘못된 값이면 신고 상태도 건드리지 않고 실패로 돌려줍니다.
+		String targetSanction = null;
+		Integer suspendDays = null;
+		if (!rejected && sanctionType != null && !"NONE".equals(sanctionType)) {
+			targetSanction = normalizeSanctionType(sanctionType, days);
+			if (targetSanction == null) return false;
+			suspendDays = sanctionDays(targetSanction);
+		}
+
+		// 대상이 관리자면 제재는 절대 하지 않습니다. (신고 상태만 처리하고 제재는 건너뜀)
+		if (targetSanction != null) {
+			Sanction target = bMapper.selectMemberForSanction(report.getTargetMemberNo());
+			if (target == null || "ADMIN".equalsIgnoreCase(target.getMemberRole())) {
+				targetSanction = null;
+				suspendDays = null;
+			}
+		}
+
 		bMapper.updateReportStatus(reportNo, reportStatus);
 
 		// 반려는 '문제없음' 판정이므로, 요청에 숨김 값이 실려 와도 대상 숨김/제재를 실행하지 않습니다.
 		if (!rejected && hideTarget) {
 			if ("BOARD".equals(report.getTargetType())) {
+				// 첨부 상태는 건드리지 않습니다. 글 상태만 내리면 selectAttachment가 첨부 다운로드를 막습니다.
 				bMapper.updateBoardStatus(report.getTargetNo(), "N");
-				bMapper.updateBoardAttachmentsStatus(report.getTargetNo(), "N");
 			} else if ("REPLY".equals(report.getTargetType())) {
 				bMapper.updateReplyStatus(report.getTargetNo(), "N");
 			}
 		}
 
-		if (!rejected && sanctionType != null && !"NONE".equals(sanctionType) && report.getTargetMemberNo() > 0) {
+		if (targetSanction != null && report.getTargetMemberNo() > 0) {
 			String reason = (sanctionReason == null || sanctionReason.isBlank()) ? report.getReportReason() : sanctionReason.trim();
-			Integer suspendDays = "정지".equals(sanctionType) ? (days != null && days > 0 ? days : 7) : null;
-			bMapper.insertSanction(reportNo, report.getTargetMemberNo(), sanctionType, reason, suspendDays);
+			bMapper.insertSanction(reportNo, report.getTargetMemberNo(), targetSanction, reason, suspendDays);
 
-			if ("정지".equals(sanctionType)) {
+			if (suspendDays != null) {
 				bMapper.updateMemberSuspendEndDate(report.getTargetMemberNo(), suspendDays, false);
-			} else if ("영구 차단".equals(sanctionType)) {
+			} else if ("영구 차단".equals(targetSanction)) {
 				bMapper.updateMemberSuspendEndDate(report.getTargetMemberNo(), null, true);
 			}
 		}

@@ -183,10 +183,13 @@
 	<div class="detail-replies">
 		<strong>댓글 (<span id="replyCount" th:text="${replyList != null ? #lists.size(replyList) : 0}">0</span>)</strong>
 
-		<div class="reply-form" th:if="${board.allowComment == 'Y'}">
+		<div class="reply-form" th:if="${board.allowComment == 'Y' and loginMemberNo != null}">
 			<textarea id="replyContent" placeholder="댓글을 입력하세요"></textarea>
 			<button type="button" id="replySubmitBtn" th:data-board-no="${board.boardNo}">등록</button>
 		</div>
+		<p th:if="${board.allowComment == 'Y' and loginMemberNo == null}">
+			로그인 후 댓글을 작성할 수 있습니다. <a th:href="@{/member/logIn}">로그인</a>
+		</p>
 		<p th:if="${board.allowComment != 'Y'}">댓글이 허용되지 않은 게시글입니다.</p>
 
 		<ul id="replyList" class="reply-list"
@@ -197,37 +200,37 @@
 			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
 				<div class="reply-meta">
 					<span class="reply-writer">
-						<span th:text="${r.writerNickname}">작성자</span>
+						<button type="button" class="writer-profile-btn" th:data-member-no="${r.memberNo}" th:data-nickname="${r.writerNickname}" onclick="openWriterModal(this)" th:text="${r.writerNickname}">작성자</button>
 						<th:block th:switch="${r.writerTier}">
 							<th:block th:case="'BANNED'"></th:block>
-							<span th:case="'MASTER'" class="tier-badge tier-MASTER">
+							<button type="button" th:case="'MASTER'" class="tier-badge tier-MASTER tier-badge-btn" onclick="openTierModal('MASTER')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
 								에코 마스터
-							</span>
-							<span th:case="'FOREST'" class="tier-badge tier-FOREST">
+							</button>
+							<button type="button" th:case="'FOREST'" class="tier-badge tier-FOREST tier-badge-btn" onclick="openTierModal('FOREST')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
 								숲
-							</span>
-							<span th:case="'TREE'" class="tier-badge tier-TREE">
+							</button>
+							<button type="button" th:case="'TREE'" class="tier-badge tier-TREE tier-badge-btn" onclick="openTierModal('TREE')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
 								나무
-							</span>
-							<span th:case="'FLOWER'" class="tier-badge tier-FLOWER">
+							</button>
+							<button type="button" th:case="'FLOWER'" class="tier-badge tier-FLOWER tier-badge-btn" onclick="openTierModal('FLOWER')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
 								꽃
-							</span>
-							<span th:case="'SPROUT'" class="tier-badge tier-SPROUT">
+							</button>
+							<button type="button" th:case="'SPROUT'" class="tier-badge tier-SPROUT tier-badge-btn" onclick="openTierModal('SPROUT')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
 								새싹
-							</span>
-							<span th:case="'ADMIN'" class="tier-badge tier-ADMIN">
+							</button>
+							<button type="button" th:case="'ADMIN'" class="tier-badge tier-ADMIN tier-badge-btn" onclick="openTierModal('ADMIN')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
 								관리자
-							</span>
-							<span th:case="*" class="tier-badge tier-SEED">
+							</button>
+							<button type="button" th:case="*" class="tier-badge tier-SEED tier-badge-btn" onclick="openTierModal('SEED')" title="에코 티어 등급 안내 보기">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
 								씨앗
-							</span>
+							</button>
 						</th:block>
 					</span>
 					<div class="reply-right">
@@ -257,7 +260,7 @@
 	</div>
 
 	<div class="detail-actions">
-		<a th:href="@{/board/list(page=${page}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">목록으로</a>
+		<a th:href="@{/board/list(page=${page}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}">목록으로</a>
 		<button type="button" id="boardReportBtn" class="btn-report"
 		        th:if="${loginMemberNo == null or loginMemberNo != board.memberNo}"
 		        th:data-board-no="${board.boardNo}">
@@ -292,7 +295,7 @@
 				<option value="기타">기타</option>
 			</select>
 			<label for="reportContent">상세 내용 (선택)</label>
-			<textarea id="reportContent" placeholder="신고 내용을 자세히 적어 주세요 (기타 선택 시 필수)"></textarea>
+			<textarea id="reportContent" maxlength="500" placeholder="신고 내용을 자세히 적어 주세요 (기타 선택 시 필수, 500자까지)"></textarea>
 			<div class="report-modal-actions">
 				<button type="button" id="reportCancelBtn">취소</button>
 				<button type="button" id="reportSubmitBtn">신고하기</button>
@@ -377,7 +380,7 @@
 			</ul>
 			<div class="tier-modal-actions">
 				<button type="button" onclick="closeWriterModal()">닫기</button>
-				<a id="writerModalBoardLink" th:href="@{/board/list(condition='writer')}" class="primary">작성한 글 보기</a>
+				<a id="writerModalBoardLink" th:href="@{/board/list}" class="primary">작성한 글 보기</a>
 			</div>
 		</div>
 	</div>
@@ -395,13 +398,23 @@
 			SEED: { cls: 'tier-SEED', label: '씨앗', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>' }
 		};
 
-		function createTierBadge(tier) {
+		function createTierBadge(tier, clickable) {
 			if (!tier || tier === 'BANNED') return document.createDocumentFragment();
 			const info = TIER_MAP[tier] || TIER_MAP.SEED;
-			const span = document.createElement('span');
-			span.className = 'tier-badge ' + info.cls;
-			span.innerHTML = info.svg + ' ' + info.label;
-			return span;
+			const el = document.createElement(clickable ? 'button' : 'span');
+			if (clickable) {
+				el.type = 'button';
+				el.title = '에코 티어 등급 안내 보기';
+			}
+			el.className = 'tier-badge ' + info.cls + (clickable ? ' tier-badge-btn' : '');
+			el.innerHTML = info.svg + ' ' + info.label;
+			if (clickable) {
+				const clickedTier = tier;
+				el.addEventListener('click', function () {
+					openTierModal(TIER_MAP[clickedTier] ? clickedTier : 'SEED');
+				});
+			}
+			return el;
 		}
 
 		document.getElementById('likeBtn').addEventListener('click', function () {
@@ -714,10 +727,18 @@
 
 				const writer = document.createElement('span');
 				writer.className = 'reply-writer';
-				const nameSpan = document.createElement('span');
-				nameSpan.textContent = r.writerNickname || '';
-				writer.appendChild(nameSpan);
-				writer.appendChild(createTierBadge(r.writerTier));
+				// 댓글 작성자도 본문 작성자와 같이 닉네임 버튼(미니 프로필)·티어 버튼(등급 안내)으로 그립니다.
+				const nameBtn = document.createElement('button');
+				nameBtn.type = 'button';
+				nameBtn.className = 'writer-profile-btn';
+				nameBtn.dataset.memberNo = (r.memberNo != null ? r.memberNo : '');
+				nameBtn.dataset.nickname = r.writerNickname || '';
+				nameBtn.textContent = r.writerNickname || '';
+				nameBtn.addEventListener('click', function () {
+					openWriterModal(nameBtn);
+				});
+				writer.appendChild(nameBtn);
+				writer.appendChild(createTierBadge(r.writerTier, true));
 
 				const right = document.createElement('div');
 				right.className = 'reply-right';
@@ -810,7 +831,7 @@
 			document.getElementById('writerModalBoardCount').textContent = '-';
 			document.getElementById('writerModalReplyCount').textContent = '-';
 			setWriterModalTier(null);
-			link.href = '/board/list?condition=writer&keyword=' + encodeURIComponent(nickname);
+			link.href = memberNo ? '/board/list?writerNo=' + encodeURIComponent(memberNo) : '/board/list';
 			document.getElementById('writerProfileModal').classList.add('open');
 
 			if (!memberNo) return;
@@ -830,7 +851,8 @@
 					document.getElementById('writerModalEnrollDate').textContent = data.enrollDate || '-';
 					document.getElementById('writerModalBoardCount').textContent = (data.boardCount != null ? data.boardCount : 0) + '개';
 					document.getElementById('writerModalReplyCount').textContent = (data.replyCount != null ? data.replyCount : 0) + '개';
-					link.href = '/board/list?condition=writer&keyword=' + encodeURIComponent(name);
+					// 작성자 번호로 정확히 걸리는 목록으로 이동합니다. (닉네임 LIKE 검색이 아니라 memberNo 일치)
+					link.href = '/board/list?writerNo=' + encodeURIComponent(data.memberNo || memberNo);
 				})
 				.catch(function() {
 					if (seq !== writerRequestSeq) return;

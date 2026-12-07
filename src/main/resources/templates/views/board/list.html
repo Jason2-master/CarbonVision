@@ -115,11 +115,11 @@
 
 	<div class="board-toolbar">
 		<div class="board-categories">
-			<a th:href="@{/board/list(condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
-			<a th:href="@{/board/list(categoryNo=1, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
-			<a th:href="@{/board/list(categoryNo=2, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
-			<a th:href="@{/board/list(categoryNo=3, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 3} ? 'active'">절약 꿀팁</a>
-			<a th:href="@{/board/list(categoryNo=4, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 4} ? 'active'">챌린지 인증</a>
+			<a th:href="@{/board/list(condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
+			<a th:href="@{/board/list(categoryNo=1, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
+			<a th:href="@{/board/list(categoryNo=2, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
+			<a th:href="@{/board/list(categoryNo=3, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}" th:classappend="${categoryNo == 3} ? 'active'">절약 꿀팁</a>
+			<a th:href="@{/board/list(categoryNo=4, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}" th:classappend="${categoryNo == 4} ? 'active'">챌린지 인증</a>
 		</div>
 
 		<form class="board-search" th:action="@{/board/list}" method="get">
@@ -210,14 +210,19 @@
 		</table>
 	</div>
 
+	<div class="board-filter-notice" th:if="${writerNo != null}" style="margin: 0 0 12px; font-size: 13px;">
+		선택한 작성자의 글만 모아 보고 있습니다.
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">전체 글 보기</a>
+	</div>
+
 	<div class="board-sort">
-		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='latest')}"
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort='latest')}"
 		   th:classappend="${sort == 'latest'} ? 'active'">최신순</a>
 		<span>|</span>
-		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='like')}"
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort='like')}"
 		   th:classappend="${sort == 'like'} ? 'active'">좋아요순</a>
 		<span>|</span>
-		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort='view')}"
+		<a th:href="@{/board/list(categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort='view')}"
 		   th:classappend="${sort == 'view'} ? 'active'">조회수순</a>
 	</div>
 
@@ -239,7 +244,8 @@
 					<th:block th:if="${keyword != null and keyword != ''}">
 						'<span th:text="${keyword}">검색어</span>' 검색 결과가 없습니다. 다른 검색어를 입력해 보세요.
 					</th:block>
-					<th:block th:if="${keyword == null or keyword == ''}">
+					<th:block th:if="${(keyword == null or keyword == '') and writerNo != null}">이 작성자가 쓴 게시글이 없습니다.</th:block>
+					<th:block th:if="${(keyword == null or keyword == '') and writerNo == null}">
 						<th:block th:if="${categoryNo != 0}">이 카테고리에 등록된 게시글이 없습니다.</th:block>
 						<th:block th:if="${categoryNo == 0}">등록된 게시글이 없습니다.</th:block>
 					</th:block>
@@ -257,7 +263,7 @@
 				<td class="title">
 					<div class="title-wrap">
 						<a class="title-link"
-						   th:href="@{/board/detail(boardNo=${b.boardNo}, page=${currentPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
+						   th:href="@{/board/detail(boardNo=${b.boardNo}, page=${currentPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}"
 						   th:title="${b.isNotice == 'Y' ? '[공지] ' + b.boardTitle : b.boardTitle}">
 							<span th:if="${b.isNotice == 'Y'}">[공지]</span>
 							<span th:text="${b.boardTitle}">제목</span>
@@ -313,15 +319,15 @@
 
 	<div class="board-pagination" th:if="${maxPage > 0}">
 		<a th:if="${currentPage > 1}"
-		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">이전</a>
+		   th:href="@{/board/list(page=${currentPage - 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}">이전</a>
 
 		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
-		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
+		   th:href="@{/board/list(page=${p}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}"
 		   th:text="${p}"
 		   th:classappend="${p == currentPage} ? 'active'">1</a>
 
 		<a th:if="${currentPage < maxPage}"
-		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}">다음</a>
+		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}">다음</a>
 	</div>
 
 	<div id="writerProfileModal" class="tier-modal-backdrop" onclick="if(event.target === this) closeWriterModal()">
@@ -341,7 +347,7 @@
 			</ul>
 			<div class="tier-modal-actions">
 				<button type="button" onclick="closeWriterModal()">닫기</button>
-				<a id="writerModalBoardLink" th:href="@{/board/list(condition='writer')}" class="primary">작성한 글 보기</a>
+				<a id="writerModalBoardLink" th:href="@{/board/list}" class="primary">작성한 글 보기</a>
 			</div>
 		</div>
 	</div>
@@ -461,7 +467,7 @@
 			document.getElementById('writerModalBoardCount').textContent = '-';
 			document.getElementById('writerModalReplyCount').textContent = '-';
 			setWriterModalTier(null);
-			link.href = '/board/list?condition=writer&keyword=' + encodeURIComponent(nickname);
+			link.href = memberNo ? '/board/list?writerNo=' + encodeURIComponent(memberNo) : '/board/list';
 			document.getElementById('writerProfileModal').classList.add('open');
 
 			if (!memberNo) return;
@@ -481,7 +487,8 @@
 					document.getElementById('writerModalEnrollDate').textContent = data.enrollDate || '-';
 					document.getElementById('writerModalBoardCount').textContent = (data.boardCount != null ? data.boardCount : 0) + '개';
 					document.getElementById('writerModalReplyCount').textContent = (data.replyCount != null ? data.replyCount : 0) + '개';
-					link.href = '/board/list?condition=writer&keyword=' + encodeURIComponent(name);
+					// 닉네임 LIKE가 아니라 회원번호(memberNo)로 정확히 걸리는 목록으로 이동합니다.
+					link.href = '/board/list?writerNo=' + encodeURIComponent(data.memberNo || memberNo);
 				})
 				.catch(function() {
 					if (seq !== writerRequestSeq) return;

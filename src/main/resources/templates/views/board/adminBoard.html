@@ -32,6 +32,16 @@
 	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
 	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 	.board-pagination a.active { font-weight: bold; }
+	.title-preview-btn { padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+	.title-preview-btn:hover { text-decoration: underline; }
+	.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+	.modal-backdrop.open { display: flex; }
+	.modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 580px; padding: 22px 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); }
+	.modal-box h3 { margin: 0 0 14px; font-size: 17px; }
+	.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+	.preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #475569; }
+	.preview-title { margin: 14px 0 10px; font-size: 15px; }
+	.preview-content { max-height: 320px; overflow-y: auto; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -124,8 +134,18 @@
 					<span th:case="*" th:text="${b.categoryNo}">기타</span>
 				</td>
 				<td class="title">
-					<a th:if="${b.boardStatus == 'Y'}" th:href="@{/board/detail(boardNo=${b.boardNo})}" th:text="${b.boardTitle}">제목</a>
-					<span th:if="${b.boardStatus == 'N'}" th:text="|[삭제됨] ${b.boardTitle}|">제목</span>
+					<button type="button" class="title-preview-btn"
+					        th:data-board-no="${b.boardNo}"
+					        th:data-title="${b.boardTitle}"
+					        th:data-writer="${b.writerNickname}"
+					        th:data-created="${b.createdAt}"
+					        th:data-status="${b.boardStatus}"
+					        th:data-notice="${b.isNotice}"
+					        th:data-content="${b.boardContent}"
+					        onclick="openBoardPreview(this)">
+						<span th:if="${b.boardStatus == 'N'}">[삭제됨] </span>
+						<th:block th:text="${b.boardTitle}">제목</th:block>
+					</button>
 				</td>
 				<td th:text="${b.writerNickname}">작성자</td>
 				<td th:text="${b.createdAt}">2026-12-04</td>
@@ -158,6 +178,25 @@
 
 		<a th:if="${currentPage < maxPage}"
 		   th:href="@{/board/admin(page=${currentPage + 1}, status=${status}, notice=${notice}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">다음</a>
+	</div>
+
+	<div class="modal-backdrop" id="boardPreviewModal" onclick="if(event.target === this) closeBoardPreview()">
+		<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="boardPreviewTitle">
+			<h3 id="boardPreviewTitle">게시글 내용 미리보기</h3>
+			<div class="preview-meta">
+				<span id="pvStatus" class="status-pill status-Y">게시중</span>
+				<span id="pvNotice" class="status-pill notice-pill" style="display:none;">공지</span>
+				<span>번호: <span id="pvNo">-</span></span>
+				<span>작성자: <strong id="pvWriter">-</strong></span>
+				<span>작성일: <span id="pvCreated">-</span></span>
+			</div>
+			<h4 id="pvTitle" class="preview-title">-</h4>
+			<div id="pvContent" class="preview-content">-</div>
+			<div class="modal-actions">
+				<a id="pvDetailLink" class="btn" th:href="@{/board/list}" target="_blank" rel="noopener">상세 페이지</a>
+				<button type="button" class="btn" onclick="closeBoardPreview()">닫기</button>
+			</div>
+		</div>
 	</div>
 
 	<script>
@@ -224,6 +263,40 @@
 				location.reload();
 			});
 		}
+
+		// 삭제된 글도 제목을 누르면 본문을 볼 수 있게 모달로 띄웁니다. (복구·숨김 판단용)
+		function openBoardPreview(btn) {
+			const d = btn.dataset;
+			const deleted = d.status === 'N';
+			const statusEl = document.getElementById('pvStatus');
+			statusEl.textContent = deleted ? '삭제됨' : '게시중';
+			statusEl.className = 'status-pill ' + (deleted ? 'status-N' : 'status-Y');
+			document.getElementById('pvNotice').style.display = d.notice === 'Y' ? '' : 'none';
+			document.getElementById('pvNo').textContent = d.boardNo || '-';
+			document.getElementById('pvWriter').textContent = d.writer || '-';
+			document.getElementById('pvCreated').textContent = d.created || '-';
+			document.getElementById('pvTitle').textContent = d.title || '(제목 없음)';
+			document.getElementById('pvContent').textContent = d.content || '(내용 없음)';
+
+			const link = document.getElementById('pvDetailLink');
+			if (deleted) {
+				link.style.display = 'none';
+			} else {
+				link.style.display = '';
+				link.href = '/board/detail?boardNo=' + encodeURIComponent(d.boardNo);
+			}
+			document.getElementById('boardPreviewModal').classList.add('open');
+		}
+
+		function closeBoardPreview() {
+			document.getElementById('boardPreviewModal').classList.remove('open');
+		}
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				closeBoardPreview();
+			}
+		});
 	</script>
 </body>
 </html>

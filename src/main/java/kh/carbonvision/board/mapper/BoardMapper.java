@@ -26,7 +26,8 @@ public interface BoardMapper {
 	int selectBoardCount(
 		@Param("categoryNo") int categoryNo,
 		@Param("condition") String condition,
-		@Param("keyword") String keyword
+		@Param("keyword") String keyword,
+		@Param("writerNo") Integer writerNo
 	);
 
 	List<Board> selectBoardList(
@@ -35,7 +36,8 @@ public interface BoardMapper {
 		@Param("keyword") String keyword,
 		@Param("sort") String sort,
 		@Param("startRow") int startRow,
-		@Param("endRow") int endRow
+		@Param("endRow") int endRow,
+		@Param("writerNo") Integer writerNo
 	);
 
 	List<Board> selectBestBoardList();
@@ -50,6 +52,7 @@ public interface BoardMapper {
 	List<Board> selectScrapBoardList(int memberNo);
 
 	int checkReport(@Param("memberNo") int memberNo, @Param("targetType") String targetType, @Param("targetNo") long targetNo);
+	Report selectReportTarget(@Param("targetType") String targetType, @Param("targetNo") long targetNo);
 	int insertReport(Report report);
 
 	List<Reply> selectReplyList(long boardNo);
