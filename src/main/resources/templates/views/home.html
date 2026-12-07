@@ -505,6 +505,7 @@ footer {
 	text-align: center;
 	margin-top: 8px;
 }
+
 .energy-news-card {
 	margin-bottom: 30px;
 }
@@ -592,6 +593,113 @@ footer {
 	.energy-news-grid {
 		grid-template-columns: 1fr;
 	}
+}
+/* ECO CHALLENGE 슬라이드 */
+.eco-slider {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.eco-slides {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.eco-slide {
+	display: none;
+	background: #fcfdfc;
+	padding: 15px;
+	min-height: 100px;
+	border-radius: 12px;
+	border: 1px solid #edf5f0;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+
+.eco-slide.active {
+	display: flex;
+}
+
+.eco-point {
+	display: inline-block;
+	background: #eaf6ee;
+	color: #218653;
+	padding: 3px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: bold;
+}
+
+.eco-info h4 {
+	font-size: 14px;
+	margin-top: 6px;
+	color: #333;
+}
+
+.eco-info p {
+	font-size: 11px;
+	color: #777;
+	margin-top: 4px;
+}
+
+.eco-join-btn {
+	background: #218653;
+	color: white;
+	padding: 8px 14px;
+	border-radius: 15px;
+	text-decoration: none;
+	font-size: 12px;
+	font-weight: bold;
+	white-space: nowrap;
+	transition: background 0.2s;
+}
+
+.eco-join-btn:hover {
+	background: #17683f;
+}
+
+/* 좌우 화살표 */
+.eco-arrow {
+	width: 26px;
+	height: 32px;
+	flex-shrink: 0;
+	border: none;
+	border-radius: 8px;
+	background: #eaf6ee;
+	color: #218653;
+	font-size: 14px;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.eco-arrow:hover {
+	background: #d1ebda;
+}
+
+/* 하단 슬라이드 위치 표시 */
+.eco-dots {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 12px;
+}
+
+.eco-dot {
+	width: 7px;
+	height: 7px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: #d5dfd8;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.eco-dot.active {
+	background: #218653;
 }
 </style>
 </head>
@@ -802,8 +910,7 @@ footer {
 			</div>
 			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
 					</h3>
 					<a th:href="@{/challenge/list}"
@@ -812,20 +919,38 @@ footer {
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 도전하고, 친환경 습관을 만들어보세요!</p>
-				<div
-					style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
-					<div>
-						<span
-							style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
-							+500P </span>
-						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
-							일회용 컵 줄이기</h4>
-						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
-							66% (참여자 1,245명)</p>
+				<!-- 챌린지 슬라이드 영역 -->
+				<div class="eco-slider" id="ecoSlider">
+					<button type="button" class="eco-arrow eco-prev"
+						aria-label="이전 챌린지">&#10094;</button>
+					<div class="eco-slides">
+						<div class="eco-slide"
+							th:each="challenge, stat : ${challengeList}"
+							th:classappend="${stat.first} ? 'active' : ''">
+							<div class="eco-info">
+								<span class="eco-point"
+									th:text="${'+' + #numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA') + 'P'}">
+									+3,000P </span>
+								<h4>
+									<span th:text="${challenge.energyTypeNo == 1 ? '⚡' : (challenge.energyTypeNo == 2 ? '💧' : '🔥')}"></span>
+									<span th:text="${challenge.challengeName}"></span>
+								</h4>
+								<p>
+									난이도: <span th:text="${challenge.difficulty}"></span>
+								</p>
+							</div>
+							<a th:href="@{/challenge/list}" class="eco-join-btn"> 참여하기 </a>
+						</div>
 					</div>
-					<a th:href="@{/challenge/list}"
-						style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
-						참여하기 </a>
+					<button type="button" class="eco-arrow eco-next"
+						aria-label="다음 챌린지">&#10095;</button>
+				</div>
+				<!-- 슬라이드 위치 표시 -->
+				<div class="eco-dots">
+					<button type="button" th:each="challenge, stat : ${challengeList}"
+						class="eco-dot" th:classappend="${stat.first} ? 'active' : ''"
+						th:attr="data-index=${stat.index},aria-label=${challenge.challengeName}">
+					</button>
 				</div>
 			</div>
 		</div>
@@ -1049,7 +1174,6 @@ footer {
             }
         );
     }
-    // 기간 선택 버튼
     document.querySelectorAll(".carbon-period-buttons button")
         .forEach(button => {
             button.addEventListener("click", function() {
@@ -1062,4 +1186,56 @@ footer {
     renderCarbonChart(6);
 </script>
 </body>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const slider = document.getElementById("ecoSlider");
+    if (!slider) return;
+    const slides = slider.querySelectorAll(".eco-slide");
+    const dots = document.querySelectorAll(".eco-dot");
+    const prevBtn = slider.querySelector(".eco-prev");
+    const nextBtn = slider.querySelector(".eco-next");
+    if (slides.length === 0) return;
+    let currentIndex = 0;
+    let timer = null;
+    function showSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+        slides.forEach(function (slide, i) {
+            slide.classList.toggle("active", i === currentIndex);
+        });
+        dots.forEach(function (dot, i) {
+            dot.classList.toggle("active", i === currentIndex);
+        });
+    }
+    function stopAutoSlide() {
+        clearInterval(timer);
+        timer = null;
+    }
+    function startAutoSlide() {
+        stopAutoSlide();
+        if (slides.length > 1) {
+            timer = setInterval(function () {
+                showSlide(currentIndex + 1);
+            }, 5000);
+        }
+    }
+    prevBtn.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+        startAutoSlide();
+    });
+    nextBtn.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+        startAutoSlide();
+    });
+    dots.forEach(function (dot, index) {
+        dot.addEventListener("click", function () {
+            showSlide(index);
+            startAutoSlide();
+        });
+    });
+    slider.addEventListener("mouseenter", stopAutoSlide);
+    slider.addEventListener("mouseleave", startAutoSlide);
+    showSlide(0);
+    startAutoSlide();
+});
+</script>
 </html>
