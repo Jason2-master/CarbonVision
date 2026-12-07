@@ -40,6 +40,9 @@
 		<if test="categoryNo != null and categoryNo != 0">
 		   AND B.CATEGORY_NO = #{categoryNo}
 		</if>
+		<if test="writerNo != null">
+		   AND B.MEMBER_NO = #{writerNo}
+		</if>
 		<if test="keyword != null and keyword != ''">
 			<choose>
 				<when test="condition == 'title'">
@@ -78,6 +81,9 @@
 				 WHERE B.BOARD_STATUS = 'Y'
 				<if test="categoryNo != null and categoryNo != 0">
 				   AND B.CATEGORY_NO = #{categoryNo}
+				</if>
+				<if test="writerNo != null">
+				   AND B.MEMBER_NO = #{writerNo}
 				</if>
 				<if test="keyword != null and keyword != ''">
 					<choose>
@@ -215,10 +221,47 @@
 		       T.WRITER_TIER
 		  FROM REPLY R
 		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
 		  <include refid="memberTierJoin"/>
 		 WHERE R.BOARD_NO = #{boardNo}
 		   AND R.REPLY_STATUS = 'Y'
+		   AND B.BOARD_STATUS = 'Y'
 		 ORDER BY R.REPLY_NO ASC
+	</select>
+
+	<select id="selectReplyCount" parameterType="long" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPLY R
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+		 WHERE R.BOARD_NO = #{boardNo}
+		   AND R.REPLY_STATUS = 'Y'
+		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<!-- 댓글 10개씩 페이징: 목록과 같은 ROWNUM 방식으로 startRow~endRow만 잘라 옵니다. -->
+	<select id="selectReplyPageList" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT R.REPLY_NO,
+				       R.BOARD_NO,
+				       R.MEMBER_NO,
+				       R.REPLY_CONTENT,
+				       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       R.UPDATE_AT,
+				       R.REPLY_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER
+				  FROM REPLY R
+				  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+				  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+				  <include refid="memberTierJoin"/>
+				 WHERE R.BOARD_NO = #{boardNo}
+				   AND R.REPLY_STATUS = 'Y'
+				   AND B.BOARD_STATUS = 'Y'
+				 ORDER BY R.REPLY_NO ASC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
 	</select>
 
 	<insert id="insertReply" parameterType="kh.carbonvision.board.vo.Reply">
@@ -274,18 +317,21 @@
 		 ORDER BY FILE_NO ASC
 	</select>
 
+	<!-- 게시판 첨부는 숨김·삭제된 글의 것이면 내려주지 않습니다. (다른 카테고리 첨부는 기존대로 통과) -->
 	<select id="selectAttachment" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
-		SELECT FILE_NO,
-		       REF_CATEGORY,
-		       REF_NO,
-		       ORIGINAL_NAME,
-		       CHANGE_NAME,
-		       FILE_PATH,
-		       UPLOAD_DATE,
-		       FILE_STATUS
-		  FROM ATTACHMENT
-		 WHERE FILE_NO = #{fileNo}
-		   AND FILE_STATUS = 'Y'
+		SELECT A.FILE_NO,
+		       A.REF_CATEGORY,
+		       A.REF_NO,
+		       A.ORIGINAL_NAME,
+		       A.CHANGE_NAME,
+		       A.FILE_PATH,
+		       A.UPLOAD_DATE,
+		       A.FILE_STATUS
+		  FROM ATTACHMENT A
+		 WHERE A.FILE_NO = #{fileNo}
+		   AND A.FILE_STATUS = 'Y'
+		   AND (A.REF_CATEGORY != 'BOARD'
+		        OR EXISTS (SELECT 1 FROM BOARD B WHERE B.BOARD_NO = A.REF_NO AND B.BOARD_STATUS = 'Y'))
 	</select>
 
 	<insert id="insertBoard" parameterType="kh.carbonvision.board.vo.Board">
@@ -400,6 +446,24 @@
 		   AND TARGET_NO = #{targetNo}
 	</select>
 
+	<!-- 신고 대상(글/댓글)의 작성자 번호와 상태를 확인합니다. 대상이 없으면 결과가 없습니다. -->
+	<select id="selectReportTarget" resultType="kh.carbonvision.board.vo.Report">
+		<choose>
+			<when test="targetType == 'BOARD'">
+				SELECT B.MEMBER_NO AS TARGET_MEMBER_NO,
+				       B.BOARD_STATUS AS TARGET_STATUS
+				  FROM BOARD B
+				 WHERE B.BOARD_NO = #{targetNo}
+			</when>
+			<otherwise>
+				SELECT R.MEMBER_NO AS TARGET_MEMBER_NO,
+				       R.REPLY_STATUS AS TARGET_STATUS
+				  FROM REPLY R
+				 WHERE R.REPLY_NO = #{targetNo}
+			</otherwise>
+		</choose>
+	</select>
+
 	<insert id="insertReport" parameterType="kh.carbonvision.board.vo.Report">
 		INSERT INTO REPORT (
 			REPORT_NO, MEMBER_NO, REPORT_REASON, REPORT_CONTENT,
@@ -451,6 +515,7 @@
 				SELECT B.BOARD_NO,
 				       B.MEMBER_NO,
 				       B.BOARD_TITLE,
+				       B.BOARD_CONTENT,
 				       B.VIEW_COUNT,
 				       B.IS_NOTICE,
 				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
@@ -792,7 +857,6 @@
 	</update>
 
 
-	<!-- 관리자 '회원 관리' 탭: 상태 필터(ALL / ACTIVE / SANCTIONED / WITHDRAWN) + 아이디·닉네임·이메일 검색 -->
 	<sql id="adminMemberWhere">
 		<where>
 			<if test='status == "ACTIVE"'>
@@ -870,7 +934,6 @@
 		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
 	</select>
 
-	<!-- 직접 제재 전에 회원 존재·권한·상태를 확인합니다. -->
 	<select id="selectMemberForSanction" resultType="kh.carbonvision.board.vo.Sanction">
 		SELECT MEMBER_NO,
 		       MEMBER_ID,
@@ -884,7 +947,6 @@
 		 WHERE MEMBER_NO = #{memberNo}
 	</select>
 
-	<!-- 작성자 미니 프로필: 닉네임·티어·가입일·작성 글/댓글 수 (resultType=map + Oracle 큰따옴표 별칭으로 camelCase 키 고정) -->
 	<select id="selectWriterProfile" resultType="map">
 		SELECT M.MEMBER_NO AS "memberNo",
 		       M.NICKNAME AS "nickname",

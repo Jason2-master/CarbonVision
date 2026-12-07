@@ -48,16 +48,21 @@ public class BoardController {
 	private final BoardService bService;
 	private final String uploadDir = System.getProperty("user.home") + File.separator + "carbonvision-upload" + File.separator + "board";
 
-	/** 업로드 허용 확장자 화이트리스트. 목록에 없는 확장자(.html, .js, .jsp, .exe, .sh, .bat 등)는 저장하지 않습니다. */
 	private static final Set<String> ALLOWED_FILE_EXTENSIONS = Set.of(
 			"jpg", "jpeg", "png", "gif", "webp", "bmp",
 			"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md", "rtf", "odt", "ods", "odp",
 			"hwp", "hwpx",
 			"zip", "7z", "rar", "tar", "gz");
 
-	/** 회원 관리 탭에서 고를 수 있는 직접 제재 종류입니다. */
 	private static final List<String> MEMBER_SANCTION_TYPES = List.of(
 			"경고", "3일 정지", "7일 정지", "30일 정지", "영구 차단");
+
+	private static final int BOARD_TITLE_MAX_LENGTH = 100;
+	private static final int BOARD_CONTENT_MAX_LENGTH = 1000;
+	private static final int REPLY_MAX_LENGTH = 300;
+
+	private static final int REPLY_PAGE_SIZE = 10;
+	private static final int REPLY_PAGE_BLOCK = 5;
 
 	@GetMapping("list")
 	public String boardList(
@@ -137,7 +142,6 @@ public class BoardController {
 			RedirectAttributes ra) {
 		Board board = bService.selectBoardOne(boardNo);
 		if (board == null) {
-			// 삭제되었거나 없는 글: 조용히 목록으로 튕기지 않고 안내 메시지를 남기며, 보던 필터·페이지도 유지합니다.
 			ra.addFlashAttribute("errorMsg", "삭제되었거나 존재하지 않는 게시글입니다.");
 			ra.addAttribute("page", page);
 			ra.addAttribute("categoryNo", categoryNo);
@@ -166,14 +170,20 @@ public class BoardController {
 		}
 
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
-		List<Reply> replyList = bService.selectReplyList(boardNo);
+		Map<String, Object> replyPageData = selectReplyPageData(boardNo, 1);
 		boolean liked = loginUser != null && bService.isLiked(boardNo, loginUser.getMemberNo());
 		boolean scrapped = loginUser != null && bService.isScrapped(boardNo, loginUser.getMemberNo());
 		Integer loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : null;
 
 		model.addAttribute("board", board);
 		model.addAttribute("attList", attList);
-		model.addAttribute("replyList", replyList);
+		model.addAttribute("replyList", replyPageData.get("replyList"));
+		model.addAttribute("replyTotalCount", replyPageData.get("totalCount"));
+		model.addAttribute("replyCurrentPage", replyPageData.get("currentPage"));
+		model.addAttribute("replyMaxPage", replyPageData.get("maxPage"));
+		model.addAttribute("replyStartPage", replyPageData.get("startPage"));
+		model.addAttribute("replyEndPage", replyPageData.get("endPage"));
+		model.addAttribute("replyMaxLen", REPLY_MAX_LENGTH);
 		model.addAttribute("loginMemberNo", loginMemberNo);
 		model.addAttribute("isAdmin", isAdmin);
 		model.addAttribute("canEdit", isWriter);
@@ -181,7 +191,6 @@ public class BoardController {
 		model.addAttribute("liked", liked);
 		model.addAttribute("scrapped", scrapped);
 
-		// 상세에서 '목록으로' 돌아갈 때 원래 보던 필터·정렬·페이지를 그대로 복원하기 위해 함께 전달합니다.
 		model.addAttribute("page", page);
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
@@ -191,7 +200,6 @@ public class BoardController {
 		return "detail";
 	}
 
-	/** 작성자 미니 프로필: 목록·상세에서 작성자 닉네임을 누르면 닉네임·티어·가입일·작성 글/댓글 수를 JSON으로 돌려줍니다. */
 	@GetMapping("writer/profile")
 	@ResponseBody
 	public Map<String, Object> writerProfile(@RequestParam("memberNo") int memberNo) {
@@ -290,7 +298,6 @@ public class BoardController {
 			return res;
 		}
 
-		// 상세 내용은 500자까지 저장합니다. (DB 컬럼 길이를 넣는 ORA-12899 방지)
 		String reportDetail = reportContent != null ? reportContent.trim() : "";
 		if (reportDetail.length() > 500) {
 			res.put("success", false);
@@ -298,14 +305,12 @@ public class BoardController {
 			return res;
 		}
 
-		// 없는 대상이나 삭제·숨김된 대상은 신고 row를 만들지 않습니다.
 		Report target = bService.selectReportTarget(targetType, targetNo);
 		if (target == null || !"Y".equals(target.getTargetStatus())) {
 			res.put("success", false);
 			res.put("message", "삭제되었거나 존재하지 않는 대상입니다.");
 			return res;
 		}
-		// 본인 글·댓글은 서버에서도 신고할 수 없습니다. (화면에서만 숨기면 API 직접 호출로 우회됩니다)
 		if (target.getTargetMemberNo() == loginUser.getMemberNo()) {
 			res.put("success", false);
 			res.put("message", "본인이 작성한 글·댓글은 신고할 수 없습니다.");
@@ -332,8 +337,30 @@ public class BoardController {
 
 	@GetMapping("reply/list")
 	@ResponseBody
-	public List<Reply> selectReplyList(@RequestParam("boardNo") long boardNo) {
-		return bService.selectReplyList(boardNo);
+	public Map<String, Object> selectReplyList(
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage) {
+		return selectReplyPageData(boardNo, replyPage);
+	}
+
+	private Map<String, Object> selectReplyPageData(long boardNo, int replyPage) {
+		int totalCount = bService.selectReplyCount(boardNo);
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / REPLY_PAGE_SIZE));
+		int page = Math.max(1, Math.min(replyPage, maxPage));
+
+		int startRow = (page - 1) * REPLY_PAGE_SIZE + 1;
+		int endRow = page * REPLY_PAGE_SIZE;
+		int startPage = ((page - 1) / REPLY_PAGE_BLOCK) * REPLY_PAGE_BLOCK + 1;
+		int endPage = Math.min(startPage + REPLY_PAGE_BLOCK - 1, maxPage);
+
+		Map<String, Object> res = new HashMap<>();
+		res.put("replyList", bService.selectReplyPageList(boardNo, startRow, endRow));
+		res.put("totalCount", totalCount);
+		res.put("currentPage", page);
+		res.put("maxPage", maxPage);
+		res.put("startPage", startPage);
+		res.put("endPage", endPage);
+		return res;
 	}
 
 	@PostMapping("reply/write")
@@ -369,6 +396,11 @@ public class BoardController {
 			res.put("message", "댓글 내용을 입력하세요.");
 			return res;
 		}
+		if (replyContent.trim().length() > REPLY_MAX_LENGTH) {
+			res.put("success", false);
+			res.put("message", "댓글은 " + REPLY_MAX_LENGTH + "자까지 작성할 수 있습니다.");
+			return res;
+		}
 
 		Reply reply = new Reply();
 		reply.setBoardNo(boardNo);
@@ -378,7 +410,7 @@ public class BoardController {
 		int result = bService.insertReply(reply);
 		res.put("success", result > 0);
 		if (result > 0) {
-			res.put("replyList", bService.selectReplyList(boardNo));
+			res.putAll(selectReplyPageData(boardNo, Integer.MAX_VALUE));
 		}
 		return res;
 	}
@@ -389,6 +421,7 @@ public class BoardController {
 			@RequestParam("replyNo") long replyNo,
 			@RequestParam("boardNo") long boardNo,
 			@RequestParam("replyContent") String replyContent,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			HttpSession session) {
 
 		Map<String, Object> res = new HashMap<>();
@@ -398,7 +431,6 @@ public class BoardController {
 			return res;
 		}
 
-		// 글 수정과 같은 기준으로 정지·차단 회원은 댓글 수정도 막습니다.
 		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
 		if (sanction != null) {
 			res.put("success", false);
@@ -411,11 +443,16 @@ public class BoardController {
 			res.put("message", "댓글 내용을 입력하세요.");
 			return res;
 		}
+		if (replyContent.trim().length() > REPLY_MAX_LENGTH) {
+			res.put("success", false);
+			res.put("message", "댓글은 " + REPLY_MAX_LENGTH + "자까지 작성할 수 있습니다.");
+			return res;
+		}
 
 		int result = bService.updateReply(replyNo, loginUser.getMemberNo(), replyContent.trim());
 		res.put("success", result > 0);
 		if (result > 0) {
-			res.put("replyList", bService.selectReplyList(boardNo));
+			res.putAll(selectReplyPageData(boardNo, replyPage));
 		} else {
 			res.put("message", "본인이 작성한 댓글만 수정할 수 있습니다.");
 		}
@@ -427,6 +464,7 @@ public class BoardController {
 	public Map<String, Object> deleteReply(
 			@RequestParam("replyNo") long replyNo,
 			@RequestParam("boardNo") long boardNo,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			HttpSession session) {
 
 		Map<String, Object> res = new HashMap<>();
@@ -442,7 +480,7 @@ public class BoardController {
 				: bService.deleteReply(replyNo, loginUser.getMemberNo());
 		res.put("success", result > 0);
 		if (result > 0) {
-			res.put("replyList", bService.selectReplyList(boardNo));
+			res.putAll(selectReplyPageData(boardNo, replyPage));
 		} else {
 			res.put("message", "본인이 작성한 댓글만 삭제할 수 있습니다.");
 		}
@@ -462,6 +500,8 @@ public class BoardController {
 		}
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		model.addAttribute("isAdmin", isAdmin);
+		model.addAttribute("boardTitleMaxLen", BOARD_TITLE_MAX_LENGTH);
+		model.addAttribute("boardContentMaxLen", BOARD_CONTENT_MAX_LENGTH);
 		return "write";
 	}
 
@@ -484,13 +524,19 @@ public class BoardController {
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 
+		String textError = validateBoardText(board.getBoardTitle(), board.getBoardContent());
+		if (textError != null) {
+			ra.addFlashAttribute("errorMsg", textError);
+			flashBoardForm(ra, board);
+			return "redirect:/board/write";
+		}
+		board.setBoardTitle(board.getBoardTitle().trim());
+		board.setBoardContent(board.getBoardContent().trim());
+
 		if (!isAdmin) {
 			if (board.getCategoryNo() == 1) {
-				// 화면에서 공지 옵션을 숨겼지만 우회 요청이 오면 작성 내용을 잃지 않도록 폼으로 되돌리며 안내합니다.
 				ra.addFlashAttribute("errorMsg", "공지 카테고리는 관리자만 작성할 수 있습니다. 다른 카테고리를 선택해 주세요.");
-				ra.addFlashAttribute("formCategoryNo", board.getCategoryNo());
-				ra.addFlashAttribute("formTitle", board.getBoardTitle());
-				ra.addFlashAttribute("formContent", board.getBoardContent());
+				flashBoardForm(ra, board);
 				return "redirect:/board/write";
 			}
 			board.setIsNotice("N");
@@ -573,6 +619,8 @@ public class BoardController {
 		model.addAttribute("board", board);
 		model.addAttribute("attList", attList);
 		model.addAttribute("isAdmin", isAdmin);
+		model.addAttribute("boardTitleMaxLen", BOARD_TITLE_MAX_LENGTH);
+		model.addAttribute("boardContentMaxLen", BOARD_CONTENT_MAX_LENGTH);
 		return "edit";
 	}
 
@@ -589,7 +637,6 @@ public class BoardController {
 			return "redirect:/member/logIn";
 		}
 
-		// 작성자 본인이라도 정지·차단 중이면 수정할 수 없도록 글쓰기와 같은 기준을 적용합니다.
 		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
 		if (sanction != null) {
 			ra.addFlashAttribute("sanctionMsg", sanctionMessage(sanction, "게시글을 수정할"));
@@ -607,6 +654,16 @@ public class BoardController {
 			ra.addAttribute("boardNo", board.getBoardNo());
 			return "redirect:/board/detail";
 		}
+
+		String textError = validateBoardText(board.getBoardTitle(), board.getBoardContent());
+		if (textError != null) {
+			ra.addFlashAttribute("errorMsg", textError);
+			flashBoardForm(ra, board);
+			ra.addAttribute("boardNo", board.getBoardNo());
+			return "redirect:/board/edit";
+		}
+		board.setBoardTitle(board.getBoardTitle().trim());
+		board.setBoardContent(board.getBoardContent().trim());
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		if (!isAdmin) {
@@ -1002,14 +1059,12 @@ public class BoardController {
 			res.put("message", "신고 내역을 찾을 수 없습니다.");
 			return res;
 		}
-		// 이미 처리(처리완료·반려)된 신고는 다시 처리하지 못하게 서버에서 막습니다.
 		if (!"PENDING".equals(report.getReportStatus())) {
 			res.put("success", false);
 			res.put("message", "이미 처리된 신고입니다. 새로고침 후 상태를 확인해 주세요.");
 			return res;
 		}
 
-		// 제재 종류는 직접 제재와 같은 목록만 허용합니다. (화면은 기간 정지를 '정지' + 3/7/30일로 보냅니다)
 		String applySanction = sanctionType;
 		String sanctionNotice = null;
 		if (!"REJECTED".equals(targetStatus) && sanctionType != null && !"NONE".equals(sanctionType)) {
@@ -1018,7 +1073,6 @@ public class BoardController {
 				res.put("message", "제재 종류가 올바르지 않습니다.");
 				return res;
 			}
-			// 관리자 계정은 신고 처리 경로에서도 절대 제재하지 않습니다. (신고 상태만 처리)
 			Sanction targetMember = bService.selectMemberForSanction(report.getTargetMemberNo());
 			if (targetMember != null && "ADMIN".equalsIgnoreCase(targetMember.getMemberRole())) {
 				applySanction = "NONE";
@@ -1055,7 +1109,6 @@ public class BoardController {
 		return res;
 	}
 
-	/** 관리자 '회원 관리' 탭에서 신고 없이 회원을 바로 제재합니다. */
 	@PostMapping("admin/member/sanction")
 	@ResponseBody
 	public Map<String, Object> sanctionMember(
@@ -1084,7 +1137,6 @@ public class BoardController {
 			res.put("message", "회원을 찾을 수 없습니다.");
 			return res;
 		}
-		// 관리자 계정은 관리자끼리도 제재할 수 없게 막습니다.
 		if ("ADMIN".equalsIgnoreCase(target.getMemberRole())) {
 			res.put("success", false);
 			res.put("message", "관리자 계정은 제재할 수 없습니다.");
@@ -1104,13 +1156,31 @@ public class BoardController {
 		return res;
 	}
 
-	/** 신고 처리에서 허용하는 제재 종류인지 확인합니다. 화면이 보내는 '정지' + 3/7/30일은 기간 정지로 인정합니다. */
+	private String validateBoardText(String title, String content) {
+		if (title == null || title.isBlank() || content == null || content.isBlank()) {
+			return "제목과 내용을 모두 입력해 주세요.";
+		}
+		if (title.trim().length() > BOARD_TITLE_MAX_LENGTH) {
+			return "제목은 " + BOARD_TITLE_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + title.trim().length() + "자)";
+		}
+		if (content.trim().length() > BOARD_CONTENT_MAX_LENGTH) {
+			return "내용은 " + BOARD_CONTENT_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + content.trim().length() + "자)";
+		}
+		return null;
+	}
+
+	private void flashBoardForm(RedirectAttributes ra, Board board) {
+		ra.addFlashAttribute("formCategoryNo", board.getCategoryNo());
+		ra.addFlashAttribute("formTitle", board.getBoardTitle());
+		ra.addFlashAttribute("formContent", board.getBoardContent());
+		ra.addFlashAttribute("formAllowComment", board.getAllowComment());
+	}
+
 	private static boolean isProcessSanctionType(String sanctionType, Integer days) {
 		if (MEMBER_SANCTION_TYPES.contains(sanctionType)) return true;
 		return "정지".equals(sanctionType) && days != null && (days == 3 || days == 7 || days == 30);
 	}
 
-	/** 파일명에서 소문자 확장자를 뽑습니다. 확장자가 없으면 빈 문자열을 돌려줍니다. */
 	private String extractExtension(String fileName) {
 		if (fileName == null) return "";
 		int idx = fileName.lastIndexOf('.');
@@ -1118,7 +1188,6 @@ public class BoardController {
 		return fileName.substring(idx + 1).toLowerCase();
 	}
 
-	/** 정지·차단 회원 안내 문구를 한 곳에서 만듭니다. action은 '게시글을 작성할'처럼 ' 수 없습니다' 앞에 붙는 말입니다. */
 	private String sanctionMessage(Sanction sanction, String action) {
 		if (sanction == null) return null;
 		return "영구 차단".equals(sanction.getSanctionType())
