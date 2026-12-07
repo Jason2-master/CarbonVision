@@ -1,6 +1,7 @@
 package kh.carbonvision.controller;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,8 @@ import kh.carbonvision.notice.Notice;
 import kh.carbonvision.notice.NoticeService;
 import kh.carbonvision.carbonstats.CarbonStatsService;
 import kh.carbonvision.challenge.service.PersonalChallengeService;
+import kh.carbonvision.board.vo.Board;
+import kh.carbonvision.board.service.BoardService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -24,12 +27,13 @@ public class HomeController {
 	private final NoticeService noticeService;
 	private final CarbonStatsService carbonStatsService;
 	private final PersonalChallengeService personalChallengeService;
-	
+	private final BoardService boardService;
+
 	@GetMapping("/bill-analysis")
 	public String billAnalysisPage() {
 		return "views/billanalysis/BillAnalysis";
 	}
-	
+
 	@GetMapping({ "/home" })
 	public String home(Model model) {
 		int totalMemberCount = memberService.getTotalMemberCount();
@@ -48,6 +52,8 @@ public class HomeController {
 		model.addAttribute("noticeList", noticeList);
 		model.addAttribute("carbonStats", carbonStatsService.getMonthlySummary());
 		model.addAttribute("challengeList", personalChallengeService.selectPresetList());
+		List<Board> communityList = boardService.selectBoardList(0, null, null, "latest", 1, 3);
+		model.addAttribute("communityList", communityList);
 		return "views/home";
 	}
 }
