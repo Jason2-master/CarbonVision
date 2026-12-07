@@ -258,6 +258,7 @@
     	let isPwdValid = false;
     	let isNicknameValid = true;
     	let isEmailVerified = true;
+    	let profileAction = 'keep';
     	
     	
     	window.addEventListener('load',()=>{
@@ -398,6 +399,7 @@
     		    const file = e.target.files && e.target.files[0];
     		    if(!file) return;
     		    const reader = new FileReader();
+    		    profileAction = 'upload';
     		    reader.onload = (e) => {
     		        profilePreview.src = e.target.result;
     		    };
@@ -406,6 +408,7 @@
     		
     		document.getElementById('defaultProfileBtn').addEventListener('click', () => {
     		    profile.value = '';
+    		    profileAction = 'default';
     		    profilePreview.src = '/profile-img/common_img.png';
     		});
     		
@@ -444,7 +447,8 @@
     			formData.append('name',name.value.trim());
     			formData.append('nickname',nickname.value.trim());
     			formData.append('phone',phone.value.trim());
-    			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
+    			formData.append('profileAction', profileAction);
+    			if(profileAction === 'upload' && profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			
     			modifyBtn.disabled = true;
     			
@@ -455,7 +459,8 @@
     			.then(res => res.text())
     			.then(result =>{
 					if(result === 'success'){
-						location.href = '/member/info';
+						alert("수정이 완료되었습니다")
+						location.href = '/member/myPage';
 					}else{
 						modifyBtn.disabled = false;
 						alert("수정에 실패했습니다. 다시 시도해 주세요.")

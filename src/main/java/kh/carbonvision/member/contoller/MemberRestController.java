@@ -219,11 +219,13 @@ public class MemberRestController {
 	
 	@PutMapping("edit")
 	public String editInfo(@ModelAttribute Member m, @RequestParam(value ="originProfile", required=false) MultipartFile profile
-							,HttpSession session) {
+							,@RequestParam(value = "profileAction", defaultValue = "keep") String profileAction,HttpSession session) {
 		System.out.println(profile);
 		System.out.println(m);
 		
 		Member loginUser = (Member)session.getAttribute("loginUser");
+		m.setMemberNo(loginUser.getMemberNo());
+		m.setMemberId(loginUser.getMemberId());
 		
 		if(m.getName()!=null&&m.getName().isBlank()) {
 			m.setName(null);
@@ -231,8 +233,8 @@ public class MemberRestController {
 		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
 			m.setPhone(null);
 		}
-		if(m.getMemberPwd() != null) {
-			m.setMemberId(bcrypt.encode(m.getMemberPwd()));
+		if(m.getMemberPwd() != null && !m.getMemberPwd().isBlank()) {
+			m.setMemberPwd(bcrypt.encode(m.getMemberPwd()));
 		}else {
 			m.setMemberPwd(loginUser.getMemberPwd());
 		}
@@ -251,8 +253,8 @@ public class MemberRestController {
 			int ranNum = (int)(Math.random()*100000);
 			String originalFileName = profile.getOriginalFilename();
 			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
-			m.setProfile(renameProfile);
 			saveFile = new File(folder,renameProfile);
+			m.setProfile(renameProfile);
 			try {
 				profile.transferTo(saveFile);
 			} catch (IllegalStateException | IOException e) {
@@ -260,9 +262,43 @@ public class MemberRestController {
 				return "fileSaveFail";
 			}
 		}
-		return null;
+		
+		if(profileAction.equals("keep")) {
+			m.setProfile(loginUser.getProfile());
+		}
+		if(profileAction.equals("default")) {
+			m.setProfile(null);
+		}
+		
+		System.out.println(m);
+		int result = mService.editInfo(m);
+		if(result > 0) {
+			session.setAttribute("loginUser", mService.logIn(m));
+			if(profileAction.equals("upload") || profileAction.equals("default")) {
+				deleteLocalProfile(loginUser.getProfile());
+			}
+			return "success";
+		}else {
+			deleteLocalProfile(renameProfile);
+			return "fail";
+		}
+		
 	}
 	
+	private void deleteLocalProfile(String profileName) {
+		if(profileName == null || profileName.isBlank()) {
+			return;
+		}
+		if(profileName.startsWith("http")) {
+			return;
+		}
+		String targetPath = "C:\\profiles";
+		File f = new File(targetPath,profileName);
+		if(f.exists()) {
+			f.delete();
+		}
+		
+	}
 	
 	@PatchMapping("withdraw")
 	public String withdraw(HttpSession session) {
