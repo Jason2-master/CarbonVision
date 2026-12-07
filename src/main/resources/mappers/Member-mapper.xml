@@ -55,7 +55,14 @@
 	
 	<update id="editInfo">
 		update member
-		set member_pwd = #{memberPwd, jdbcType=VARCHAR}, name = #{name, jdbcType=VARCHAR}, nickname = #{nickname}, phone = #{phone, jdbcType=VARCHAR}, profile = #{profile, jdbcType=VARCHAR}
+		set 
+			<if test="memberPwd != null and memberPwd != ''">
+				member_pwd = #{memberPwd, jdbcType=VARCHAR}, 
+			</if>
+			name = #{name, jdbcType=VARCHAR}, 
+			nickname = #{nickname}, 
+			phone = #{phone, jdbcType=VARCHAR}, 
+			profile = #{profile, jdbcType=VARCHAR}
 		where member_no = #{memberNo}
 	</update>
 	
