@@ -83,4 +83,50 @@
 		set member_pwd = #{memberPwd}
 		where email=#{email} and member_status = 'Y'
 	</update>
+	
+	<!-- 개인별 포인트 적립 내역 총 건수 -->
+	<select id="selectPointHistoryCount" parameterType="map" resultType="_int">
+	    SELECT COUNT(*)
+	    FROM POINT_HISTORY P
+	    JOIN MEMBER M ON P.MEMBER_NO = M.MEMBER_NO
+	    WHERE P.MEMBER_NO = #{memberNo}
+	      AND M.MEMBER_STATUS = 'Y'
+	    <if test="startDate != null and startDate != ''">
+	      AND P.POINT_DATE &gt;= TO_DATE(#{startDate, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+	    </if>
+	    <if test="endDate != null and endDate != ''">
+	      AND P.POINT_DATE &lt; TO_DATE(#{endDate, jdbcType=VARCHAR}, 'YYYY-MM-DD') + 1
+	    </if>
+	</select>
+	
+	<!-- 개인별 포인트 적립 내역 목록 (10건 페이징) -->
+	<select id="selectPointHistoryList" parameterType="map" resultType="PointHistory">
+	    SELECT *
+	    FROM (
+	        SELECT ROWNUM AS RNUM, A.*
+	        FROM (
+	            SELECT
+	                P.POINT_NO,
+	                P.MEMBER_NO,
+	                NVL(P.POINT_AMOUNT, 0) AS POINT_AMOUNT,
+	                NVL(P.CHALLENGE_POINT, 0) AS CHALLENGE_POINT,
+	                NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0) AS TOTAL_POINT,
+	                NVL(P.POINT_REASON, '-') AS POINT_REASON,
+	                TO_CHAR(P.POINT_DATE, 'YYYY.MM.DD') AS POINT_DATE
+	            FROM POINT_HISTORY P
+	            JOIN MEMBER M ON P.MEMBER_NO = M.MEMBER_NO
+	            WHERE P.MEMBER_NO = #{memberNo}
+	              AND M.MEMBER_STATUS = 'Y'
+	            <if test="startDate != null and startDate != ''">
+	              AND P.POINT_DATE &gt;= TO_DATE(#{startDate, jdbcType=VARCHAR}, 'YYYY-MM-DD')
+	            </if>
+	            <if test="endDate != null and endDate != ''">
+	              AND P.POINT_DATE &lt; TO_DATE(#{endDate, jdbcType=VARCHAR}, 'YYYY-MM-DD') + 1
+	            </if>
+	            ORDER BY P.POINT_DATE DESC, P.POINT_NO DESC
+	        ) A
+	        WHERE ROWNUM &lt;= #{endRow}
+	    )
+	    WHERE RNUM &gt;= #{startRow}
+	</select>
 </mapper>
