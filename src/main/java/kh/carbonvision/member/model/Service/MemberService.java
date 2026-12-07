@@ -50,5 +50,9 @@ public class MemberService {
 
 	public int withdraw(int memberNo) {
 		return mapper.withdraw(memberNo);
+	}
+
+	public int editInfo(Member m) {
+		return mapper.editInfo(m);
 	}		
 }

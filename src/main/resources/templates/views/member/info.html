@@ -83,7 +83,6 @@
         }
         
         #profilePreviewBox {
-    	display: none;
     	margin-top: 6px;
 		}
 
@@ -94,12 +93,37 @@
 	    border-radius: 50%;
 	    border: 1px solid #ccc;
 		}
-		#profile {
-	    font-size: 0; /* 옆에 붙는 '선택된 파일 없음' 글자 숨김 */
+		
+		.profile-btn-row {
+		    display: flex;
+		    align-items: center;
+		    gap: 6px;
 		}
-	
-		#profile::file-selector-button {
-	    font-size: 13px; /* '파일 선택' 버튼 글자 크기만 복구 */
+		
+		#profile {
+		    display: none;
+		}
+		
+		.profile-btn {
+		    box-sizing: border-box;
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    height: 28px;
+		    padding: 0 10px;
+		    font-size: 13px;
+		    font-family: inherit;
+		    line-height: 1;
+		    color: #000;
+		    background-color: #efefef;
+		    border: 1px solid #767676;
+		    border-radius: 2px;
+		    cursor: pointer;
+		    white-space: nowrap;
+		}
+		
+		.profile-btn:hover {
+		    background-color: #e5e5e5;
 		}
     </style>
 </head>
@@ -163,7 +187,7 @@
 		</th:block>
             <div class="field">
                 <label for="name">이름</label>
-                <input type="text" th:value="${session.loginUser.name}" id="name" name="name" maxlength="20"  required>
+                <input type="text" th:value="${session.loginUser.name}" id="name" name="name" maxlength="20">
             </div>
 		
             <div class="field">	
@@ -176,18 +200,22 @@
             <div class="field">
                 <label for="phone">전화번호</label>
                 <input type="text" id="phone" name="phone"
+                		th:value="${session.loginUser.phone}"
                        placeholder="'-' 없이 숫자만 입력 (예: 01012345678)"
                        maxlength="11"
-                       required>
+                       >
                 <span id="phoneMsg"></span>
             </div>
 
             <div class="field">
-			    <label for="profile">프로필 사진</label>
-			    <input type="file" id="profile" name="profile" accept="image/*">
-			    <div id="profilePreviewBox" th:with="profile=${session.loginUser.profile}" 
-			    		th:style="${#strings.isEmpty(profile)} ? 'display:none' : 'display:block'">
-			        <img id="profilePreview" th:src="${#strings.startsWith(profile, 'http') ? profile : '/profile-img/'+profile}" alt="프로필 미리보기">
+			    <label>프로필 사진</label>
+			    <div class="profile-btn-row">
+			        <input type="file" id="profile" name="profile" accept="image/*">
+			        <label for="profile" class="profile-btn">파일 선택</label>
+			        <button type="button" id="defaultProfileBtn" class="profile-btn">기본프로필 이미지로 변경</button>
+			    </div>
+			    <div id="profilePreviewBox" th:with="profile=${session.loginUser.profile}">
+			        <img id="profilePreview" th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필 미리보기">
 			    </div>
 			</div>
 			
@@ -195,7 +223,7 @@
 			
 			
             <div class="btn-group">
-                <button type="button" id="modifyBtn" disabled>수정하기</button>
+                <button type="button" id="modifyBtn">수정하기</button>
                 <button type="button" id="backBtn" onclick="location.href='/member/myPage'">뒤로가기</button>
             </div>
         </form>
@@ -217,6 +245,7 @@
     	const memberId = document.getElementById("memberId");
     	const name = document.getElementById("name");
     	const nickname = document.getElementById("nickname");
+    	const nicknameMsg = document.getElementById('nicknameMsg');
     	const phone = document.getElementById("phone");
     	const profile = document.getElementById("profile");
     	const profilePreviewBox = document.getElementById('profilePreviewBox');
@@ -227,8 +256,9 @@
     	let fullEmail;
     	let isPwdConfirmValid = false;
     	let isPwdValid = false;
-    	let isNicknameValid = false;
+    	let isNicknameValid = true;
     	let isEmailVerified = true;
+    	let profileAction = 'keep';
     	
     	
     	window.addEventListener('load',()=>{
@@ -238,6 +268,8 @@
 	    			if(changePwd.style.display === 'none'){
 		    			changePwd.style.display = 'block'
 		    			e.target.innerText = '비밀번호 변경 취소'
+		    			emailMsg.innerText = '우측의 [본인인증] 버튼을 눌러 인증을 완료해 주세요.'
+		    		    emailMsg.style.color = 'red'
 		    			isEmailVerified = false;
 	    			}else if(changePwd.style.display === 'block'){
 	    				changePwd.style.display = 'none'
@@ -259,15 +291,6 @@
     			emailDomainDirect.style.display = 'block';
     			emailDomainDirect.value = /*[[${(session.loginUser.email).split("@")[1].trim()}]]*/'';
     		}
-    		emailDomain.addEventListener('change', () => {
-			    if (emailDomain.value === 'direct') {
-			        emailDomainDirect.style.display = 'block';
-			        emailDomainDirect.focus();
-			    } else {
-			        emailDomainDirect.style.display = 'none';
-			        emailDomainDirect.value = '';
-			    }
-			});
     		document.getElementById('sendEmailBtn').addEventListener('click',()=>{
 				const emailMsg = document.getElementById('emailMsg');
 				const directDomain = document.getElementById('emailDomainDirect');
@@ -289,13 +312,13 @@
 				.then(res => res.text())
 				.then(result => {
 
-					if(result === "sent"){
+					if(result.trim() === "sent"){
 						emailMsg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
 						emailMsg.style.color = 'black';
 						
 						verifyBox.style.display = 'flex';
 						verifyNum.focus();
-					}else if(result === "mailSendFail"){
+					}else if(result.trim() === "mailSendFail"){
 						emailMsg.innerText = '메일발송에 실패하였습니다. 잠시 후 다시 시도해주세요';
 						emailMsg.style.color = 'red';
 					}
@@ -358,8 +381,14 @@
     			
     		});
     		}
-    		modifyBtn.disabled = true;
-    		nickname.addEventListener('focusout',()=>checkDuplicate(nickname))
+    		nickname.addEventListener('focusout',()=>{
+				if(nickname.value.trim() === /*[[${session.loginUser.nickname}]]*/''){
+					nicknameMsg.innerText = '';
+					isNicknameValid = true;
+			        return;
+				}
+				checkDuplicate(nickname)
+			});
     		nickname.addEventListener('input', () =>isNicknameValid = false);
     		
     		phone.addEventListener('input', (e) => {
@@ -370,17 +399,17 @@
     		    const file = e.target.files && e.target.files[0];
     		    if(!file) return;
     		    const reader = new FileReader();
+    		    profileAction = 'upload';
     		    reader.onload = (e) => {
     		        profilePreview.src = e.target.result;
-    		        profilePreviewBox.style.display = 'block';
     		    };
     		    reader.readAsDataURL(file);
     		});
     		
-    		profile.addEventListener('cancel', () => {
+    		document.getElementById('defaultProfileBtn').addEventListener('click', () => {
     		    profile.value = '';
-    		    profilePreview.src = '';
-    		    profilePreviewBox.style.display = 'none';
+    		    profileAction = 'default';
+    		    profilePreview.src = '/profile-img/common_img.png';
     		});
     		
     		
@@ -389,12 +418,12 @@
     		modifyBtn.addEventListener('click', () => {
     			
 				
-				if(changePwd.style.display !== 'none' && !isPwdValid){
+				if(changePwd && changePwd.style.display !== 'none' && !isPwdValid){
 					memberPwd.focus();
 					return;
 				}
 				
-				if(changePwd.style.display !== 'none' && !isPwdConfirmValid){
+				if(changePwd && changePwd.style.display !== 'none' && !isPwdConfirmValid){
 					pwdConfirm.focus();
 					return;
 				}
@@ -409,6 +438,7 @@
 					return;
 				}
     			
+				
     			
     			const formData = new FormData();
     			if (memberPwd) {
@@ -417,7 +447,8 @@
     			formData.append('name',name.value.trim());
     			formData.append('nickname',nickname.value.trim());
     			formData.append('phone',phone.value.trim());
-    			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
+    			formData.append('profileAction', profileAction);
+    			if(profileAction === 'upload' && profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			
     			modifyBtn.disabled = true;
     			
@@ -428,7 +459,8 @@
     			.then(res => res.text())
     			.then(result =>{
 					if(result === 'success'){
-						location.href = '/member/info';
+						alert("수정이 완료되었습니다")
+						location.href = '/member/myPage';
 					}else{
 						modifyBtn.disabled = false;
 						alert("수정에 실패했습니다. 다시 시도해 주세요.")
@@ -459,6 +491,8 @@
 				setValidState(false);
 				return;
 			}
+			
+			
 			
 			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
 			.then(res=> res.json())
