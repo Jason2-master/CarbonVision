@@ -6,7 +6,7 @@
 		LEFT JOIN (
 			SELECT M2.MEMBER_NO,
 			       CASE
-			           WHEN EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M2.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단') THEN 'BANNED'
+			           WHEN EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M2.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL) THEN 'BANNED'
 			           WHEN M2.MEMBER_ROLE = 'ADMIN' THEN 'ADMIN'
 			           WHEN NVL(P2.TOTAL_POINT, 0) &lt;= 0 THEN 'SEED'
 			           WHEN P2.PCT &lt;= 1 THEN 'MASTER'
@@ -25,7 +25,7 @@
 			        JOIN POINT_HISTORY PH ON M3.MEMBER_NO = PH.MEMBER_NO
 			       WHERE M3.MEMBER_STATUS = 'Y'
 			         AND M3.MEMBER_ROLE = 'USER'
-			         AND NOT EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M3.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단')
+			         AND NOT EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M3.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL)
 			       GROUP BY M3.MEMBER_NO
 			      HAVING SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) &gt; 0
 			  ) P2 ON M2.MEMBER_NO = P2.MEMBER_NO
@@ -419,6 +419,9 @@
 			<if test='notice == "Y" or notice == "N"'>
 				AND B.IS_NOTICE = #{notice}
 			</if>
+			<if test="categoryNo != null and categoryNo != 0">
+				AND B.CATEGORY_NO = #{categoryNo}
+			</if>
 			<if test="keyword != null and keyword != ''">
 				<choose>
 					<when test="condition == 'title'">
@@ -575,8 +578,9 @@
 			  FROM SANCTION
 			 WHERE MEMBER_NO = #{memberNo}
 			   AND (
-			       SANCTION_TYPE = '영구 차단'
-			       OR (SANCTION_TYPE = '정지' AND (END_AT IS NULL OR END_AT &gt; SYSDATE))
+			       (SANCTION_TYPE = '영구 차단' AND END_AT IS NULL)
+			       OR (SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+			           AND (END_AT IS NULL OR END_AT &gt; SYSDATE))
 			   )
 			 ORDER BY SANCTION_NO DESC
 		)
@@ -674,7 +678,10 @@
 			SANCTION_NO, REPORT_NO, MEMBER_NO, SANCTION_TYPE, SANCTION_REASON, START_AT, END_AT, CREATED_AT
 		) VALUES (
 			(SELECT NVL(MAX(SANCTION_NO), 0) + 1 FROM SANCTION),
-			#{reportNo},
+			<choose>
+				<when test="reportNo > 0">#{reportNo}</when>
+				<otherwise>NULL</otherwise>
+			</choose>,
 			#{memberNo},
 			#{sanctionType},
 			#{sanctionReason},
@@ -703,7 +710,14 @@
 		  JOIN MEMBER M ON (S.MEMBER_NO = M.MEMBER_NO)
 		<where>
 			<if test="sanctionType != null and sanctionType != 'ALL'">
-				AND S.SANCTION_TYPE = #{sanctionType}
+				<choose>
+					<when test='sanctionType == "정지"'>
+						AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+					</when>
+					<otherwise>
+						AND S.SANCTION_TYPE = #{sanctionType}
+					</otherwise>
+				</choose>
 			</if>
 			<if test="keyword != null and keyword != ''">
 				AND (M.NICKNAME LIKE '%' || #{keyword} || '%' OR M.MEMBER_ID LIKE '%' || #{keyword} || '%')
@@ -725,15 +739,23 @@
 				       M.NICKNAME AS MEMBER_NICKNAME,
 				       M.MEMBER_ID,
 				       CASE
-				           WHEN S.SANCTION_TYPE = '영구 차단' THEN 1
-				           WHEN S.SANCTION_TYPE = '정지' AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE) THEN 1
+				           WHEN S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL THEN 1
+				           WHEN S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+				                AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE) THEN 1
 				           ELSE 0
 				       END AS ACTIVE
 				  FROM SANCTION S
 				  JOIN MEMBER M ON (S.MEMBER_NO = M.MEMBER_NO)
 				<where>
 					<if test="sanctionType != null and sanctionType != 'ALL'">
-						AND S.SANCTION_TYPE = #{sanctionType}
+						<choose>
+							<when test='sanctionType == "정지"'>
+								AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+							</when>
+							<otherwise>
+								AND S.SANCTION_TYPE = #{sanctionType}
+							</otherwise>
+						</choose>
 					</if>
 					<if test="keyword != null and keyword != ''">
 						AND (M.NICKNAME LIKE '%' || #{keyword} || '%' OR M.MEMBER_ID LIKE '%' || #{keyword} || '%')
@@ -747,10 +769,21 @@
 
 	<update id="releaseSanction">
 		UPDATE SANCTION
-		   SET SANCTION_TYPE = '해제',
-		       END_AT = SYSDATE
+		   SET END_AT = SYSDATE
 		 WHERE SANCTION_NO = #{sanctionNo}
+		   AND (END_AT IS NULL OR END_AT &gt; SYSDATE)
 	</update>
+
+	<select id="countActiveSanctions" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SANCTION
+		 WHERE MEMBER_NO = #{memberNo}
+		   AND (
+		       (SANCTION_TYPE = '영구 차단' AND END_AT IS NULL)
+		       OR (SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+		           AND (END_AT IS NULL OR END_AT &gt; SYSDATE))
+		   )
+	</select>
 
 	<update id="clearMemberSuspendEndDate">
 		UPDATE MEMBER
@@ -758,6 +791,98 @@
 		 WHERE MEMBER_NO = #{memberNo}
 	</update>
 
+
+	<!-- 관리자 '회원 관리' 탭: 상태 필터(ALL / ACTIVE / SANCTIONED / WITHDRAWN) + 아이디·닉네임·이메일 검색 -->
+	<sql id="adminMemberWhere">
+		<where>
+			<if test='status == "ACTIVE"'>
+				AND M.MEMBER_STATUS = 'Y'
+				AND NOT EXISTS (
+					SELECT 1 FROM SANCTION S
+					 WHERE S.MEMBER_NO = M.MEMBER_NO
+					   AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+					   AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				)
+			</if>
+			<if test='status == "SANCTIONED"'>
+				AND M.MEMBER_STATUS = 'Y'
+				AND EXISTS (
+					SELECT 1 FROM SANCTION S
+					 WHERE S.MEMBER_NO = M.MEMBER_NO
+					   AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+					   AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				)
+			</if>
+			<if test='status == "WITHDRAWN"'>
+				AND M.MEMBER_STATUS = 'N'
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (M.MEMBER_ID LIKE '%' || #{keyword} || '%'
+				     OR M.NICKNAME LIKE '%' || #{keyword} || '%'
+				     OR M.EMAIL LIKE '%' || #{keyword} || '%')
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminMemberCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM MEMBER M
+		<include refid="adminMemberWhere"/>
+	</select>
+
+	<select id="selectAdminMemberList" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT M.MEMBER_NO,
+				       M.MEMBER_ID,
+				       M.NICKNAME AS MEMBER_NICKNAME,
+				       M.EMAIL,
+				       M.MEMBER_STATUS,
+				       M.MEMBER_ROLE,
+				       TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS ENROLL_DATE,
+				       TO_CHAR(M.SUSPEND_END_DATE, 'YYYY-MM-DD') AS SUSPEND_END_DATE,
+				       NVL((SELECT COUNT(*) FROM SANCTION W
+				             WHERE W.MEMBER_NO = M.MEMBER_NO
+				               AND W.SANCTION_TYPE = '경고'), 0) AS WARNING_COUNT,
+				       NVL(SAN.SANCTION_NO, 0) AS SANCTION_NO,
+				       SAN.SANCTION_TYPE,
+				       SAN.END_AT
+				  FROM MEMBER M
+				  LEFT JOIN (
+				      SELECT * FROM (
+				          SELECT S.MEMBER_NO,
+				                 S.SANCTION_NO,
+				                 S.SANCTION_TYPE,
+				                 TO_CHAR(S.END_AT, 'YYYY-MM-DD HH24:MI') AS END_AT,
+				                 ROW_NUMBER() OVER (PARTITION BY S.MEMBER_NO
+				                                    ORDER BY CASE WHEN S.SANCTION_TYPE = '영구 차단' THEN 0 ELSE 1 END,
+				                                             S.SANCTION_NO DESC) AS RN
+				            FROM SANCTION S
+				           WHERE S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+				             AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				      )
+				     WHERE RN = 1
+				  ) SAN ON (M.MEMBER_NO = SAN.MEMBER_NO)
+				<include refid="adminMemberWhere"/>
+				 ORDER BY M.MEMBER_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<!-- 직접 제재 전에 회원 존재·권한·상태를 확인합니다. -->
+	<select id="selectMemberForSanction" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT MEMBER_NO,
+		       MEMBER_ID,
+		       NICKNAME AS MEMBER_NICKNAME,
+		       EMAIL,
+		       MEMBER_STATUS,
+		       MEMBER_ROLE,
+		       TO_CHAR(ENROLL_DATE, 'YYYY-MM-DD') AS ENROLL_DATE,
+		       TO_CHAR(SUSPEND_END_DATE, 'YYYY-MM-DD') AS SUSPEND_END_DATE
+		  FROM MEMBER
+		 WHERE MEMBER_NO = #{memberNo}
+	</select>
 
 	<select id="selectMemberTier" resultType="string">
 		SELECT T.WRITER_TIER

@@ -55,6 +55,10 @@ public class BoardController {
 			"hwp", "hwpx",
 			"zip", "7z", "rar", "tar", "gz");
 
+	/** 회원 관리 탭에서 고를 수 있는 직접 제재 종류입니다. */
+	private static final List<String> MEMBER_SANCTION_TYPES = List.of(
+			"경고", "3일 정지", "7일 정지", "30일 정지", "영구 차단");
+
 	@GetMapping("list")
 	public String boardList(
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
@@ -884,20 +888,29 @@ public class BoardController {
 
 		int boardLimit = 15;
 		int pageLimit = 5;
-		int totalCount = "sanction".equals(tab)
-				? bService.selectAdminSanctionCount(sanctionType, keyword)
-				: bService.selectAdminReportCount(status, targetType, condition, keyword);
+		boolean memberTab = "member".equals(tab);
+		int rowLimit = memberTab ? 10 : boardLimit;
+		int totalCount;
+		if (memberTab) {
+			totalCount = bService.selectAdminMemberCount(status, keyword);
+		} else if ("sanction".equals(tab)) {
+			totalCount = bService.selectAdminSanctionCount(sanctionType, keyword);
+		} else {
+			totalCount = bService.selectAdminReportCount(status, targetType, condition, keyword);
+		}
 
-		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / rowLimit));
 		if (page < 1) page = 1;
 		if (page > maxPage) page = maxPage;
 
-		int startRow = (page - 1) * boardLimit + 1;
-		int endRow = page * boardLimit;
+		int startRow = (page - 1) * rowLimit + 1;
+		int endRow = page * rowLimit;
 		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
 		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
 
-		if ("sanction".equals(tab)) {
+		if (memberTab) {
+			model.addAttribute("memberList", bService.selectAdminMemberList(status, keyword, startRow, endRow));
+		} else if ("sanction".equals(tab)) {
 			model.addAttribute("sanctionList", bService.selectAdminSanctionList(sanctionType, keyword, startRow, endRow));
 		} else {
 			model.addAttribute("reportList", bService.selectAdminReportList(status, targetType, condition, keyword, startRow, endRow));
@@ -974,6 +987,55 @@ public class BoardController {
 		}
 
 		res.put("success", bService.releaseSanction(sanctionNo, memberNo));
+		return res;
+	}
+
+	/** 관리자 '회원 관리' 탭에서 신고 없이 회원을 바로 제재합니다. */
+	@PostMapping("admin/member/sanction")
+	@ResponseBody
+	public Map<String, Object> sanctionMember(
+			@RequestParam("memberNo") int memberNo,
+			@RequestParam("sanctionType") String sanctionType,
+			@RequestParam(value = "sanctionReason", required = false) String sanctionReason,
+			HttpSession session) {
+
+		Map<String, Object> res = new HashMap<>();
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null || !"ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 권한이 필요합니다.");
+			return res;
+		}
+
+		if (!MEMBER_SANCTION_TYPES.contains(sanctionType)) {
+			res.put("success", false);
+			res.put("message", "제재 종류가 올바르지 않습니다.");
+			return res;
+		}
+
+		Sanction target = bService.selectMemberForSanction(memberNo);
+		if (target == null) {
+			res.put("success", false);
+			res.put("message", "회원을 찾을 수 없습니다.");
+			return res;
+		}
+		// 관리자 계정은 관리자끼리도 제재할 수 없게 막습니다.
+		if ("ADMIN".equalsIgnoreCase(target.getMemberRole())) {
+			res.put("success", false);
+			res.put("message", "관리자 계정은 제재할 수 없습니다.");
+			return res;
+		}
+		if (!"Y".equals(target.getMemberStatus())) {
+			res.put("success", false);
+			res.put("message", "탈퇴한 회원은 제재할 수 없습니다.");
+			return res;
+		}
+
+		boolean ok = bService.sanctionMember(memberNo, sanctionType, sanctionReason);
+		res.put("success", ok);
+		if (!ok) {
+			res.put("message", "제재 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+		}
 		return res;
 	}
 

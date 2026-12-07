@@ -250,6 +250,52 @@ public class BoardService {
 		return bMapper.selectReportDetail(reportNo);
 	}
 
+	/* ===== 관리자 '회원 관리' 탭 ===== */
+
+	public int selectAdminMemberCount(String status, String keyword) {
+		return bMapper.selectAdminMemberCount(status, keyword);
+	}
+
+	public List<Sanction> selectAdminMemberList(String status, String keyword, int startRow, int endRow) {
+		return bMapper.selectAdminMemberList(status, keyword, startRow, endRow);
+	}
+
+	public Sanction selectMemberForSanction(int memberNo) {
+		return bMapper.selectMemberForSanction(memberNo);
+	}
+
+	/** 신고 없이 관리자가 직접 회원을 제재합니다. (reportNo = 0 → SANCTION.REPORT_NO NULL) */
+	@Transactional
+	public boolean sanctionMember(int memberNo, String sanctionType, String sanctionReason) {
+		Integer days = sanctionDays(sanctionType);
+		boolean permanent = "영구 차단".equals(sanctionType);
+		boolean warning = "경고".equals(sanctionType);
+		if (days == null && !permanent && !warning) return false;
+
+		String reason = (sanctionReason == null || sanctionReason.isBlank())
+				? "관리자 직접 제재"
+				: sanctionReason.trim();
+
+		int result = bMapper.insertSanction(0, memberNo, sanctionType, reason, days);
+		if (result == 0) return false;
+
+		// 경고는 로그인·게시글 제한이 없으므로 정지 종료일을 건드리지 않습니다.
+		if (days != null) {
+			bMapper.updateMemberSuspendEndDate(memberNo, days, false);
+		} else if (permanent) {
+			bMapper.updateMemberSuspendEndDate(memberNo, null, true);
+		}
+		return true;
+	}
+
+	/** '3일 정지'·'7일 정지'·'30일 정지'의 일수. 그 외 종류는 null. */
+	private Integer sanctionDays(String sanctionType) {
+		if ("3일 정지".equals(sanctionType)) return 3;
+		if ("7일 정지".equals(sanctionType)) return 7;
+		if ("30일 정지".equals(sanctionType)) return 30;
+		return null;
+	}
+
 	@Transactional
 	public boolean processReport(long reportNo, String reportStatus, boolean hideTarget, String sanctionType, String sanctionReason, Integer days) {
 		Report report = bMapper.selectReportDetail(reportNo);
