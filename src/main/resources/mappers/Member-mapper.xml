@@ -31,7 +31,7 @@
 	<select id="checkEmail" resultType="_int">
 		select count(*)
 		from member
-		where email=#{email}
+		where email=#{email} and member_status = 'Y'
 	</select>
 
 	<select id="getTotalMemberCount" resultType="_int">
@@ -70,5 +70,17 @@
 		update member
 		set member_status = 'N'
 		where member_no = #{memberNo}
+	</update>
+	
+	<select id="selectId" resultType="Member">
+		select member_id , join_path
+		from member
+		where email=#{email} and member_status = 'Y'
+	</select>
+	
+	<update id="resetPwd">
+		update member
+		set member_pwd = #{memberPwd}
+		where email=#{email} and member_status = 'Y'
 	</update>
 </mapper>

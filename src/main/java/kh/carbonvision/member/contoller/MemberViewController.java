@@ -72,6 +72,11 @@ public class MemberViewController {
 		return "info";
 	}
 	
+	@GetMapping("findIdPwd")
+	public String findIdPwd() {
+		return "findIdPwd";
+	}
+	
 	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {
 	    String referer = request.getHeader("Referer");
 	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();

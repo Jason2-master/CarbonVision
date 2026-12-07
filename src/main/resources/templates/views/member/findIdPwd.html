@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>아이디/비밀번호 찾기</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        #findPage {
+            width: 420px;
+            margin: 40px auto;
+        }
+
+        #findPage h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        #findForm {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-row,
+        .email-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .email-row {
+            align-items: center;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 36px;
+            padding: 0 8px;
+        }
+
+        .input-row input,
+        .email-row input,
+        .email-row select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .input-row button,
+        .email-row button {
+            flex-shrink: 0;
+            height: 36px;
+            padding: 0 12px;
+        }
+
+        #errorMsg {
+            margin: 0;
+            text-align: center;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-group button {
+		    flex: 1;
+		    height: 40px;
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    white-space: nowrap;
+		}
+		
+		.id-result-box {
+		    border: 3px solid skyblue;
+		    text-align: center;
+		    padding: 20px;
+		    font-size: 15px;
+		    line-height: 1.6;
+		}
+		
+		.id-result-box p {
+		    margin: 0 0 8px 0;
+		}
+		
+		.id-result-value {
+		    font-size: 26px;
+		    font-weight: bold;
+		    text-decoration: underline;
+		}
+    </style>
+</head>
+<body>
+    <main id="findPage">
+        <h1>아이디/비밀번호 찾기</h1>
+        <form id="findForm">
+        
+            <div class="field">
+                <label for="emailId">이메일*</label>
+                <div class="email-row">
+                    <input type="text" id="emailId" required>
+                    <span>@</span>
+                    <select id="emailDomain" name="emailDomain">
+                        <option value="naver.com">naver.com</option>
+                        <option value="gmail.com">gmail.com</option>
+                        <option value="daum.net">daum.net</option>
+                        <option value="kakao.com">kakao.com</option>
+                        <option value="direct">직접 입력</option>
+                    </select>
+                    <button type="button" id="sendEmailBtn">본인인증</button>
+                </div>
+                <input type="text" id="emailDomainDirect" placeholder="도메인 직접 입력" style="display: none;">
+                <span id="emailMsg"></span>
+
+                <div class="input-row" id="emailVerifyBox" style="display: none;">
+                    <input type="text" id="verifyNum" placeholder="인증번호 입력" maxlength="6">
+                    <button type="button" id="verifyBtn">인증확인</button>
+                </div>
+                <span id="verifyMsg"></span>
+            </div>
+            
+            <div class="btn-group">
+	          	<button type="button" style="display:none" id="togglePwdBtn">비밀번호 초기화</button>
+	        </div>
+	        
+	        <div id="resetPwdBox" style="display:none">
+	            <div class="field">
+	                <label for="memberPwd">새 비밀번호*</label>
+	                <input type="password" placeholder="영문·숫자·특수문자 중 3가지 이상 조합 (6자 이상)" id="memberPwd" name="memberPwd" maxlength="30" required>
+	                <span id="pwdMsg"></span>
+	            </div>
+	
+	            <div class="field">
+	                <label for="memberPwdConfirm">새 비밀번호 확인*</label>
+	                <input type="password" id="memberPwdConfirm" required>
+	                <span id="pwdConfirmMsg"></span>
+	            </div>
+			</div>
+
+            <p id="errorMsg"></p>
+
+            <div class="btn-group">
+                <button type="button" id="resetPwdBtn" style="display:none">비밀번호 초기화 확인</button>
+                <button type="button" id="goLoginBtn" onclick="location.href='/member/logIn'">로그인</button>
+            </div>
+        </form>
+        
+    </main>
+    <script>
+    	const resetPwdBox = document.getElementById("resetPwdBox");
+    	const togglePwdBtn = document.getElementById("togglePwdBtn");
+    	const memberPwd = document.getElementById("memberPwd");
+    	const pwdConfirm = document.getElementById("memberPwdConfirm");
+    	const emailId = document.getElementById("emailId");
+    	const emailDomain = document.getElementById("emailDomain");
+    	const emailDomainDirect = document.getElementById('emailDomainDirect');
+    	const verifyNum = document.getElementById('verifyNum');
+    	const verifyMsg = document.getElementById('verifyMsg');
+    	const verifyBtn = document.getElementById('verifyBtn');
+        const resetPwdBtn = document.getElementById('resetPwdBtn');
+    	
+        
+    	let fullEmail;
+    	let isPwdConfirmValid = false;
+    	let isPwdValid = false;
+    	let isEmailVerified = false;
+    	
+    	
+    	window.addEventListener('load',()=>{
+
+    		if(resetPwdBox){
+    			togglePwdBtn.addEventListener('click',(e)=>{
+	    			if(resetPwdBox.style.display === 'none'){
+		    			resetPwdBox.style.display = 'block';
+		    			e.target.innerText = '비밀번호 초기화 취소';
+		    			resetPwdBtn.style.display = 'flex';
+	    			}else if(resetPwdBox.style.display === 'block'){
+	    				resetPwdBox.style.display = 'none';
+	    	    		e.target.innerText = '비밀번호 초기화';
+	    	    		memberPwd.value = '';
+	    	    		pwdConfirm.value = '';
+	    	    		validatePwdConfirm();
+	    	    		validatePwd();
+	    	    		resetPwdBtn.style.display = 'none';
+	    			}
+	    		});
+    		}
+    		
+    		memberPwd.addEventListener('input', validatePwd);
+    		pwdConfirm.addEventListener('input', validatePwdConfirm);
+    		emailDomain.addEventListener('change', () => {
+			    if (emailDomain.value === 'direct') {
+			        emailDomainDirect.style.display = 'block';
+			        emailDomainDirect.focus();
+			    } else {
+			        emailDomainDirect.style.display = 'none';
+			        emailDomainDirect.value = '';
+			    }
+			});
+    		document.getElementById('sendEmailBtn').addEventListener('click',()=>{
+				const msg = document.getElementById('emailMsg');
+				const directDomain = document.getElementById('emailDomainDirect');
+				const id = emailId.value.trim();
+				const domain = emailDomain.value === 'direct'
+					? directDomain.value.trim() : emailDomain.value;
+				const verifyBox = document.getElementById('emailVerifyBox');
+				
+				
+				if( id === ''){
+					msg.innerText = '이메일을 입력해주세요';
+					msg.style.color = 'red';
+					emailId.focus();
+					return;
+				}
+				
+				if(domain === ''){
+					msg.innerText = '도메인을 입력해주세요';
+					msg.style.color = 'red';
+					directDomain.focus();
+					return;
+				}
+				
+				fullEmail = `${id}@${domain}`;
+				msg.innerText = '인증번호 발송 중...';
+				msg.style.color = 'gray';
+				
+				fetch('/rest/member/findEmail',{
+					method: 'post',
+					headers: {'content-type' : 'application/x-www-form-urlencoded'},
+					body: new URLSearchParams({email:fullEmail})
+				})
+				.then(res => res.text())
+				.then(result => {
+
+					if(result === "0"){
+						msg.innerText = '등록되지 않은 이메일 입니다';
+						msg.style.color = 'red';
+						verifyBox.style.display = 'none';
+					}else if(result === "sent"){
+						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
+						msg.style.color = 'black';
+						
+						verifyBox.style.display = 'flex';
+						verifyNum.focus();
+					}else if(result === "mailSendFail"){
+						msg.innerText = '메일발송에 실패하였습니다. 잠시 후 다시 시도해주세요';
+						msg.style.color = 'red';
+					}
+					
+				})
+				.catch(err => {
+					console.log(err);
+				    msg.innerText = '발송 중 오류가 발생했습니다. 다시 시도해 주세요.';
+				    msg.style.color = 'red';
+				});
+    		});
+    		
+    		verifyBtn.addEventListener('click', () => {
+				const code = verifyNum.value.trim();
+    			if(code === ''){
+    				isEmailVerified = false;
+    				verifyMsg.innerText = '인증번호를 입력해주세요';
+   					verifyMsg.style.color = 'red';
+   					verifyNum.focus();
+    				return;
+    			}
+				
+				verifyMsg.innerText = '인증번호 확인 중...';
+			    verifyMsg.style.color = 'gray';
+				
+			    fetch('/rest/member/verifyEmail',{
+					method: 'post',
+					headers: {'content-type' : 'application/x-www-form-urlencoded'},
+					body: new URLSearchParams({
+						email: fullEmail,
+						code : code
+					})
+			    })
+			    .then(res => res.text())
+			    .then(result => {
+			    	const status = result.trim();
+
+			        if (status === 'matched') {
+			            isEmailVerified = true;
+			            verifyMsg.innerText = '이메일이 확인되었습니다';
+			            verifyMsg.style.color = 'green';
+			            verifyNum.disabled = true;
+			            verifyBtn.disabled = true;
+			            emailId.disabled = true;
+			            emailDomain.disabled = true;
+			            emailDomainDirect.disabled = true;
+			            sendEmailBtn.disabled = true;
+			            
+			            fetch('/rest/member/selectId')
+						.then(res => res.json())
+						.then(data => {
+							if(data.status.trim() === 'unauthorized'){
+								alert('유효하지 않은 접근입니다.')
+								location.href='/member/logIn';
+							}
+							if(data.status.trim() === 'expired'){
+								alert('본인인증 유효시간이 만료되었습니다. 다시 시도해주세요.')
+								location.href='/member/logIn';
+							}
+							if(data.status.trim() === 'ok'){
+								if(data.joinPath === 'KAKAO'){
+									alert('카카오 간편가입 회원입니다. 카카오 로그인을 시도해 주세요.');
+									location.href='/member/logIn';
+								}else{
+									const resultBox = document.createElement('div');
+									resultBox.className = "id-result-box";
+									
+									const desc = document.createElement('p');
+									desc.innerText = '회원님의 아이디는 아래와 같습니다.';
+									
+									const idSpan = document.createElement('span');
+									idSpan.className = 'id-result-value';
+									idSpan.innerText = data.memberId;
+									
+									resultBox.append(desc, idSpan);
+									
+									togglePwdBtn.parentElement.before(resultBox);
+									
+						            togglePwdBtn.style.display = 'flex';
+								}
+							}else{
+								alert('아이디 조회에 실패하였습니다')
+								location.href='/member/logIn';
+							}
+						})
+						.catch(err =>{
+							console.log(err)
+							alert("아이디 조회 중 오류가 발생했습니다.")
+						});
+			            
+			        } else if (status === 'expired') {
+			            isEmailVerified = false;
+			            verifyMsg.innerText = '인증번호가 만료되었습니다. 다시 시도해 주세요';
+			            verifyMsg.style.color = 'red';
+			        } else {
+			            isEmailVerified = false;
+			            verifyMsg.innerText = '인증번호가 일치하지 않습니다. 다시 시도해 주세요';
+			            verifyMsg.style.color = 'red';
+			        }
+			    })
+			    .catch(err => {
+			        console.log(err);
+			        isEmailVerified = false;
+			        verifyMsg.innerText = '인증 확인 중 오류가 발생했습니다';
+			        verifyMsg.style.color = 'red';
+			    });
+    		});
+    		
+    		resetPwdBtn.addEventListener('click', () => {
+				if(!isPwdValid){
+					memberPwd.focus();
+					return;
+				}
+				
+				if(!isPwdConfirmValid){
+					pwdConfirm.focus();
+					return;
+				}
+				
+				if(!isEmailVerified){
+					emailId.focus();
+					return;
+				}
+    			
+    			const formData = new FormData();
+    			formData.append('memberPwd', memberPwd.value.trim());
+    			formData.append('email', fullEmail);
+    			
+    			resetPwdBtn.disabled = true;
+    			
+    			fetch('/rest/member/resetPwd',{
+					method:'PATCH',
+					body: formData
+    			})
+    			.then(res => res.text())
+    			.then(result =>{
+					if(result === 'success'){
+						location.href = '/member/logIn';
+					}else{
+						resetPwdBtn.disabled = false;
+						alert("비밀번호 변경에 실패했습니다. 다시 시도해 주세요.");
+					}
+    			})
+    			.catch(err => {
+    				console.log(err);
+    				resetPwdBtn.disabled = false;
+    				alert("비밀번호 변경에 실패했습니다. 다시 시도해 주세요.");
+    			});
+    			
+    		});
+    	
+    	
+    	});
+   		
+   		const isValidPwd = (pwd) => {
+   		    const regExp = /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]{6,}$/;
+   		    if (!regExp.test(pwd)) {
+   		        return false;
+   		    }
+
+   		    let matchCount = 0;
+   		    if (/[A-Z]/.test(pwd)) matchCount++;
+   		    if (/[a-z]/.test(pwd)) matchCount++;
+   		    if (/[0-9]/.test(pwd)) matchCount++;
+   		    if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]/.test(pwd)) matchCount++;
+
+   		    return matchCount >= 3;
+   		};
+   		
+   		const validatePwdConfirm = ()=>{
+			const msg = document.getElementById('pwdConfirmMsg');
+			
+			if(pwdConfirm.value.trim() === ''){
+				isPwdConfirmValid = false;
+				msg.innerText = '';
+				return;
+			}
+			
+			if(pwdConfirm.value.trim() === memberPwd.value.trim()){
+				isPwdConfirmValid = true;
+				msg.innerText = '비밀번호가 일치합니다';
+				msg.style.color = 'green';
+			}else{
+				isPwdConfirmValid = false;
+				msg.innerText = '비밀번호가 일치하지 않습니다';
+				msg.style.color = 'red';
+			}
+		
+		};
+   		
+   		const validatePwd = ()=>{
+			const msg = document.getElementById('pwdMsg');
+			const val = memberPwd.value.trim();
+			const count = isValidPwd(val);
+			
+			if(val === ''){
+				isPwdValid = false;
+				msg.innerText = '';
+			}else if(count){
+				isPwdValid = true;
+				msg.innerText = '사용 가능한 비밀번호 입니다';
+				msg.style.color = 'green';
+			}else{
+				isPwdValid = false;
+				msg.innerText = '비밀번호 형식이 올바르지 않습니다';
+				msg.style.color = 'red';
+			}
+			
+			if(pwdConfirm.value !== ''){
+				validatePwdConfirm();
+			}
+		};
+
+		
+    	
+    </script>
+</body>
+</html>

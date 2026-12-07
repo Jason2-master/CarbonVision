@@ -27,4 +27,8 @@ public interface MemberMapper {
 
 	int editInfo(Member m);
 
+	Member selectId(String email);
+
+	int resetPwd(Member m);
+
 }

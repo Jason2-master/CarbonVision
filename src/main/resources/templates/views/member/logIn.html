@@ -87,7 +87,7 @@
 
         <div id="loginLinks">
             <a id="enrollLink" href="/member/enroll">회원가입</a>
-            <a id="findIdPwLink" href="/member/findIDPW">아이디 / 비밀번호 찾기</a>
+            <a id="findIdPwLink" href="/member/findIdPwd">아이디 / 비밀번호 찾기</a>
         </div>
     </main>
 
@@ -109,7 +109,7 @@
             .then(data => {
                 if (data.trim() === 'success') {
                 	const ref = document.referrer;
-                    const isInternal = ref && ref.startsWith(location.origin) && !ref.includes('/member/logIn') && !ref.includes('/auth/');
+                    const isInternal = ref && ref.startsWith(location.origin) && !ref.includes('/member/logIn') && !ref.includes('/auth/') && !ref.includes('/member/findIdPwd');
                     location.href = isInternal ? ref : '/home';
                 } else {
                     pwd.value = '';

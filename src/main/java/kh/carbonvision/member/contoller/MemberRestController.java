@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -282,7 +283,6 @@ public class MemberRestController {
 			deleteLocalProfile(renameProfile);
 			return "fail";
 		}
-		
 	}
 	
 	private void deleteLocalProfile(String profileName) {
@@ -296,6 +296,106 @@ public class MemberRestController {
 		File f = new File(targetPath,profileName);
 		if(f.exists()) {
 			f.delete();
+		}
+		
+	}
+	
+	@PostMapping("findEmail")
+	public String findEmail(@RequestParam("email") String email, HttpSession session) {
+		int count = mService.checkEmail(email);
+		if(count <= 0) {
+			return "0";
+		}else {
+			
+			StringBuilder random = new StringBuilder();
+			for (int i = 0; i < 6; i++) {
+				random.append((int) (Math.random() * 10));
+			}
+			
+			String code = random.toString();
+			
+			session.setAttribute("emailVerifyCode", code);
+			session.setAttribute("targetEmail", email);
+			session.setAttribute("expireAt", System.currentTimeMillis() + (3 * 60 * 1000));
+			
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+			
+			String subject = "[CarbonVision] 이메일 인증번호 안내";
+			
+			StringBuilder sb = new StringBuilder();
+			sb.append("<h1 align='center'>CarbonVision 이메일 인증</h1>");
+			sb.append("<div style='border: 3px solid skyblue; text-align: center; font-size: 15px; padding: 20px; width: 500px; margin: 0 auto;'>");
+			sb.append("본 메일은 사용자의 이메일을 확인하기 위해 발송되었습니다.<br>");
+			sb.append("아래 인증번호를 인증번호 입력란에 작성하여 확인해 주시기 바랍니다.<br><br>");
+			sb.append("<span style='font-size: 30px; font-weight: bold; text-decoration: underline;'>");
+			sb.append(code);
+			sb.append("</span><br>");
+			sb.append("</div>");
+			
+			String body = sb.toString();
+			
+			try {
+				MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+				helper.setFrom("thum85866@gmail.com");
+				helper.setTo(email);
+				helper.setSubject(subject);
+				helper.setText(body,true);
+				mailSender.send(mimeMessage);
+			} catch (MessagingException e) {
+				e.printStackTrace();
+				return "mailSendFail";
+			}
+			
+			
+			System.out.println(code);
+			return "sent";
+		}
+	}
+	
+	@GetMapping("selectId")
+	public Map<String, String> selectId(HttpSession session){
+		Map<String,String> map = new HashMap<>();
+		
+		String email = (String)session.getAttribute("targetEmail");
+		Long expireAt = (Long)session.getAttribute("expireAt");
+		
+		if (email == null || expireAt == null) {
+	        map.put("status", "unauthorized");
+	        return map;
+	    }
+		
+		if(System.currentTimeMillis() > expireAt) {
+			session.removeAttribute("targetEmail");
+	        session.removeAttribute("expireAt");
+			map.put("status", "expired");
+			return map;
+		}
+		
+		Member m = mService.selectId(email);
+		if(m != null) {
+			map.put("memberId", m.getMemberId());
+			map.put("joinPath", m.getJoinPath());
+			map.put("status","ok");
+			session.removeAttribute("targetEmail");
+	        session.removeAttribute("expireAt");
+		}else {
+			map.put("status", "notFound");
+		}
+		
+		return map;
+	}
+	
+	@PatchMapping("resetPwd")
+	public String resetPwd(@ModelAttribute Member m) {
+		if(m.getMemberPwd() == null || m.getMemberPwd().isBlank()) {
+			return "fail";
+		}
+		m.setMemberPwd(bcrypt.encode(m.getMemberPwd()));
+		int result = mService.resetPwd(m);
+		if(result > 0) {
+			return "success";
+		}else {
+			return "fail";
 		}
 		
 	}
