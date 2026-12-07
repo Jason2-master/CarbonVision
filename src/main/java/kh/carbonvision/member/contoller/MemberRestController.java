@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +43,7 @@ public class MemberRestController {
 			loginUser.setMemberPwd(null);
 			session.setAttribute("loginUser", loginUser);
 			session.setMaxInactiveInterval(60*60);
+			System.out.println(loginUser);
 			return "success";
 		}else {
 			return "fail";
@@ -213,6 +215,89 @@ public class MemberRestController {
 		    saveFile.delete();
 		}
 		return "fail";
+	}
+	
+	@PutMapping("edit")
+	public String editInfo(@ModelAttribute Member m, @RequestParam(value ="originProfile", required=false) MultipartFile profile
+							,@RequestParam(value = "profileAction", defaultValue = "keep") String profileAction,HttpSession session) {
+		System.out.println(profile);
+		System.out.println(m);
+		
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		m.setMemberNo(loginUser.getMemberNo());
+		m.setMemberId(loginUser.getMemberId());
+		
+		if(m.getName()!=null&&m.getName().isBlank()) {
+			m.setName(null);
+		}
+		if(m.getPhone()!=null&&m.getPhone().isBlank()) {
+			m.setPhone(null);
+		}
+		if(m.getMemberPwd() != null && !m.getMemberPwd().isBlank()) {
+			m.setMemberPwd(bcrypt.encode(m.getMemberPwd()));
+		}else {
+			m.setMemberPwd(null);
+		}
+		
+		
+		String renameProfile = null;
+		File saveFile = null;
+		String savePath = "C:\\profiles";
+		
+		if(profile != null && !profile.isEmpty()) {
+			File folder = new File(savePath);
+			if(!folder.exists()) {
+				folder.mkdirs();
+			}
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+			int ranNum = (int)(Math.random()*100000);
+			String originalFileName = profile.getOriginalFilename();
+			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
+			saveFile = new File(folder,renameProfile);
+			m.setProfile(renameProfile);
+			try {
+				profile.transferTo(saveFile);
+			} catch (IllegalStateException | IOException e) {
+				e.printStackTrace();
+				return "fileSaveFail";
+			}
+		}
+		
+		if(profileAction.equals("keep")) {
+			m.setProfile(loginUser.getProfile());
+		}
+		if(profileAction.equals("default")) {
+			m.setProfile(null);
+		}
+		
+		System.out.println(m);
+		int result = mService.editInfo(m);
+		if(result > 0) {
+			session.setAttribute("loginUser", mService.logIn(m));
+			if(profileAction.equals("upload") || profileAction.equals("default")) {
+				deleteLocalProfile(loginUser.getProfile());
+			}
+			return "success";
+		}else {
+			deleteLocalProfile(renameProfile);
+			return "fail";
+		}
+		
+	}
+	
+	private void deleteLocalProfile(String profileName) {
+		if(profileName == null || profileName.isBlank()) {
+			return;
+		}
+		if(profileName.startsWith("http")) {
+			return;
+		}
+		String targetPath = "C:\\profiles";
+		File f = new File(targetPath,profileName);
+		if(f.exists()) {
+			f.delete();
+		}
+		
 	}
 	
 	@PatchMapping("withdraw")

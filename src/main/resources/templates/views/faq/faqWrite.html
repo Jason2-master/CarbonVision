@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonVision - FAQ 등록</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+    background: #f6faf7;
+    color: #333;
+}
+/* 상단 네비게이션 */
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 20px;
+    color: #218653;
+    text-decoration: none;
+}
+.logo span {
+    background: #218653;
+    color: white;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    font-size: 14px;
+}
+nav a:hover {
+    color: #218653;
+}
+.login-btn {
+    background: #218653;
+    color: white !important;
+    padding: 8px 18px;
+    border-radius: 20px;
+}
+/* 상단 소개 */
+.faq-hero {
+    background: linear-gradient(135deg, #e2f3e7, #f3faf5);
+    text-align: center;
+    padding: 45px 20px;
+    border-bottom: 1px solid #dceee2;
+}
+.faq-hero h2 {
+    color: #218653;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+.faq-hero h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+.faq-hero p {
+    font-size: 14px;
+    color: #66816f;
+}
+/* 등록 영역 */
+.container {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+}
+.write-card {
+    background: white;
+    padding: 35px;
+    border: 1px solid #dceee2;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+.write-card h3 {
+    color: #218653;
+    font-size: 20px;
+    margin-bottom: 25px;
+}
+.form-group {
+    margin-bottom: 25px;
+}
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+.required {
+    color: #d9534f;
+}
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dceee2;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    outline-color: #218653;
+}
+.form-group textarea {
+    min-height: 230px;
+    resize: vertical;
+    line-height: 1.8;
+}
+.form-guide {
+    color: #888;
+    font-size: 12px;
+    margin-top: 8px;
+}
+/* 버튼 영역 */
+.button-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eee8;
+}
+.submit-btn, .cancel-btn {
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+.submit-btn {
+    background: #218653;
+    color: white;
+    border: none;
+}
+.submit-btn:hover {
+    background: #196d43;
+}
+.cancel-btn {
+    background: #f3f6f4;
+    color: #666;
+    border: 1px solid #dceee2;
+}
+.message {
+    background: #fff0f0;
+    color: #d9534f;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+footer {
+    background: #e8f4ec;
+    text-align: center;
+    padding: 30px 20px;
+    color: #66816f;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+<header>
+    <a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
+    <nav>
+        <a th:href="@{/about}">서비스 소개</a>
+        <a th:href="@{/guide}">이용 안내</a>
+        <a th:href="@{/ranking/list}">랭킹</a>
+        <a th:href="@{/challenge/list}">챌린지 참여하기</a>
+        <a th:href="@{/notice/list}">공지사항</a>
+        <a th:href="@{/faq}">FAQ</a>
+        <a th:href="@{/support}">고객센터</a>
+        <!-- 비로그인 상태 -->
+        <a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
+        <!-- 로그인 상태 -->
+        <a th:if="${session.loginUser != null}" th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
+        <a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn"
+            style="background: #d9534f !important;">로그아웃</a>
+    </nav>
+</header>
+<!-- 상단 소개 -->
+<section class="faq-hero">
+    <h2>FAQ MANAGEMENT</h2>
+    <h1>자주 하는 질문 등록</h1>
+    <p>회원들이 궁금해하는 질문과 답변을 등록해 주세요.</p>
+</section>
+<!-- FAQ 등록 영역 -->
+<main class="container">
+    <div class="message" th:if="${message != null}" th:text="${message}"></div>
+    <div class="write-card">
+        <h3>FAQ 작성</h3>
+        <form th:action="@{/faq/insert}" method="post">
+            <div class="form-group">
+                <label for="question">질문 <span class="required">*</span></label>
+                <input type="text" id="question" name="question" maxlength="1000"
+                    placeholder="질문을 입력해 주세요." required>
+                <p class="form-guide">회원들이 이해하기 쉬운 질문을 작성해 주세요.</p>
+            </div>
+            <div class="form-group">
+                <label for="answer">답변 <span class="required">*</span></label>
+                <textarea id="answer" name="answer" maxlength="3000"
+                    placeholder="답변을 입력해 주세요." required></textarea>
+                <p class="form-guide">질문에 대한 정확하고 자세한 답변을 작성해 주세요.</p>
+            </div>
+            <div class="button-group">
+                <a th:href="@{/faq}" class="cancel-btn">취소</a>
+                <button type="submit" class="submit-btn">등록하기</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer>
+    <p>© 2026 CarbonVision. All rights reserved.</p>
+</footer>
+</body>
+</html>

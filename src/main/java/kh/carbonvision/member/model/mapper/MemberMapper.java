@@ -25,4 +25,6 @@ public interface MemberMapper {
 
 	int withdraw(int memberNo);
 
+	int editInfo(Member m);
+
 }

@@ -19,6 +19,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
 		registry.addResourceHandler("/profile-img/**")
-				.addResourceLocations("file:///c:/profiles/");
+				.addResourceLocations("file:///c:/profiles/","classpath:/static/images/");
 	}
 }
