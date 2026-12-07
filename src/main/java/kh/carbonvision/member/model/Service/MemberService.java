@@ -54,5 +54,13 @@ public class MemberService {
 
 	public int editInfo(Member m) {
 		return mapper.editInfo(m);
+	}
+
+	public Member selectId(String email) {
+		return mapper.selectId(email);
+	}
+
+	public int resetPwd(Member m) {
+		return mapper.resetPwd(m);
 	}		
 }
