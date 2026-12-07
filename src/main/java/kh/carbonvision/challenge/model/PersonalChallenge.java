@@ -53,7 +53,10 @@ public class PersonalChallenge {
 		return toResultText(achievedValue, "%");
 	}
 	public String getAchievedAmountText() {
-		return toResultText(achievedAmount, energyTypeNo == 1 ? "kWh" : "㎥");
+		return toResultText(achievedAmount, getUsageUnit());
+	}
+	public String getUsageUnit() {
+		return energyTypeNo == 1 ? "kWh" : "㎥";
 	}
 	private String toResultText(BigDecimal value, String unit) {
 		if (value == null || "PROGRESS".equals(status)) {
