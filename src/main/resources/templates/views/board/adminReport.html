@@ -410,6 +410,8 @@
 			.then(r => r.json())
 			.then(d => {
 				if (!d.success) { alert(d.message || '처리에 실패했습니다.'); return; }
+				// 관리자 계정 제재를 건너뛴 경우 등 서버가 알려 준 안내를 먼저 보여 줍니다.
+				if (d.message) alert(d.message);
 				location.reload();
 			});
 		}

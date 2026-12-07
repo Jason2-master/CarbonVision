@@ -64,6 +64,7 @@ public class BoardController {
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
 			@RequestParam(value = "condition", required = false) String condition,
 			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "writerNo", required = false) Integer writerNo,
 			@RequestParam(value = "sort", defaultValue = "latest") String sort,
 			@RequestParam(value = "page", defaultValue = "1") int page,
 			HttpSession session,
@@ -72,7 +73,7 @@ public class BoardController {
 		int boardLimit = 10;
 		int pageLimit = 5;
 
-		int totalCount = bService.selectBoardCount(categoryNo, condition, keyword);
+		int totalCount = bService.selectBoardCount(categoryNo, condition, keyword, writerNo);
 		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / boardLimit));
 		if (page < 1) page = 1;
 		if (page > maxPage) page = maxPage;
@@ -83,9 +84,10 @@ public class BoardController {
 		int startPage = ((page - 1) / pageLimit) * pageLimit + 1;
 		int endPage = Math.min(startPage + pageLimit - 1, maxPage);
 
-		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow);
+		List<Board> list = bService.selectBoardList(categoryNo, condition, keyword, sort, startRow, endRow, writerNo);
 		List<Board> bestList = List.of();
-		if (page == 1 && categoryNo == 0 && (keyword == null || keyword.isBlank()) && "latest".equals(sort)) {
+		if (page == 1 && categoryNo == 0 && writerNo == null
+				&& (keyword == null || keyword.isBlank()) && "latest".equals(sort)) {
 			bestList = bService.selectBestBoardList();
 		}
 
@@ -95,6 +97,7 @@ public class BoardController {
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
+		model.addAttribute("writerNo", writerNo);
 		model.addAttribute("sort", sort);
 		model.addAttribute("currentPage", page);
 		model.addAttribute("maxPage", maxPage);
@@ -127,6 +130,7 @@ public class BoardController {
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
 			@RequestParam(value = "condition", required = false) String condition,
 			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "writerNo", required = false) Integer writerNo,
 			@RequestParam(value = "sort", defaultValue = "latest") String sort,
 			HttpSession session,
 			Model model,
@@ -140,6 +144,7 @@ public class BoardController {
 			ra.addAttribute("sort", sort);
 			if (condition != null) ra.addAttribute("condition", condition);
 			if (keyword != null) ra.addAttribute("keyword", keyword);
+			if (writerNo != null) ra.addAttribute("writerNo", writerNo);
 			return "redirect:/board/list";
 		}
 
@@ -181,6 +186,7 @@ public class BoardController {
 		model.addAttribute("categoryNo", categoryNo);
 		model.addAttribute("condition", condition);
 		model.addAttribute("keyword", keyword);
+		model.addAttribute("writerNo", writerNo);
 		model.addAttribute("sort", sort);
 		return "detail";
 	}
@@ -284,6 +290,28 @@ public class BoardController {
 			return res;
 		}
 
+		// 상세 내용은 500자까지 저장합니다. (DB 컬럼 길이를 넣는 ORA-12899 방지)
+		String reportDetail = reportContent != null ? reportContent.trim() : "";
+		if (reportDetail.length() > 500) {
+			res.put("success", false);
+			res.put("message", "신고 상세 내용은 500자까지 입력할 수 있습니다.");
+			return res;
+		}
+
+		// 없는 대상이나 삭제·숨김된 대상은 신고 row를 만들지 않습니다.
+		Report target = bService.selectReportTarget(targetType, targetNo);
+		if (target == null || !"Y".equals(target.getTargetStatus())) {
+			res.put("success", false);
+			res.put("message", "삭제되었거나 존재하지 않는 대상입니다.");
+			return res;
+		}
+		// 본인 글·댓글은 서버에서도 신고할 수 없습니다. (화면에서만 숨기면 API 직접 호출로 우회됩니다)
+		if (target.getTargetMemberNo() == loginUser.getMemberNo()) {
+			res.put("success", false);
+			res.put("message", "본인이 작성한 글·댓글은 신고할 수 없습니다.");
+			return res;
+		}
+
 		if (bService.isReported(loginUser.getMemberNo(), targetType, targetNo)) {
 			res.put("success", false);
 			res.put("message", "이미 신고한 항목입니다.");
@@ -295,7 +323,7 @@ public class BoardController {
 		report.setTargetType(targetType);
 		report.setTargetNo(targetNo);
 		report.setReportReason(reportReason.trim());
-		report.setReportContent(reportContent != null ? reportContent.trim() : "");
+		report.setReportContent(reportDetail);
 
 		int result = bService.insertReport(report);
 		res.put("success", result > 0);
@@ -678,6 +706,7 @@ public class BoardController {
 		String encodedName = URLEncoder.encode(att.getOriginalName(), StandardCharsets.UTF_8).replace("+", "%20");
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedName)
+				.header("X-Content-Type-Options", "nosniff")
 				.body(resource);
 	}
 
@@ -701,6 +730,7 @@ public class BoardController {
 
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_TYPE, contentType)
+				.header("X-Content-Type-Options", "nosniff")
 				.body(resource);
 	}
 
@@ -972,15 +1002,36 @@ public class BoardController {
 			res.put("message", "신고 내역을 찾을 수 없습니다.");
 			return res;
 		}
+		// 이미 처리(처리완료·반려)된 신고는 다시 처리하지 못하게 서버에서 막습니다.
 		if (!"PENDING".equals(report.getReportStatus())) {
 			res.put("success", false);
 			res.put("message", "이미 처리된 신고입니다. 새로고침 후 상태를 확인해 주세요.");
 			return res;
 		}
-		boolean ok = bService.processReport(reportNo, targetStatus, hideTarget, sanctionType, sanctionReason, days);
+
+		// 제재 종류는 직접 제재와 같은 목록만 허용합니다. (화면은 기간 정지를 '정지' + 3/7/30일로 보냅니다)
+		String applySanction = sanctionType;
+		String sanctionNotice = null;
+		if (!"REJECTED".equals(targetStatus) && sanctionType != null && !"NONE".equals(sanctionType)) {
+			if (!isProcessSanctionType(sanctionType, days)) {
+				res.put("success", false);
+				res.put("message", "제재 종류가 올바르지 않습니다.");
+				return res;
+			}
+			// 관리자 계정은 신고 처리 경로에서도 절대 제재하지 않습니다. (신고 상태만 처리)
+			Sanction targetMember = bService.selectMemberForSanction(report.getTargetMemberNo());
+			if (targetMember != null && "ADMIN".equalsIgnoreCase(targetMember.getMemberRole())) {
+				applySanction = "NONE";
+				sanctionNotice = "관리자 계정은 제재할 수 없어 신고 상태만 처리했습니다.";
+			}
+		}
+
+		boolean ok = bService.processReport(reportNo, targetStatus, hideTarget, applySanction, sanctionReason, days);
 		res.put("success", ok);
 		if (!ok) {
 			res.put("message", "처리에 실패했습니다. 이미 처리된 신고인지 확인해 주세요.");
+		} else if (sanctionNotice != null) {
+			res.put("message", sanctionNotice);
 		}
 		return res;
 	}
@@ -1004,6 +1055,7 @@ public class BoardController {
 		return res;
 	}
 
+	/** 관리자 '회원 관리' 탭에서 신고 없이 회원을 바로 제재합니다. */
 	@PostMapping("admin/member/sanction")
 	@ResponseBody
 	public Map<String, Object> sanctionMember(
@@ -1032,6 +1084,7 @@ public class BoardController {
 			res.put("message", "회원을 찾을 수 없습니다.");
 			return res;
 		}
+		// 관리자 계정은 관리자끼리도 제재할 수 없게 막습니다.
 		if ("ADMIN".equalsIgnoreCase(target.getMemberRole())) {
 			res.put("success", false);
 			res.put("message", "관리자 계정은 제재할 수 없습니다.");
@@ -1051,6 +1104,13 @@ public class BoardController {
 		return res;
 	}
 
+	/** 신고 처리에서 허용하는 제재 종류인지 확인합니다. 화면이 보내는 '정지' + 3/7/30일은 기간 정지로 인정합니다. */
+	private static boolean isProcessSanctionType(String sanctionType, Integer days) {
+		if (MEMBER_SANCTION_TYPES.contains(sanctionType)) return true;
+		return "정지".equals(sanctionType) && days != null && (days == 3 || days == 7 || days == 30);
+	}
+
+	/** 파일명에서 소문자 확장자를 뽑습니다. 확장자가 없으면 빈 문자열을 돌려줍니다. */
 	private String extractExtension(String fileName) {
 		if (fileName == null) return "";
 		int idx = fileName.lastIndexOf('.');
@@ -1058,6 +1118,7 @@ public class BoardController {
 		return fileName.substring(idx + 1).toLowerCase();
 	}
 
+	/** 정지·차단 회원 안내 문구를 한 곳에서 만듭니다. action은 '게시글을 작성할'처럼 ' 수 없습니다' 앞에 붙는 말입니다. */
 	private String sanctionMessage(Sanction sanction, String action) {
 		if (sanction == null) return null;
 		return "영구 차단".equals(sanction.getSanctionType())
