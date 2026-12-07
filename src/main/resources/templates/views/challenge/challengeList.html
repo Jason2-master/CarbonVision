@@ -32,6 +32,7 @@
                 <th>챌린지 이름</th>
                 <th>난이도</th>
                 <th>성공 포인트</th>
+                <th>받은 포인트</th>
                 <th>시작일</th>
                 <th>종료일</th>
                 <th>달성 수치</th>
@@ -49,6 +50,7 @@
                 </td>
                 <td th:text="${challenge.difficulty}"></td>
                 <td th:text="|${#numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA')}P|"></td>
+                <td th:text="${challenge.earnedPointText}"></td>
                 <td th:text="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}"></td>
                 <td th:text="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}"></td>
                 <td th:text="${challenge.achievedValueText}"></td>
@@ -68,7 +70,7 @@
             </tr>
 
             <tr th:if="${#lists.isEmpty(list)}">
-                <td colspan="9" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
+                <td colspan="10" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
             </tr>
         </tbody>
     </table>
