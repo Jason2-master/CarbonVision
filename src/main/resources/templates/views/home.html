@@ -433,7 +433,6 @@ footer {
 .carbon-chart-card {
 	min-width: 0;
 }
-
 .carbon-chart-header {
 	display: flex;
 	justify-content: space-between;
@@ -442,17 +441,14 @@ footer {
 	gap: 10px;
 	margin-bottom: 10px;
 }
-
 .carbon-chart-header h3 {
 	color: #218653;
 	font-size: 15px;
 }
-
 .carbon-period-buttons {
 	display: flex;
 	gap: 5px;
 }
-
 .carbon-period-buttons button {
 	border: 1px solid #dceee2;
 	background: #f5faf6;
@@ -463,82 +459,68 @@ footer {
 	cursor: pointer;
 	transition: all 0.2s ease;
 }
-
 .carbon-period-buttons button:hover {
 	background: #e2f3e7;
 }
-
 .carbon-period-buttons button.active {
 	background: #218653;
 	color: white;
 	border-color: #218653;
 }
-
 .carbon-chart-description {
 	color: #777;
 	font-size: 12px;
 	margin-bottom: 12px;
 }
-
 .carbon-chart-total {
 	color: #218653;
 	font-size: 26px;
 	font-weight: bold;
 	margin-bottom: 12px;
 }
-
 .carbon-chart-total small {
 	font-size: 12px;
 	font-weight: normal;
 	color: #777;
 }
-
 .carbon-chart-area {
 	position: relative;
 	width: 100%;
 	height: 160px;
 }
-
 .carbon-chart-message {
 	color: #999;
 	font-size: 11px;
 	text-align: center;
 	margin-top: 8px;
 }
-
 .energy-news-card {
 	margin-bottom: 30px;
 }
-
 .energy-news-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 8px;
 }
-
 .energy-news-header h3 {
 	color: #218653;
 	font-size: 16px;
 }
-
 .energy-news-header span {
 	color: #777;
 	font-size: 12px;
 }
-
 .energy-news-description {
 	color: #777;
 	font-size: 13px;
 	margin-bottom: 20px;
 }
-
 .energy-news-grid {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 20px;
 }
-
 .energy-news-item {
 	background: #fcfdfc;
 	border: 1px solid #e5eee8;
@@ -546,13 +528,11 @@ footer {
 	overflow: hidden;
 	transition: all 0.2s ease;
 }
-
 .energy-news-item:hover {
 	transform: translateY(-4px);
 	border-color: #b8dcc4;
 	box-shadow: 0 5px 15px rgba(33, 134, 83, 0.1);
 }
-
 .energy-news-item img {
 	display: block;
 	width: 100%;
@@ -560,11 +540,9 @@ footer {
 	object-fit: cover;
 	background: #e2f3e7;
 }
-
 .energy-news-content {
 	padding: 15px;
 }
-
 .energy-news-category {
 	display: inline-block;
 	background: #e2f3e7;
@@ -575,20 +553,17 @@ footer {
 	font-weight: bold;
 	margin-bottom: 10px;
 }
-
 .energy-news-content h4 {
 	font-size: 14px;
 	color: #333;
 	line-height: 1.5;
 	margin-bottom: 8px;
 }
-
 .energy-news-content p {
 	font-size: 12px;
 	color: #777;
 	line-height: 1.6;
 }
-
 @media ( max-width : 900px) {
 	.energy-news-grid {
 		grid-template-columns: 1fr;
@@ -600,13 +575,11 @@ footer {
 	align-items: center;
 	gap: 8px;
 }
-
 .eco-slides {
 	flex: 1;
 	min-width: 0;
 	overflow: hidden;
 }
-
 .eco-slide {
 	display: none;
 	background: #fcfdfc;
@@ -618,11 +591,9 @@ footer {
 	align-items: center;
 	gap: 10px;
 }
-
 .eco-slide.active {
 	display: flex;
 }
-
 .eco-point {
 	display: inline-block;
 	background: #eaf6ee;
@@ -632,19 +603,16 @@ footer {
 	font-size: 11px;
 	font-weight: bold;
 }
-
 .eco-info h4 {
 	font-size: 14px;
 	margin-top: 6px;
 	color: #333;
 }
-
 .eco-info p {
 	font-size: 11px;
 	color: #777;
 	margin-top: 4px;
 }
-
 .eco-join-btn {
 	background: #218653;
 	color: white;
@@ -656,11 +624,9 @@ footer {
 	white-space: nowrap;
 	transition: background 0.2s;
 }
-
 .eco-join-btn:hover {
 	background: #17683f;
 }
-
 /* 좌우 화살표 */
 .eco-arrow {
 	width: 26px;
@@ -674,11 +640,9 @@ footer {
 	cursor: pointer;
 	transition: background 0.2s;
 }
-
 .eco-arrow:hover {
 	background: #d1ebda;
 }
-
 /* 하단 슬라이드 위치 표시 */
 .eco-dots {
 	display: flex;
@@ -686,7 +650,6 @@ footer {
 	gap: 6px;
 	margin-top: 12px;
 }
-
 .eco-dot {
 	width: 7px;
 	height: 7px;
@@ -697,9 +660,85 @@ footer {
 	cursor: pointer;
 	transition: background 0.2s;
 }
-
 .eco-dot.active {
 	background: #218653;
+}
+/* 메인페이지 커뮤니티 게시글 영역 */
+.community-card {
+	min-width: 0;
+	gap: 12px;
+}
+/* 기존 커뮤니티 이미지 제거 */
+.community-card::after {
+	content: none;
+}
+/* 커뮤니티 제목 */
+.community-header h3 {
+	margin: 0 0 8px;
+	font-size: 21px;
+}
+/* 커뮤니티 설명 */
+.community-header p {
+	max-width: 100%;
+}
+/* 게시글 목록 */
+.community-post-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+/* 개별 게시글 카드 */
+.community-post {
+	display: block;
+	min-width: 0;
+	padding: 10px 14px;
+	background: rgba(255, 255, 255, 0.85);
+	border: 1px solid #dceee2;
+	border-radius: 10px;
+	text-decoration: none;
+	color: inherit;
+	transition: all 0.2s ease;
+}
+/* 마우스를 올렸을 때 */
+.community-post:hover {
+	background: #ffffff;
+	border-color: #218653;
+}
+/* 게시글 제목 및 말줄임표 */
+.community-post-title {
+	font-size: 13px;
+	font-weight: bold;
+	color: #333;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-bottom: 5px;
+}
+/* 작성자 및 작성일 */
+.community-post-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	font-size: 11px;
+	color: #777;
+}
+.community-post-meta span:first-child {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.community-post-meta span:last-child {
+	flex-shrink: 0;
+}
+/* 등록된 게시글이 없을 때 */
+.community-empty {
+	padding: 30px 10px;
+	text-align: center;
+	font-size: 13px;
+	color: #777;
 }
 </style>
 </head>
@@ -775,21 +814,34 @@ footer {
 		</div>
 		<!-- 서비스 소개 영역 -->
 		<div class="service-intro-layout">
-			<!-- 왼쪽: 서비스 소개 카드 -->
-			<div class="service-intro-card">
-				<div>
-					<span style="font-size: 30px;">👥</span>
-					<h3>CarbonVision 커뮤니티</h3>
-					<p>일상 속 에너지 절약 노하우를 공유하고,함께 탄소중립을 실천해 보세요.</p>
+			<!-- 왼쪽: 커뮤니티 게시글 카드 -->
+			<div class="service-intro-card community-card">
+				<div class="community-header">
+					<h3>👥 CarbonVision 커뮤니티</h3>
+					<p>회원들과 함께 친환경 이야기를 나눠보세요.</p>
+				</div>
+				<!-- 실제 커뮤니티 게시글 3개 -->
+				<div class="community-post-list">
+					<a th:each="board : ${communityList}"
+						th:href="@{/board/detail(boardNo=${board.boardNo})}"
+						class="community-post">
+						<div class="community-post-title" th:text="${board.boardTitle}">
+							게시글 제목</div>
+						<div class="community-post-meta">
+							<span th:text="${board.writerNickname}">작성자</span> <span
+								th:text="${board.createdAt != null ? #dates.format(board.createdAt, 'yyyy-MM-dd') : '-'}">
+								작성일 </span>
+						</div>
+					</a>
+					<div th:if="${#lists.isEmpty(communityList)}"
+						class="community-empty">아직 등록된 게시글이 없습니다.</div>
 				</div>
 				<a th:href="@{/board/list}" class="intro-link"> 커뮤니티 바로가기 → </a>
 			</div>
 			<!-- 오른쪽: 핵심 기능 안내 -->
 			<div class="card service-feature-card">
 				<h3>핵심 기능 안내</h3>
-
 				<div class="service-mini-grid">
-
 					<a th:href="@{/bill-analysis}"
 						class="service-mini service-highlight">
 						<div>
