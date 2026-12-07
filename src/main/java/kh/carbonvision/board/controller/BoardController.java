@@ -185,6 +185,21 @@ public class BoardController {
 		return "detail";
 	}
 
+	/** 작성자 미니 프로필: 목록·상세에서 작성자 닉네임을 누르면 닉네임·티어·가입일·작성 글/댓글 수를 JSON으로 돌려줍니다. */
+	@GetMapping("writer/profile")
+	@ResponseBody
+	public Map<String, Object> writerProfile(@RequestParam("memberNo") int memberNo) {
+		Map<String, Object> res = new HashMap<>();
+		Map<String, Object> profile = bService.selectWriterProfile(memberNo);
+		if (profile == null || profile.isEmpty()) {
+			res.put("ok", false);
+			return res;
+		}
+		res.put("ok", true);
+		res.putAll(profile);
+		return res;
+	}
+
 	@PostMapping("like")
 	@ResponseBody
 	public Map<String, Object> toggleLike(@RequestParam("boardNo") long boardNo, HttpSession session) {
@@ -957,7 +972,6 @@ public class BoardController {
 			res.put("message", "신고 내역을 찾을 수 없습니다.");
 			return res;
 		}
-		// 이미 처리(처리완료·반려)된 신고는 다시 처리하지 못하게 서버에서 막습니다.
 		if (!"PENDING".equals(report.getReportStatus())) {
 			res.put("success", false);
 			res.put("message", "이미 처리된 신고입니다. 새로고침 후 상태를 확인해 주세요.");
@@ -990,7 +1004,6 @@ public class BoardController {
 		return res;
 	}
 
-	/** 관리자 '회원 관리' 탭에서 신고 없이 회원을 바로 제재합니다. */
 	@PostMapping("admin/member/sanction")
 	@ResponseBody
 	public Map<String, Object> sanctionMember(
@@ -1019,7 +1032,6 @@ public class BoardController {
 			res.put("message", "회원을 찾을 수 없습니다.");
 			return res;
 		}
-		// 관리자 계정은 관리자끼리도 제재할 수 없게 막습니다.
 		if ("ADMIN".equalsIgnoreCase(target.getMemberRole())) {
 			res.put("success", false);
 			res.put("message", "관리자 계정은 제재할 수 없습니다.");
@@ -1039,7 +1051,6 @@ public class BoardController {
 		return res;
 	}
 
-	/** 파일명에서 소문자 확장자를 뽑습니다. 확장자가 없으면 빈 문자열을 돌려줍니다. */
 	private String extractExtension(String fileName) {
 		if (fileName == null) return "";
 		int idx = fileName.lastIndexOf('.');
@@ -1047,7 +1058,6 @@ public class BoardController {
 		return fileName.substring(idx + 1).toLowerCase();
 	}
 
-	/** 정지·차단 회원 안내 문구를 한 곳에서 만듭니다. action은 '게시글을 작성할'처럼 ' 수 없습니다' 앞에 붙는 말입니다. */
 	private String sanctionMessage(Sanction sanction, String action) {
 		if (sanction == null) return null;
 		return "영구 차단".equals(sanction.getSanctionType())
