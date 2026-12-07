@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import kh.carbonvision.challenge.mapper.PersonalChallengeMapper;
 import kh.carbonvision.challenge.model.ChallengeDetail;
+import kh.carbonvision.challenge.model.ChallengeParticipation;
 import kh.carbonvision.challenge.model.EnergyType;
 import kh.carbonvision.challenge.model.PersonalChallenge;
 
@@ -161,6 +162,37 @@ public class PersonalChallengeService {
                 preset.setChallengeName(ENERGY_NAME[type - 1] + " " + target + "% 줄이기");
                 presetList.add(preset);
             }
+        }
+
+        return presetList;
+    }
+
+    public ArrayList<PersonalChallenge> selectPresetList(String month) {
+        ArrayList<PersonalChallenge> presetList = selectPresetList();
+
+        String targetMonth;
+
+        try {
+            targetMonth = YearMonth.parse(month).toString();
+        } catch (DateTimeParseException e) {
+            targetMonth = YearMonth.now().toString();
+        }
+
+        ArrayList<ChallengeParticipation> participationList =
+                personalChallengeMapper.selectParticipationList(targetMonth);
+
+        for (PersonalChallenge preset : presetList) {
+            ChallengeParticipation found = new ChallengeParticipation();
+
+            for (ChallengeParticipation participation : participationList) {
+                if (participation.getEnergyTypeNo() == preset.getEnergyTypeNo()
+                        && participation.getTargetValue().compareTo(preset.getTargetValue()) == 0) {
+                    found = participation;
+                    break;
+                }
+            }
+
+            preset.setParticipation(found);
         }
 
         return presetList;

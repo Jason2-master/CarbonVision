@@ -24,7 +24,8 @@ public class PersonalChallenge {
     private String status;
     private int memberNo;
     private int energyTypeNo;
-    
+    private ChallengeParticipation participation;
+
     
 	public int getRewardPoint() {
 		if (targetValue == null) {
@@ -149,6 +150,12 @@ public class PersonalChallenge {
 	}
 	public void setEnergyTypeNo(int energyTypeNo) {
 		this.energyTypeNo = energyTypeNo;
+	}
+	public ChallengeParticipation getParticipation() {
+		return participation;
+	}
+	public void setParticipation(ChallengeParticipation participation) {
+		this.participation = participation;
 	}
 
     
