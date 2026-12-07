@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kh.carbonvision.faq.FaqMapper">
+	<select id="selectFaqList" resultType="kh.carbonvision.faq.Faq">
+		SELECT FAQ_NO,
+		QUESTION,
+		ANSWER,
+		REG_DATE,
+		MEMBER_NO
+		FROM FAQ
+		<where>
+			<if test="keyword != null and keyword != ''">
+				(
+				LOWER(QUESTION) LIKE '%' || LOWER(#{keyword}) || '%'
+				OR LOWER(ANSWER) LIKE '%' || LOWER(#{keyword}) || '%'
+				)
+			</if>
+		</where>
+		ORDER BY FAQ_NO DESC
+	</select>
+	<select id="selectFaqOne" resultType="kh.carbonvision.faq.Faq">
+		SELECT FAQ_NO,
+		QUESTION,
+		ANSWER,
+		REG_DATE,
+		MEMBER_NO
+		FROM FAQ
+		WHERE FAQ_NO = #{faqNo}
+	</select>
+	<insert id="insertFaq" parameterType="kh.carbonvision.faq.Faq">
+		INSERT INTO FAQ (
+		FAQ_NO,
+		QUESTION,
+		ANSWER,
+		REG_DATE,
+		MEMBER_NO
+		) VALUES (
+		SEQ_FAQ_NO.NEXTVAL,
+		#{question},
+		#{answer},
+		SYSDATE,
+		#{memberNo}
+		)
+	</insert>
+	<update id="updateFaq" parameterType="kh.carbonvision.faq.Faq">
+		UPDATE FAQ
+		SET QUESTION = #{question},
+		ANSWER = #{answer}
+		WHERE FAQ_NO = #{faqNo}
+	</update>
+	<delete id="deleteFaq">
+		DELETE FROM FAQ
+		WHERE FAQ_NO = #{faqNo}
+	</delete>
+</mapper>

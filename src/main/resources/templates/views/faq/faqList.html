@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonVision - 자주 하는 질문</title>
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+	background: #f6faf7;
+	color: #333;
+}
+
+/* 상단 네비게이션 */
+header {
+	background: white;
+	padding: 18px 6%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.logo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: bold;
+	font-size: 20px;
+	color: #218653;
+	text-decoration: none;
+}
+
+.logo span {
+	background: #218653;
+	color: white;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+}
+
+nav {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+nav a {
+	text-decoration: none;
+	color: #555;
+	font-weight: 500;
+	font-size: 14px;
+}
+
+nav a:hover {
+	color: #218653;
+}
+
+.login-btn {
+	background: #218653;
+	color: white !important;
+	padding: 8px 18px;
+	border-radius: 20px;
+}
+
+/* 상단 소개 영역 */
+.faq-hero {
+	background: linear-gradient(135deg, #e2f3e7, #f3faf5);
+	text-align: center;
+	padding: 55px 20px;
+	border-bottom: 1px solid #dceee2;
+}
+
+.faq-hero h2 {
+	color: #218653;
+	font-size: 13px;
+	letter-spacing: 2px;
+	margin-bottom: 12px;
+}
+
+.faq-hero h1 {
+	font-size: 32px;
+	margin-bottom: 12px;
+}
+
+.faq-hero p {
+	font-size: 14px;
+	color: #66816f;
+}
+
+/* 메인 영역 */
+.container {
+	max-width: 950px;
+	margin: 40px auto;
+	padding: 0 20px 60px;
+}
+
+/* 검색 영역 */
+.search-box {
+	display: flex;
+	gap: 10px;
+	background: white;
+	padding: 20px;
+	border-radius: 14px;
+	border: 1px solid #e5eee8;
+	margin-bottom: 30px;
+}
+
+.search-box input {
+	flex: 1;
+	min-width: 0;
+	padding: 12px 15px;
+	border: 1px solid #dceee2;
+	border-radius: 8px;
+	font-size: 14px;
+	outline-color: #218653;
+}
+
+.search-btn, .write-btn {
+	background: #218653;
+	color: white;
+	border: none;
+	border-radius: 8px;
+	padding: 12px 20px;
+	font-size: 13px;
+	font-weight: bold;
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.reset-btn {
+	display: flex;
+	align-items: center;
+	padding: 10px;
+	color: #777;
+	font-size: 13px;
+	text-decoration: none;
+}
+
+/* 목록 상단 */
+.faq-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 15px;
+}
+
+.faq-count {
+	font-size: 14px;
+	color: #666;
+}
+
+.faq-count strong {
+	color: #218653;
+}
+
+/* FAQ 카드 */
+.faq-item {
+	background: white;
+	border: 1px solid #dceee2;
+	border-radius: 12px;
+	margin-bottom: 12px;
+	overflow: hidden;
+}
+
+.faq-question {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 22px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.faq-question::-webkit-details-marker {
+	display: none;
+}
+
+.faq-question:hover {
+	background: #f0f8f2;
+}
+
+.q-icon, .a-icon {
+	color: #218653;
+	font-size: 20px;
+	font-weight: bold;
+	flex-shrink: 0;
+}
+
+.question-text {
+	flex: 1;
+	min-width: 0;
+	font-size: 15px;
+	font-weight: bold;
+	overflow-wrap: anywhere;
+}
+
+.arrow {
+	color: #218653;
+	font-size: 18px;
+	transition: transform 0.2s;
+}
+
+.faq-item[open] .arrow {
+	transform: rotate(180deg);
+}
+
+.faq-item[open] .faq-question {
+	background: #edf7f0;
+}
+
+/* 답변 영역 */
+.faq-answer {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 25px;
+	border-top: 1px solid #e5eee8;
+}
+
+.answer-text {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	color: #555;
+	line-height: 1.9;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* 관리자 버튼 */
+.admin-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 0 20px 15px;
+}
+
+.edit-btn, .delete-btn {
+	padding: 7px 14px;
+	border-radius: 6px;
+	font-size: 12px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.edit-btn {
+	background: #e2f3e7;
+	color: #218653;
+	border: 1px solid #c9e5d2;
+}
+
+.delete-btn {
+	background: #fff0f0;
+	color: #d9534f;
+	border: 1px solid #f2cccc;
+}
+
+/* 빈 목록 */
+.empty-box {
+	background: white;
+	border: 1px solid #e5eee8;
+	border-radius: 12px;
+	text-align: center;
+	padding: 60px 20px;
+	color: #888;
+	font-size: 14px;
+}
+
+.message {
+	background: #e2f3e7;
+	color: #218653;
+	padding: 15px;
+	border-radius: 8px;
+	margin-bottom: 20px;
+}
+
+/* 푸터 */
+footer {
+	background: #e8f4ec;
+	text-align: center;
+	padding: 30px 20px;
+	color: #66816f;
+	font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<header>
+    <a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
+    <nav>
+        <a th:href="@{/about}">서비스 소개</a>
+        <a th:href="@{/guide}">이용 안내</a>
+        <a th:href="@{/ranking/list}">랭킹</a>
+        <a th:href="@{/challenge/list}">챌린지 참여하기</a>
+        <a th:href="@{/notice/list}">공지사항</a>
+        <a th:href="@{/faq}">FAQ</a>
+        <a th:href="@{/support}">고객센터</a>
+        <!-- 비로그인 상태 -->
+        <a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
+        <!-- 로그인 상태 -->
+        <a th:if="${session.loginUser != null}" th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
+        <a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn"
+            style="background: #d9534f !important;">로그아웃</a>
+    </nav>
+</header>
+	<section class="faq-hero">
+		<h2>FREQUENTLY ASKED QUESTIONS</h2>
+		<h1>자주 하는 질문</h1>
+		<p>CarbonVision 이용에 관한 궁금증을 해결해 보세요.</p>
+	</section>
+	<main class="container">
+		<!-- 처리 결과 메시지 -->
+		<div class="message" th:if="${message != null}" th:text="${message}">
+		</div>
+		<!-- 검색 영역 -->
+		<form th:action="@{/faq}" method="get" class="search-box">
+			<input type="text" name="keyword" th:value="${keyword}"
+				placeholder="궁금한 내용을 검색하세요.">
+			<button type="submit" class="search-btn">검색</button>
+			<a th:href="@{/faq}" class="reset-btn"> 초기화 </a>
+		</form>
+		<!-- 목록 상단 -->
+		<div class="faq-toolbar">
+			<div class="faq-count">
+				총 <strong th:text="${#lists.size(faqList)}">0</strong>개의 질문
+			</div>
+			<!-- 관리자만 등록 버튼 표시 -->
+			<a th:if="${isAdmin}" th:href="@{/faq/write}" class="write-btn">
+				+ FAQ 등록 </a>
+		</div>
+		<!-- 실제 DB FAQ 목록 -->
+		<details class="faq-item" th:each="faq : ${faqList}">
+			<summary class="faq-question">
+				<span class="q-icon">Q.</span> <span class="question-text"
+					th:text="${faq.question}"> 질문 내용 </span> <span class="arrow">⌄</span>
+			</summary>
+			<div class="faq-answer">
+				<span class="a-icon">A.</span>
+				<div class="answer-text" th:text="${faq.answer}">답변 내용</div>
+			</div>
+			<!-- 관리자 전용 수정 및 삭제 -->
+			<div class="admin-actions" th:if="${isAdmin}">
+				<a th:href="@{/faq/edit(faqNo=${faq.faqNo})}" class="edit-btn">
+					수정 </a>
+				<form th:action="@{/faq/delete}" method="post"
+					onsubmit="return confirm('정말 삭제하시겠습니까?');">
+					<input type="hidden" name="faqNo" th:value="${faq.faqNo}">
+					<button type="submit" class="delete-btn">삭제</button>
+				</form>
+			</div>
+		</details>
+		<!-- FAQ가 없을 경우 -->
+		<div class="empty-box" th:if="${#lists.isEmpty(faqList)}">
+			<span th:if="${keyword == null or keyword == ''}"> 아직 등록된 FAQ가
+				없습니다. </span> <span th:if="${keyword != null and keyword != ''}"> 검색
+				결과가 없습니다. </span>
+		</div>
+	</main>
+	<footer>
+		<p>© 2026 CarbonVision. All rights reserved.</p>
+	</footer>
+</body>
+</html>
