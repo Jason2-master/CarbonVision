@@ -142,4 +142,6 @@ public interface BoardMapper {
 		);
 		int releaseSanction(long sanctionNo);
 		int clearMemberSuspendEndDate(int memberNo);
+	String selectMemberTier(int memberNo);
+
 }

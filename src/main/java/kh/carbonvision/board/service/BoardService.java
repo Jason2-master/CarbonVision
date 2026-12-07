@@ -282,4 +282,8 @@ public class BoardService {
 		bMapper.clearMemberSuspendEndDate(memberNo);
 		return r1 > 0;
 	}
+	public String selectMemberTier(int memberNo) {
+		return bMapper.selectMemberTier(memberNo);
+	}
+
 }
