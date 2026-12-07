@@ -236,7 +236,7 @@ public class MemberRestController {
 		if(m.getMemberPwd() != null && !m.getMemberPwd().isBlank()) {
 			m.setMemberPwd(bcrypt.encode(m.getMemberPwd()));
 		}else {
-			m.setMemberPwd(loginUser.getMemberPwd());
+			m.setMemberPwd(null);
 		}
 		
 		
