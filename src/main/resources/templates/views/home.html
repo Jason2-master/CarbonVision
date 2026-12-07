@@ -261,19 +261,19 @@ nav a:hover {
 
 /* 커뮤니티 이미지 장식 */
 .service-intro-card::after {
-    content: "";
-    position: absolute;
-    right: 15px;
-    bottom: 20px;
-    width: 240px;
-    height: 240px;
-    background-image: url('/images/group.jpg');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    mix-blend-mode: multiply;
-    opacity: 0.9;
-    pointer-events: none;
+	content: "";
+	position: absolute;
+	right: 15px;
+	bottom: 20px;
+	width: 240px;
+	height: 240px;
+	background-image: url('/images/group.jpg');
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	mix-blend-mode: multiply;
+	opacity: 0.9;
+	pointer-events: none;
 }
 
 /* 왼쪽 카드 제목 */
@@ -448,7 +448,6 @@ footer {
 	font-size: 15px;
 }
 
-/* 기간 선택 버튼 */
 .carbon-period-buttons {
 	display: flex;
 	gap: 5px;
@@ -475,14 +474,12 @@ footer {
 	border-color: #218653;
 }
 
-/* 그래프 설명 */
 .carbon-chart-description {
 	color: #777;
 	font-size: 12px;
 	margin-bottom: 12px;
 }
 
-/* 선택 기간 탄소 절감량 */
 .carbon-chart-total {
 	color: #218653;
 	font-size: 26px;
@@ -496,19 +493,105 @@ footer {
 	color: #777;
 }
 
-/* 그래프 크기 */
 .carbon-chart-area {
 	position: relative;
 	width: 100%;
 	height: 160px;
 }
 
-/* 데이터 안내 문구 */
 .carbon-chart-message {
 	color: #999;
 	font-size: 11px;
 	text-align: center;
 	margin-top: 8px;
+}
+.energy-news-card {
+	margin-bottom: 30px;
+}
+
+.energy-news-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+}
+
+.energy-news-header h3 {
+	color: #218653;
+	font-size: 16px;
+}
+
+.energy-news-header span {
+	color: #777;
+	font-size: 12px;
+}
+
+.energy-news-description {
+	color: #777;
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+
+.energy-news-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.energy-news-item {
+	background: #fcfdfc;
+	border: 1px solid #e5eee8;
+	border-radius: 12px;
+	overflow: hidden;
+	transition: all 0.2s ease;
+}
+
+.energy-news-item:hover {
+	transform: translateY(-4px);
+	border-color: #b8dcc4;
+	box-shadow: 0 5px 15px rgba(33, 134, 83, 0.1);
+}
+
+.energy-news-item img {
+	display: block;
+	width: 100%;
+	height: 150px;
+	object-fit: cover;
+	background: #e2f3e7;
+}
+
+.energy-news-content {
+	padding: 15px;
+}
+
+.energy-news-category {
+	display: inline-block;
+	background: #e2f3e7;
+	color: #218653;
+	padding: 4px 9px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: bold;
+	margin-bottom: 10px;
+}
+
+.energy-news-content h4 {
+	font-size: 14px;
+	color: #333;
+	line-height: 1.5;
+	margin-bottom: 8px;
+}
+
+.energy-news-content p {
+	font-size: 12px;
+	color: #777;
+	line-height: 1.6;
+}
+
+@media ( max-width : 900px) {
+	.energy-news-grid {
+		grid-template-columns: 1fr;
+	}
 }
 </style>
 </head>
@@ -596,8 +679,21 @@ footer {
 			<!-- 오른쪽: 핵심 기능 안내 -->
 			<div class="card service-feature-card">
 				<h3>핵심 기능 안내</h3>
+
 				<div class="service-mini-grid">
-					<a th:href="@{/about}" class="service-mini">
+
+					<a th:href="@{/bill-analysis}"
+						class="service-mini service-highlight">
+						<div>
+							<h4>고지서 AI 분석</h4>
+							<p>AI 기반 에너지 고지서 분석</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/usage-stats}" class="service-mini">
+						<div>
+							<h4>사용량 통계</h4>
+							<p>전기·수도·가스 사용량 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/about}" class="service-mini">
 						<div>
 							<h4>서비스 소개</h4>
 							<p>한눈에 확인</p>
@@ -607,20 +703,16 @@ footer {
 							<h4>이용 안내</h4>
 							<p>이용 방법 확인</p>
 						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/info-board/list}"
+						class="service-mini service-highlight">
+						<div>
+							<h4>정보게시판</h4>
+							<p>친환경 정보 및 소식 확인</p>
+						</div> <span>&rarr;</span>
 					</a> <a th:href="@{/notice/list}" class="service-mini">
 						<div>
 							<h4>공지사항</h4>
 							<p>최신 소식 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/usage-stats}" class="service-mini">
-						<div>
-							<h4>사용량 통계</h4>
-							<p>전기·수도·가스 사용량 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/search}" class="service-mini">
-						<div>
-							<h4>카테고리 검색</h4>
-							<p>원하는 정보 검색</p>
 						</div> <span>&rarr;</span>
 					</a> <a th:href="@{/faq}" class="service-mini">
 						<div>
@@ -631,11 +723,6 @@ footer {
 						<div>
 							<h4>묻고 답하기</h4>
 							<p>질문하고 답변 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a href="#" class="service-mini">
-						<div>
-							<h4>에너지 절약 뉴스</h4>
-							<p>친환경 관련 기사 확인</p>
 						</div> <span>&rarr;</span>
 					</a>
 				</div>
@@ -676,126 +763,166 @@ footer {
 				</div>
 				<p id="carbonChartMessage" class="carbon-chart-message"></p>
 			</div>
-			</div>
-			<!-- 랭킹 & 에코 챌린지 영역 -->
-			<div class="grid-ranking-challenge">
-				<!-- 왼쪽: 포인트 랭킹 -->
-				<div class="card">
-					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-						<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
-						<a th:href="@{/ranking/list}"
-							style="font-size: 12px; color: #666; text-decoration: none;">
-							전체 보기 &gt; </a>
-					</div>
-					<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-						지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
-					<!-- 실제 DB 랭킹 데이터 -->
-					<div
-						style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
-						<div th:each="item : ${rankingList}">
-							<div th:if="${item.ranking == 1}"
-								style="font-size: 14px; margin-bottom: 5px;">👑</div>
+		</div>
+		<!-- 랭킹 & 에코 챌린지 영역 -->
+		<div class="grid-ranking-challenge">
+			<!-- 왼쪽: 포인트 랭킹 -->
+			<div class="card">
+				<div
+					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
+					<a th:href="@{/ranking/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
+						전체 보기 &gt; </a>
+				</div>
+				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
+					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
+				<!-- 실제 DB 랭킹 데이터 -->
+				<div
+					style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
+					<div th:each="item : ${rankingList}">
+						<div th:if="${item.ranking == 1}"
+							style="font-size: 14px; margin-bottom: 5px;">👑</div>
 
-							<div th:text="${item.ranking} + '위'"
-								th:style="${item.ranking == 1} ?
+						<div th:text="${item.ranking} + '위'"
+							th:style="${item.ranking == 1} ?
                      'font-weight:bold; font-size:14px; color:#218653;' :
                      'font-size:12px; color:#555; margin-bottom:5px;'">
-							</div>
-							<div th:text="${item.nickname}"
-								style="font-weight: bold; font-size: 13px;"></div>
-							<div
-								th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
-								style="font-size: 11px; color: #218653;"></div>
 						</div>
-						<div th:if="${#lists.isEmpty(rankingList)}"
-							style="width: 100%; color: #777; font-size: 12px;">아직 등록된
-							랭킹이 없습니다.</div>
+						<div th:text="${item.nickname}"
+							style="font-weight: bold; font-size: 13px;"></div>
+						<div
+							th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
+							style="font-size: 11px; color: #218653;"></div>
 					</div>
-				</div>
-				<!-- 오른쪽: ECO CHALLENGE -->
-				<div class="card">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-						<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
-						</h3>
-						<a th:href="@{/challenge/list}"
-							style="font-size: 12px; color: #666; text-decoration: none;">
-							챌린지 더보기 &gt; </a>
-					</div>
-					<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-						지금 도전하고, 친환경 습관을 만들어보세요!</p>
-					<div
-						style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
-						<div>
-							<span
-								style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
-								+500P </span>
-							<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
-								일회용 컵 줄이기</h4>
-							<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
-								66% (참여자 1,245명)</p>
-						</div>
-						<a th:href="@{/challenge/list}"
-							style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
-							참여하기 </a>
-					</div>
+					<div th:if="${#lists.isEmpty(rankingList)}"
+						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
+						랭킹이 없습니다.</div>
 				</div>
 			</div>
-			<div class="grid-3">
-				<div class="card">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center;">
-						<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
-						<a th:href="@{/notice/list}"
-							style="font-size: 12px; color: #666; text-decoration: none;">
-							더보기 &gt; </a>
-					</div>
-					<ul class="board-list">
-						<li th:each="notice : ${noticeList}"><a
-							th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
-							th:text="${notice.title}"
-							style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
-							th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
-								작성일 </span></li>
-						<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
-							등록된 공지사항이 없습니다.</li>
-					</ul>
+			<!-- 오른쪽: ECO CHALLENGE -->
+			<div class="card">
+				<div
+					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
+					</h3>
+					<a th:href="@{/challenge/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
+						챌린지 더보기 &gt; </a>
 				</div>
-				<div class="card">
-					<div
-						style="display: flex; justify-content: space-between; align-items: center;">
-						<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
-						<a th:href="@{/faq}"
-							style="font-size: 12px; color: #666; text-decoration: none;">더보기
-							&gt;</a>
-					</div>
-					<ul class="board-list">
-						<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
-						<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
-						<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
-					</ul>
-				</div>
-				<!-- 고객지원 배너 카드 -->
-				<div class="card banner-card">
+				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
+					지금 도전하고, 친환경 습관을 만들어보세요!</p>
+				<div
+					style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
 					<div>
-						<h3>
-							도움이 필요하신가요?<br>CarbonVision 고객센터
-						</h3>
-						<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
-							점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
+						<span
+							style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
+							+500P </span>
+						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">
+							일회용 컵 줄이기</h4>
+						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율
+							66% (참여자 1,245명)</p>
 					</div>
-					<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
+					<a th:href="@{/challenge/list}"
+						style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
+						참여하기 </a>
 				</div>
 			</div>
 		</div>
-		<footer>
-			<p>&copy; 2026 CarbonVision. All rights reserved.</p>
-			<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
-				지속 가능한 미래를 위한 스마트 플랫폼</p>
-		</footer>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
-		<script th:src="@{/js/energy-standards.js}"></script>
-		<script th:inline="javascript">
+		<!-- 에너지 절약 뉴스 영역 -->
+		<div class="card energy-news-card">
+			<div class="energy-news-header">
+				<h3>🌿 에너지 절약 뉴스</h3>
+				<span>친환경 소식</span>
+			</div>
+			<p class="energy-news-description">에너지 절약과 탄소중립에 관한 다양한 소식을
+				만나보세요.</p>
+			<div class="energy-news-grid">
+				<!-- 첫 번째 뉴스 -->
+				<a href="https://www.knrec.or.kr" target="_blank"
+					rel="noopener noreferrer" class="energy-news-item"> 
+					<img th:src="@{/images/news01.png}" alt="신재생 에너지">
+					<div class="energy-news-content">
+						<span class="energy-news-category">신재생 에너지</span>
+						<h4>친환경 에너지로 만드는 지속 가능한 미래</h4>
+						<p>한국에너지공단 신재생에너지 정보 확인</p>
+					</div>
+				</a>
+				<!-- 두 번째 뉴스 -->
+				<a href="https://www.gihoo.or.kr/menu.es?mid=a11302000000"
+					target="_blank" rel="noopener noreferrer" class="energy-news-item">
+					<img th:src="@{/images/news02.png}" alt="에너지 절약">
+					<div class="energy-news-content">
+						<span class="energy-news-category">에너지 절약</span>
+						<h4>일상에서 실천하는 전기 절약 방법</h4>
+						<p>생활 속 에너지 절약 실천수칙 확인</p>
+					</div>
+				</a>
+				<!-- 세 번째 뉴스 -->
+				<a href="https://www.gihoo.or.kr/main" target="_blank"
+					rel="noopener noreferrer" class="energy-news-item"> 
+					<img th:src="@{/images/news03.png}" alt="탄소중립">
+					<div class="energy-news-content">
+						<span class="energy-news-category">탄소중립</span>
+						<h4>함께 만들어가는 탄소중립 사회</h4>
+						<p>탄소중립 생활 실천 및 캠페인 확인</p>
+					</div>
+				</a>
+			</div>
+		</div>
+		<div class="grid-3">
+			<div class="card">
+				<div style="display: flex; justify-content: space-between; align-items: center;">
+					<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
+					<a th:href="@{/notice/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
+						더보기 &gt; </a>
+				</div>
+				<ul class="board-list">
+					<li th:each="notice : ${noticeList}"><a
+						th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
+						th:text="${notice.title}"
+						style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
+						th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
+							작성일 </span></li>
+					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
+						등록된 공지사항이 없습니다.</li>
+				</ul>
+			</div>
+			<div class="card">
+				<div style="display: flex; justify-content: space-between; align-items: center;">
+					<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
+					<a th:href="@{/faq}"
+						style="font-size: 12px; color: #666; text-decoration: none;">더보기
+						&gt;</a>
+				</div>
+				<ul class="board-list">
+					<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
+					<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
+					<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
+				</ul>
+			</div>
+			<!-- 고객지원 배너 카드 -->
+			<div class="card banner-card">
+				<div>
+					<h3>
+						도움이 필요하신가요?<br>CarbonVision 고객센터
+					</h3>
+					<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
+						점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
+				</div>
+				<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
+			</div>
+		</div>
+	</div>
+	<footer>
+		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
+		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
+			지속 가능한 미래를 위한 스마트 플랫폼</p>
+	</footer>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+	<script th:src="@{/js/energy-standards.js}"></script>
+	<script th:inline="javascript">
     const carbonStats = /*[[${carbonStats}]]*/ [];
     const energyTypeMap = {
         1: "electric",
