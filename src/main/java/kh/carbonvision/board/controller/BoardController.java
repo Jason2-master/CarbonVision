@@ -48,6 +48,13 @@ public class BoardController {
 	private final BoardService bService;
 	private final String uploadDir = System.getProperty("user.home") + File.separator + "carbonvision-upload" + File.separator + "board";
 
+	/** 업로드 허용 확장자 화이트리스트. 목록에 없는 확장자(.html, .js, .jsp, .exe, .sh, .bat 등)는 저장하지 않습니다. */
+	private static final Set<String> ALLOWED_FILE_EXTENSIONS = Set.of(
+			"jpg", "jpeg", "png", "gif", "webp", "bmp",
+			"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md", "rtf", "odt", "ods", "odp",
+			"hwp", "hwpx",
+			"zip", "7z", "rar", "tar", "gz");
+
 	@GetMapping("list")
 	public String boardList(
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
@@ -110,9 +117,25 @@ public class BoardController {
 	}
 
 	@GetMapping("detail")
-	public String boardDetail(@RequestParam("boardNo") long boardNo, HttpSession session, Model model) {
+	public String boardDetail(
+			@RequestParam("boardNo") long boardNo,
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
+			@RequestParam(value = "condition", required = false) String condition,
+			@RequestParam(value = "keyword", required = false) String keyword,
+			@RequestParam(value = "sort", defaultValue = "latest") String sort,
+			HttpSession session,
+			Model model,
+			RedirectAttributes ra) {
 		Board board = bService.selectBoardOne(boardNo);
 		if (board == null) {
+			// 삭제되었거나 없는 글: 조용히 목록으로 튕기지 않고 안내 메시지를 남기며, 보던 필터·페이지도 유지합니다.
+			ra.addFlashAttribute("errorMsg", "삭제되었거나 존재하지 않는 게시글입니다.");
+			ra.addAttribute("page", page);
+			ra.addAttribute("categoryNo", categoryNo);
+			ra.addAttribute("sort", sort);
+			if (condition != null) ra.addAttribute("condition", condition);
+			if (keyword != null) ra.addAttribute("keyword", keyword);
 			return "redirect:/board/list";
 		}
 
@@ -148,6 +171,13 @@ public class BoardController {
 		model.addAttribute("canDelete", isWriter || isAdmin);
 		model.addAttribute("liked", liked);
 		model.addAttribute("scrapped", scrapped);
+
+		// 상세에서 '목록으로' 돌아갈 때 원래 보던 필터·정렬·페이지를 그대로 복원하기 위해 함께 전달합니다.
+		model.addAttribute("page", page);
+		model.addAttribute("categoryNo", categoryNo);
+		model.addAttribute("condition", condition);
+		model.addAttribute("keyword", keyword);
+		model.addAttribute("sort", sort);
 		return "detail";
 	}
 
@@ -164,10 +194,7 @@ public class BoardController {
 		if (sanction != null) {
 			Map<String, Object> res = new HashMap<>();
 			res.put("success", false);
-			String msg = "영구 차단".equals(sanction.getSanctionType())
-					? "영구 차단된 회원은 좋아요를 누를 수 없습니다."
-					: "정지된 회원은 좋아요를 누를 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
-			res.put("message", msg);
+			res.put("message", sanctionMessage(sanction, "좋아요를 누를"));
 			return res;
 		}
 		return bService.toggleLike(boardNo, loginUser.getMemberNo());
@@ -180,6 +207,13 @@ public class BoardController {
 		if (loginUser == null) {
 			Map<String, Object> res = new HashMap<>();
 			res.put("needLogin", true);
+			return res;
+		}
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			Map<String, Object> res = new HashMap<>();
+			res.put("success", false);
+			res.put("message", sanctionMessage(sanction, "스크랩할"));
 			return res;
 		}
 		return bService.toggleScrap(boardNo, loginUser.getMemberNo());
@@ -209,6 +243,13 @@ public class BoardController {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			res.put("needLogin", true);
+			return res;
+		}
+
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			res.put("success", false);
+			res.put("message", sanctionMessage(sanction, "신고할"));
 			return res;
 		}
 
@@ -265,10 +306,7 @@ public class BoardController {
 		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
 		if (sanction != null) {
 			res.put("success", false);
-			String msg = "영구 차단".equals(sanction.getSanctionType())
-					? "영구 차단된 회원은 댓글을 작성할 수 없습니다."
-					: "정지된 회원은 댓글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
-			res.put("message", msg);
+			res.put("message", sanctionMessage(sanction, "댓글을 작성할"));
 			return res;
 		}
 
@@ -310,6 +348,14 @@ public class BoardController {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			res.put("needLogin", true);
+			return res;
+		}
+
+		// 글 수정과 같은 기준으로 정지·차단 회원은 댓글 수정도 막습니다.
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			res.put("success", false);
+			res.put("message", sanctionMessage(sanction, "댓글을 수정할"));
 			return res;
 		}
 
@@ -364,10 +410,7 @@ public class BoardController {
 		}
 		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
 		if (sanction != null) {
-			String msg = "영구 차단".equals(sanction.getSanctionType())
-					? "영구 차단된 회원은 게시글을 작성할 수 없습니다."
-					: "정지된 회원은 게시글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
-			ra.addFlashAttribute("sanctionMsg", msg);
+			ra.addFlashAttribute("sanctionMsg", sanctionMessage(sanction, "게시글을 작성할"));
 			return "redirect:/board/list";
 		}
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
@@ -388,10 +431,7 @@ public class BoardController {
 		}
 		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
 		if (sanction != null) {
-			String msg = "영구 차단".equals(sanction.getSanctionType())
-					? "영구 차단된 회원은 게시글을 작성할 수 없습니다."
-					: "정지된 회원은 게시글을 작성할 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
-			ra.addFlashAttribute("sanctionMsg", msg);
+			ra.addFlashAttribute("sanctionMsg", sanctionMessage(sanction, "게시글을 작성할"));
 			return "redirect:/board/list";
 		}
 
@@ -399,7 +439,12 @@ public class BoardController {
 
 		if (!isAdmin) {
 			if (board.getCategoryNo() == 1) {
-				return "redirect:/board/list";
+				// 화면에서 공지 옵션을 숨겼지만 우회 요청이 오면 작성 내용을 잃지 않도록 폼으로 되돌리며 안내합니다.
+				ra.addFlashAttribute("errorMsg", "공지 카테고리는 관리자만 작성할 수 있습니다. 다른 카테고리를 선택해 주세요.");
+				ra.addFlashAttribute("formCategoryNo", board.getCategoryNo());
+				ra.addFlashAttribute("formTitle", board.getBoardTitle());
+				ra.addFlashAttribute("formContent", board.getBoardContent());
+				return "redirect:/board/write";
 			}
 			board.setIsNotice("N");
 		} else {
@@ -416,6 +461,7 @@ public class BoardController {
 		}
 
 		List<Attachment> attList = new ArrayList<>();
+		List<String> rejectedNames = new ArrayList<>();
 		if (files != null) {
 			File dir = new File(uploadDir);
 			if (!dir.exists()) {
@@ -425,11 +471,12 @@ public class BoardController {
 			for (MultipartFile file : files) {
 				if (file != null && !file.isEmpty()) {
 					String originalName = file.getOriginalFilename();
-					String ext = "";
-					if (originalName != null && originalName.contains(".")) {
-						ext = originalName.substring(originalName.lastIndexOf("."));
+					String ext = extractExtension(originalName);
+					if (!ALLOWED_FILE_EXTENSIONS.contains(ext)) {
+						rejectedNames.add(originalName == null ? "(이름 없음)" : originalName);
+						continue;
 					}
-					String changeName = UUID.randomUUID().toString() + ext;
+					String changeName = UUID.randomUUID().toString() + "." + ext;
 
 					file.transferTo(new File(dir, changeName));
 
@@ -443,19 +490,34 @@ public class BoardController {
 		}
 
 		bService.insertBoard(board, attList);
+		if (!rejectedNames.isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "보안상 업로드할 수 없는 확장자라 제외한 파일이 있습니다: " + String.join(", ", rejectedNames));
+		}
 		return "redirect:/board/detail?boardNo=" + board.getBoardNo();
 	}
 
 	@GetMapping("edit")
-	public String editForm(@RequestParam("boardNo") long boardNo, HttpSession session, Model model) {
+	public String editForm(@RequestParam("boardNo") long boardNo, HttpSession session, Model model, RedirectAttributes ra) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
 		}
 
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			ra.addFlashAttribute("sanctionMsg", sanctionMessage(sanction, "게시글을 수정할"));
+			return "redirect:/board/list";
+		}
+
 		Board board = bService.selectBoardOne(boardNo);
-		if (board == null || board.getMemberNo() != loginUser.getMemberNo()) {
-			return "redirect:/board/detail?boardNo=" + boardNo;
+		if (board == null) {
+			ra.addFlashAttribute("errorMsg", "삭제되었거나 존재하지 않는 게시글입니다.");
+			return "redirect:/board/list";
+		}
+		if (board.getMemberNo() != loginUser.getMemberNo()) {
+			ra.addFlashAttribute("errorMsg", "본인이 작성한 글만 수정할 수 있습니다.");
+			ra.addAttribute("boardNo", boardNo);
+			return "redirect:/board/detail";
 		}
 
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
@@ -472,22 +534,39 @@ public class BoardController {
 			@ModelAttribute Board board,
 			@RequestParam(value = "deleteFileNos", required = false) List<Long> deleteFileNos,
 			@RequestParam(value = "files", required = false) List<MultipartFile> files,
-			HttpSession session) throws IOException {
+			HttpSession session,
+			RedirectAttributes ra) throws IOException {
 
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
 		}
 
+		// 작성자 본인이라도 정지·차단 중이면 수정할 수 없도록 글쓰기와 같은 기준을 적용합니다.
+		Sanction sanction = bService.selectActiveSanction(loginUser.getMemberNo());
+		if (sanction != null) {
+			ra.addFlashAttribute("sanctionMsg", sanctionMessage(sanction, "게시글을 수정할"));
+			ra.addAttribute("boardNo", board.getBoardNo());
+			return "redirect:/board/detail";
+		}
+
 		Board origin = bService.selectBoardOne(board.getBoardNo());
-		if (origin == null || origin.getMemberNo() != loginUser.getMemberNo()) {
+		if (origin == null) {
+			ra.addFlashAttribute("errorMsg", "삭제되었거나 존재하지 않는 게시글입니다.");
 			return "redirect:/board/list";
+		}
+		if (origin.getMemberNo() != loginUser.getMemberNo()) {
+			ra.addFlashAttribute("errorMsg", "본인이 작성한 글만 수정할 수 있습니다.");
+			ra.addAttribute("boardNo", board.getBoardNo());
+			return "redirect:/board/detail";
 		}
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		if (!isAdmin) {
 			if (board.getCategoryNo() == 1) {
-				return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+				ra.addFlashAttribute("errorMsg", "공지 카테고리는 관리자만 지정할 수 있습니다.");
+				ra.addAttribute("boardNo", board.getBoardNo());
+				return "redirect:/board/detail";
 			}
 			board.setIsNotice("N");
 		} else {
@@ -503,6 +582,7 @@ public class BoardController {
 		}
 
 		List<Attachment> newAttList = new ArrayList<>();
+		List<String> rejectedNames = new ArrayList<>();
 		if (files != null) {
 			File dir = new File(uploadDir);
 			if (!dir.exists()) {
@@ -512,11 +592,12 @@ public class BoardController {
 			for (MultipartFile file : files) {
 				if (file != null && !file.isEmpty()) {
 					String originalName = file.getOriginalFilename();
-					String ext = "";
-					if (originalName != null && originalName.contains(".")) {
-						ext = originalName.substring(originalName.lastIndexOf("."));
+					String ext = extractExtension(originalName);
+					if (!ALLOWED_FILE_EXTENSIONS.contains(ext)) {
+						rejectedNames.add(originalName == null ? "(이름 없음)" : originalName);
+						continue;
 					}
-					String changeName = UUID.randomUUID().toString() + ext;
+					String changeName = UUID.randomUUID().toString() + "." + ext;
 
 					file.transferTo(new File(dir, changeName));
 
@@ -530,11 +611,15 @@ public class BoardController {
 		}
 
 		bService.updateBoard(board, deleteFileNos, newAttList);
-		return "redirect:/board/detail?boardNo=" + board.getBoardNo();
+		if (!rejectedNames.isEmpty()) {
+			ra.addFlashAttribute("errorMsg", "보안상 업로드할 수 없는 확장자라 제외한 파일이 있습니다: " + String.join(", ", rejectedNames));
+		}
+		ra.addAttribute("boardNo", board.getBoardNo());
+		return "redirect:/board/detail";
 	}
 
 	@PostMapping("delete")
-	public String deleteBoard(@RequestParam("boardNo") long boardNo, HttpSession session) {
+	public String deleteBoard(@RequestParam("boardNo") long boardNo, HttpSession session, RedirectAttributes ra) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
@@ -542,13 +627,16 @@ public class BoardController {
 
 		Board origin = bService.selectBoardOne(boardNo);
 		if (origin == null) {
+			ra.addFlashAttribute("errorMsg", "이미 삭제되었거나 존재하지 않는 게시글입니다.");
 			return "redirect:/board/list";
 		}
 
 		boolean isWriter = origin.getMemberNo() == loginUser.getMemberNo();
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
 		if (!isWriter && !isAdmin) {
-			return "redirect:/board/detail?boardNo=" + boardNo;
+			ra.addFlashAttribute("errorMsg", "본인이 작성한 글 또는 관리자만 삭제할 수 있습니다.");
+			ra.addAttribute("boardNo", boardNo);
+			return "redirect:/board/detail";
 		}
 
 		bService.deleteBoard(boardNo);
@@ -850,8 +938,23 @@ public class BoardController {
 		}
 
 		String targetStatus = "REJECTED".equalsIgnoreCase(reportStatus) ? "REJECTED" : "RESOLVED";
+		Report report = bService.selectReportDetail(reportNo);
+		if (report == null) {
+			res.put("success", false);
+			res.put("message", "신고 내역을 찾을 수 없습니다.");
+			return res;
+		}
+		// 이미 처리(처리완료·반려)된 신고는 다시 처리하지 못하게 서버에서 막습니다.
+		if (!"PENDING".equals(report.getReportStatus())) {
+			res.put("success", false);
+			res.put("message", "이미 처리된 신고입니다. 새로고침 후 상태를 확인해 주세요.");
+			return res;
+		}
 		boolean ok = bService.processReport(reportNo, targetStatus, hideTarget, sanctionType, sanctionReason, days);
 		res.put("success", ok);
+		if (!ok) {
+			res.put("message", "처리에 실패했습니다. 이미 처리된 신고인지 확인해 주세요.");
+		}
 		return res;
 	}
 
@@ -872,5 +975,21 @@ public class BoardController {
 
 		res.put("success", bService.releaseSanction(sanctionNo, memberNo));
 		return res;
+	}
+
+	/** 파일명에서 소문자 확장자를 뽑습니다. 확장자가 없으면 빈 문자열을 돌려줍니다. */
+	private String extractExtension(String fileName) {
+		if (fileName == null) return "";
+		int idx = fileName.lastIndexOf('.');
+		if (idx < 0 || idx == fileName.length() - 1) return "";
+		return fileName.substring(idx + 1).toLowerCase();
+	}
+
+	/** 정지·차단 회원 안내 문구를 한 곳에서 만듭니다. action은 '게시글을 작성할'처럼 ' 수 없습니다' 앞에 붙는 말입니다. */
+	private String sanctionMessage(Sanction sanction, String action) {
+		if (sanction == null) return null;
+		return "영구 차단".equals(sanction.getSanctionType())
+				? "영구 차단된 회원은 " + action + " 수 없습니다."
+				: "정지된 회원은 " + action + " 수 없습니다. (해제일: " + sanction.getEndAt() + ")";
 	}
 }

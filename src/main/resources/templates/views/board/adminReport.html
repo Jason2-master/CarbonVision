@@ -45,9 +45,10 @@
 	<div class="admin-header">
 		<h1>신고처리 · 회원 제재 관리</h1>
 		<div class="admin-header-actions">
-			<a th:href="@{/board/admin}" class="btn">게시물·공지 관리</a>
+			<a th:href="@{/board/admin}" class="btn">게시물 관리</a>
+			<a th:href="@{/board/admin/reply}" class="btn">댓글 관리</a>
 			<a th:href="@{/board/admin/report}" class="btn">신고·제재 관리</a>
-			<a th:href="@{/board/list}" class="btn">게시판으로</a>
+			<a th:href="@{/board/list}" class="btn">커뮤니티</a>
 		</div>
 	</div>
 
@@ -120,11 +121,13 @@
 					<td th:text="${rp.reporterNickname}">신고자</td>
 					<td th:text="${rp.createdAt}">2026-12-04</td>
 					<td>
-						<button type="button" class="btn btn-sm btn-danger"
+						<button th:if="${rp.reportStatus == 'PENDING'}" type="button" class="btn btn-sm btn-danger"
 						        th:data-report-no="${rp.reportNo}"
 						        th:data-target-nick="${rp.targetNickname}"
 						        th:data-reason="${rp.reportReason}"
 						        onclick="openProcessModal(this)">처리</button>
+						<span th:if="${rp.reportStatus == 'RESOLVED'}" class="status-pill st-RESOLVED">처리 완료</span>
+						<span th:if="${rp.reportStatus == 'REJECTED'}" class="status-pill st-REJECTED">반려 완료</span>
 					</td>
 				</tr>
 			</tbody>
@@ -253,23 +256,51 @@
 			document.getElementById('mReportNo').value = btn.dataset.reportNo;
 			document.getElementById('mTargetNick').textContent = btn.dataset.targetNick || '-';
 			document.getElementById('mReason').value = btn.dataset.reason || '';
+			document.getElementById('mReportStatus').value = 'RESOLVED';
+			document.getElementById('mHideTarget').checked = true;
 			document.getElementById('mSanctionType').value = 'NONE';
-			toggleDays();
+			syncReportStatus();
 			document.getElementById('processModal').classList.add('open');
 		}
 		function closeProcessModal() {
 			document.getElementById('processModal').classList.remove('open');
 		}
-		function toggleDays() {
+
+		// 반려(문제없음)를 고르면 숨김 처리를 해제·비활성화하고 제재도 고를 수 없게 둡니다. (반려인데 글이 숨는 버그 방지)
+		function syncReportStatus() {
+			const rejected = document.getElementById('mReportStatus').value === 'REJECTED';
+			const hideBox = document.getElementById('mHideTarget');
+			const sanctionSel = document.getElementById('mSanctionType');
+			if (rejected) {
+				hideBox.checked = false;
+				hideBox.disabled = true;
+				sanctionSel.value = 'NONE';
+				sanctionSel.disabled = true;
+			} else {
+				hideBox.disabled = false;
+				sanctionSel.disabled = false;
+			}
 			document.getElementById('mDaysRow').style.display =
-				document.getElementById('mSanctionType').value === '정지' ? 'block' : 'none';
+				(!sanctionSel.disabled && sanctionSel.value === '정지') ? 'block' : 'none';
 		}
+
+		function toggleDays() {
+			const sanctionSel = document.getElementById('mSanctionType');
+			document.getElementById('mDaysRow').style.display =
+				(!sanctionSel.disabled && sanctionSel.value === '정지') ? 'block' : 'none';
+		}
+
+		document.getElementById('mReportStatus').addEventListener('change', syncReportStatus);
+
 		function submitProcess() {
+			const status = document.getElementById('mReportStatus').value;
+			const rejected = status === 'REJECTED';
+
 			const params = new URLSearchParams();
 			params.append('reportNo', document.getElementById('mReportNo').value);
-			params.append('reportStatus', document.getElementById('mReportStatus').value);
-			params.append('hideTarget', document.getElementById('mHideTarget').checked);
-			params.append('sanctionType', document.getElementById('mSanctionType').value);
+			params.append('reportStatus', status);
+			params.append('hideTarget', rejected ? 'false' : document.getElementById('mHideTarget').checked);
+			params.append('sanctionType', rejected ? 'NONE' : document.getElementById('mSanctionType').value);
 			params.append('sanctionReason', document.getElementById('mReason').value);
 			params.append('days', document.getElementById('mDays').value);
 

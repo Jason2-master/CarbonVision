@@ -141,6 +141,7 @@ public interface BoardMapper {
 			@Param("endRow") int endRow
 		);
 		int releaseSanction(long sanctionNo);
+		int countActiveSanctions(@Param("memberNo") int memberNo);
 		int clearMemberSuspendEndDate(int memberNo);
 	String selectMemberTier(int memberNo);
 

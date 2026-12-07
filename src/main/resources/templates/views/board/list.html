@@ -84,20 +84,22 @@
 			</th:block>
 			<a th:href="@{/board/scrap}">내 스크랩</a>
 			<a th:href="@{/member/myPage}">마이페이지</a>
+			<a th:href="@{/}">홈으로</a>
 			<a th:href="@{/member/logout}">로그아웃</a>
 		</div>
 		<div class="user-mini-bar" th:if="${session.loginUser == null}">
 			<a th:href="@{/member/logIn}">로그인</a>
+			<a th:href="@{/}">홈으로</a>
 		</div>
 	</div>
 
 	<div class="board-toolbar">
 		<div class="board-categories">
-			<a th:href="@{/board/list(sort=${sort})}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
-			<a th:href="@{/board/list(categoryNo=1, sort=${sort})}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
-			<a th:href="@{/board/list(categoryNo=2, sort=${sort})}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
-			<a th:href="@{/board/list(categoryNo=3, sort=${sort})}" th:classappend="${categoryNo == 3} ? 'active'">절약 꿀팁</a>
-			<a th:href="@{/board/list(categoryNo=4, sort=${sort})}" th:classappend="${categoryNo == 4} ? 'active'">챌린지 인증</a>
+			<a th:href="@{/board/list(condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 0} ? 'active'">전체</a>
+			<a th:href="@{/board/list(categoryNo=1, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 1} ? 'active'">공지</a>
+			<a th:href="@{/board/list(categoryNo=2, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 2} ? 'active'">자유</a>
+			<a th:href="@{/board/list(categoryNo=3, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 3} ? 'active'">절약 꿀팁</a>
+			<a th:href="@{/board/list(categoryNo=4, condition=${condition}, keyword=${keyword}, sort=${sort})}" th:classappend="${categoryNo == 4} ? 'active'">챌린지 인증</a>
 		</div>
 
 		<form class="board-search" th:action="@{/board/list}" method="get">
@@ -213,7 +215,15 @@
 		</thead>
 		<tbody>
 			<tr th:if="${#lists.isEmpty(list)}">
-				<td colspan="7" class="board-empty">등록된 게시글이 없습니다.</td>
+				<td colspan="7" class="board-empty">
+					<th:block th:if="${keyword != null and keyword != ''}">
+						'<span th:text="${keyword}">검색어</span>' 검색 결과가 없습니다. 다른 검색어를 입력해 보세요.
+					</th:block>
+					<th:block th:if="${keyword == null or keyword == ''}">
+						<th:block th:if="${categoryNo != 0}">이 카테고리에 등록된 게시글이 없습니다.</th:block>
+						<th:block th:if="${categoryNo == 0}">등록된 게시글이 없습니다.</th:block>
+					</th:block>
+				</td>
 			</tr>
 			<tr th:each="b, stat : ${list}" th:classappend="${b.isNotice == 'Y'} ? 'notice-row'">
 				<td th:text="${b.isNotice == 'Y'} ? '공지' : ${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
@@ -227,7 +237,7 @@
 				<td class="title">
 					<div class="title-wrap">
 						<a class="title-link"
-						   th:href="@{/board/detail(boardNo=${b.boardNo})}"
+						   th:href="@{/board/detail(boardNo=${b.boardNo}, page=${currentPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, sort=${sort})}"
 						   th:title="${b.isNotice == 'Y' ? '[공지] ' + b.boardTitle : b.boardTitle}">
 							<span th:if="${b.isNotice == 'Y'}">[공지]</span>
 							<span th:text="${b.boardTitle}">제목</span>
@@ -296,6 +306,9 @@
 
 	<script th:if="${sanctionMsg}" th:inline="javascript">
 		alert(/*[[${sanctionMsg}]]*/ '');
+	</script>
+	<script th:if="${errorMsg}" th:inline="javascript">
+		alert(/*[[${errorMsg}]]*/ '');
 	</script>
 </body>
 </html>

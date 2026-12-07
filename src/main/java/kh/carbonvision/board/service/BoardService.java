@@ -246,14 +246,25 @@ public class BoardService {
 		return bMapper.selectAdminSanctionList(sanctionType, keyword, startRow, endRow);
 	}
 
+	public Report selectReportDetail(long reportNo) {
+		return bMapper.selectReportDetail(reportNo);
+	}
+
 	@Transactional
 	public boolean processReport(long reportNo, String reportStatus, boolean hideTarget, String sanctionType, String sanctionReason, Integer days) {
 		Report report = bMapper.selectReportDetail(reportNo);
 		if (report == null) return false;
 
+		// 이미 처리완료·반려된 신고는 다시 처리하지 않습니다. (버튼 연타로 제재가 중복 생성되는 것을 막습니다)
+		if (!"PENDING".equals(report.getReportStatus())) return false;
+
+		boolean rejected = "REJECTED".equals(reportStatus);
+		if (!rejected && !"RESOLVED".equals(reportStatus)) return false;
+
 		bMapper.updateReportStatus(reportNo, reportStatus);
 
-		if (hideTarget) {
+		// 반려는 '문제없음' 판정이므로, 요청에 숨김 값이 실려 와도 대상 숨김/제재를 실행하지 않습니다.
+		if (!rejected && hideTarget) {
 			if ("BOARD".equals(report.getTargetType())) {
 				bMapper.updateBoardStatus(report.getTargetNo(), "N");
 				bMapper.updateBoardAttachmentsStatus(report.getTargetNo(), "N");
@@ -262,7 +273,7 @@ public class BoardService {
 			}
 		}
 
-		if (sanctionType != null && !"NONE".equals(sanctionType) && report.getTargetMemberNo() > 0) {
+		if (!rejected && sanctionType != null && !"NONE".equals(sanctionType) && report.getTargetMemberNo() > 0) {
 			String reason = (sanctionReason == null || sanctionReason.isBlank()) ? report.getReportReason() : sanctionReason.trim();
 			Integer suspendDays = "정지".equals(sanctionType) ? (days != null && days > 0 ? days : 7) : null;
 			bMapper.insertSanction(reportNo, report.getTargetMemberNo(), sanctionType, reason, suspendDays);
@@ -279,7 +290,10 @@ public class BoardService {
 	@Transactional
 	public boolean releaseSanction(long sanctionNo, int memberNo) {
 		int r1 = bMapper.releaseSanction(sanctionNo);
-		bMapper.clearMemberSuspendEndDate(memberNo);
+		// 다른 활성 정지(정지·영구 차단)가 남아 있으면 회원 정지 종료일을 지우지 않습니다.
+		if (r1 > 0 && bMapper.countActiveSanctions(memberNo) == 0) {
+			bMapper.clearMemberSuspendEndDate(memberNo);
+		}
 		return r1 > 0;
 	}
 	public String selectMemberTier(int memberNo) {
