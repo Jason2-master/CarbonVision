@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
+import kh.carbonvision.challenge.model.ChallengeDetail;
 import kh.carbonvision.challenge.model.PersonalChallenge;
 import kh.carbonvision.challenge.service.PersonalChallengeService;
 import kh.carbonvision.member.model.vo.Member;
@@ -42,6 +43,31 @@ public class PersonalChallengeController {
         model.addAttribute("list", list);
 
         return "views/challenge/challengeList";
+    }
+
+    // 개인 챌린지 상세 조회
+    @GetMapping("/detail/{personalChallengeNo}")
+    public String challengeDetail(
+            @PathVariable("personalChallengeNo") int personalChallengeNo,
+            HttpSession session,
+            Model model) {
+
+        Member loginUser = (Member) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return "redirect:/member/logIn";
+        }
+
+        ChallengeDetail detail = personalChallengeService.selectChallengeDetail(
+                personalChallengeNo, loginUser.getMemberNo());
+
+        if (detail == null) {
+            return "redirect:/challenge/my";
+        }
+
+        model.addAttribute("detail", detail);
+
+        return "views/challenge/challengeDetail";
     }
 
     // 개인 챌린지 등록 화면
