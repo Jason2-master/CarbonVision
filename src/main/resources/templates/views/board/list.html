@@ -64,6 +64,7 @@
 	.writer-profile-btn:hover { color: #059669; }
 	.writer-profile-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 	.writer-profile-head strong { font-size: 15px; }
+	.writer-modal-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -337,6 +338,7 @@
 				<button type="button" class="tier-modal-close" onclick="closeWriterModal()" aria-label="닫기">&times;</button>
 			</div>
 			<div class="writer-profile-head">
+				<img id="writerModalAvatar" class="writer-modal-avatar" src="/profile-img/common_img.png" alt="프로필 사진" onerror="this.onerror=null; this.src='/profile-img/common_img.png';">
 				<strong id="writerModalNickname">-</strong>
 				<span id="writerModalTier"></span>
 			</div>
@@ -454,12 +456,21 @@
 			box.appendChild(badge);
 		}
 
+		var WRITER_DEFAULT_AVATAR = '/profile-img/common_img.png';
+
+		function writerAvatarSrc(profile) {
+			if (!profile || profile === 'null') return WRITER_DEFAULT_AVATAR;
+			if (profile.indexOf('http') === 0) return profile;
+			return '/profile-img/' + profile;
+		}
+
 		var writerRequestSeq = 0;
 
 		function openWriterModal(btn) {
 			var memberNo = btn ? btn.dataset.memberNo : '';
 			var nickname = btn ? (btn.dataset.nickname || '') : '';
 			var link = document.getElementById('writerModalBoardLink');
+			var avatar = document.getElementById('writerModalAvatar');
 			var seq = ++writerRequestSeq;
 
 			document.getElementById('writerModalNickname').textContent = nickname || '-';
@@ -467,6 +478,7 @@
 			document.getElementById('writerModalBoardCount').textContent = '-';
 			document.getElementById('writerModalReplyCount').textContent = '-';
 			setWriterModalTier(null);
+			if (avatar) avatar.src = WRITER_DEFAULT_AVATAR;
 			link.href = memberNo ? '/board/list?writerNo=' + encodeURIComponent(memberNo) : '/board/list';
 			document.getElementById('writerProfileModal').classList.add('open');
 
@@ -484,10 +496,10 @@
 					var name = data.nickname || nickname;
 					document.getElementById('writerModalNickname').textContent = name || '-';
 					setWriterModalTier(data.writerTier);
+					if (avatar) avatar.src = writerAvatarSrc(data.profile);
 					document.getElementById('writerModalEnrollDate').textContent = data.enrollDate || '-';
 					document.getElementById('writerModalBoardCount').textContent = (data.boardCount != null ? data.boardCount : 0) + '개';
 					document.getElementById('writerModalReplyCount').textContent = (data.replyCount != null ? data.replyCount : 0) + '개';
-					// 닉네임 LIKE가 아니라 회원번호(memberNo)로 정확히 걸리는 목록으로 이동합니다.
 					link.href = '/board/list?writerNo=' + encodeURIComponent(data.memberNo || memberNo);
 				})
 				.catch(function() {

@@ -238,7 +238,6 @@
 		   AND B.BOARD_STATUS = 'Y'
 	</select>
 
-	<!-- 댓글 10개씩 페이징: 목록과 같은 ROWNUM 방식으로 startRow~endRow만 잘라 옵니다. -->
 	<select id="selectReplyPageList" resultType="kh.carbonvision.board.vo.Reply">
 		SELECT * FROM (
 			SELECT ROWNUM AS RNUM, A.* FROM (
@@ -317,7 +316,6 @@
 		 ORDER BY FILE_NO ASC
 	</select>
 
-	<!-- 게시판 첨부는 숨김·삭제된 글의 것이면 내려주지 않습니다. (다른 카테고리 첨부는 기존대로 통과) -->
 	<select id="selectAttachment" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
 		SELECT A.FILE_NO,
 		       A.REF_CATEGORY,
@@ -446,7 +444,6 @@
 		   AND TARGET_NO = #{targetNo}
 	</select>
 
-	<!-- 신고 대상(글/댓글)의 작성자 번호와 상태를 확인합니다. 대상이 없으면 결과가 없습니다. -->
 	<select id="selectReportTarget" resultType="kh.carbonvision.board.vo.Report">
 		<choose>
 			<when test="targetType == 'BOARD'">
@@ -629,7 +626,6 @@
 		       UPDATE_AT = SYSDATE
 		 WHERE BOARD_NO = #{boardNo}
 	</update>
-	
 
 	<select id="selectActiveSanction" resultType="kh.carbonvision.board.vo.Sanction">
 		SELECT * FROM (
@@ -856,7 +852,6 @@
 		 WHERE MEMBER_NO = #{memberNo}
 	</update>
 
-
 	<sql id="adminMemberWhere">
 		<where>
 			<if test='status == "ACTIVE"'>
@@ -950,6 +945,7 @@
 	<select id="selectWriterProfile" resultType="map">
 		SELECT M.MEMBER_NO AS "memberNo",
 		       M.NICKNAME AS "nickname",
+		       M.PROFILE AS "profile",
 		       NVL(T.WRITER_TIER, 'SEED') AS "writerTier",
 		       TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS "enrollDate",
 		       (SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO AND B.BOARD_STATUS = 'Y') AS "boardCount",
