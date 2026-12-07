@@ -6,8 +6,9 @@
 <style>
 	body { max-width: 800px; margin: 40px auto; padding: 0 20px; }
 	.detail-header { border-bottom: 2px solid; padding-bottom: 12px; margin-bottom: 20px; }
+	.detail-header h1 { overflow-wrap: anywhere; word-break: break-word; }
 	.detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
-	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
+	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
 	.btn-like, .btn-scrap, .btn-share { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
 	.share-wrap { position: relative; }
@@ -21,6 +22,12 @@
 	.reply-form { display: flex; gap: 8px; margin-top: 12px; }
 	.reply-form textarea { flex: 1; padding: 10px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 60px; }
 	.reply-form button { padding: 10px 18px; border: 1px solid; border-radius: 4px; cursor: pointer; }
+	.char-count { font-size: 12px; color: #666; margin-top: 2px; }
+	.char-count.over { color: #dc3545; font-weight: 700; }
+	.reply-pagination { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 14px; }
+	.reply-pagination .page-btn { min-width: 32px; padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; color: #334155; font-size: 13px; cursor: pointer; }
+	.reply-pagination .page-btn.active { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+	.reply-pagination .page-btn:disabled { opacity: 0.45; cursor: default; }
 	.reply-list { list-style: none; padding: 0; margin: 16px 0 0; }
 	.reply-item { padding: 12px 0; border-top: 1px solid; }
 	.reply-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -29,7 +36,7 @@
 	.reply-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
 	.reply-report-btn, .btn-report { display: inline-flex; align-items: center; gap: 4px; color: #666; border-color: #bbb; }
 	.reply-report-btn:hover, .btn-report:hover { color: #dc3545; border-color: #dc3545; }
-	.reply-body { white-space: pre-wrap; }
+	.reply-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 	.reply-edit-box { display: flex; gap: 6px; margin-top: 8px; }
 	.reply-edit-box textarea { flex: 1; padding: 8px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 50px; }
 	.reply-empty { padding: 16px 0; }
@@ -181,11 +188,15 @@
 	</div>
 
 	<div class="detail-replies">
-		<strong>댓글 (<span id="replyCount" th:text="${replyList != null ? #lists.size(replyList) : 0}">0</span>)</strong>
+		<strong>댓글 (<span id="replyCount" th:text="${replyTotalCount != null ? replyTotalCount : 0}">0</span>)</strong>
 
 		<div class="reply-form" th:if="${board.allowComment == 'Y' and loginMemberNo != null}">
-			<textarea id="replyContent" placeholder="댓글을 입력하세요"></textarea>
+			<textarea id="replyContent" placeholder="댓글을 입력하세요"
+			          th:attr="maxlength=${replyMaxLen}" th:data-max-length="${replyMaxLen}"></textarea>
 			<button type="button" id="replySubmitBtn" th:data-board-no="${board.boardNo}">등록</button>
+		</div>
+		<div class="char-count" th:if="${board.allowComment == 'Y' and loginMemberNo != null}">
+			<span id="replyContentCount">0</span> / <span th:text="${replyMaxLen}">300</span>자
 		</div>
 		<p th:if="${board.allowComment == 'Y' and loginMemberNo == null}">
 			로그인 후 댓글을 작성할 수 있습니다. <a th:href="@{/member/logIn}">로그인</a>
@@ -195,7 +206,13 @@
 		<ul id="replyList" class="reply-list"
 		    th:data-board-no="${board.boardNo}"
 		    th:data-login-member-no="${loginMemberNo}"
-		    th:data-is-admin="${isAdmin}">
+		    th:data-is-admin="${isAdmin}"
+		    th:data-total-count="${replyTotalCount != null ? replyTotalCount : 0}"
+		    th:data-current-page="${replyCurrentPage != null ? replyCurrentPage : 1}"
+		    th:data-max-page="${replyMaxPage != null ? replyMaxPage : 1}"
+		    th:data-start-page="${replyStartPage != null ? replyStartPage : 1}"
+		    th:data-end-page="${replyEndPage != null ? replyEndPage : 1}"
+		    th:data-reply-max-length="${replyMaxLen}">
 			<li class="reply-empty" th:if="${#lists.isEmpty(replyList)}">등록된 댓글이 없습니다.</li>
 			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
 				<div class="reply-meta">
@@ -257,6 +274,7 @@
 				<div class="reply-body" th:text="${r.replyContent}">댓글 내용</div>
 			</li>
 		</ul>
+		<div id="replyPagination" class="reply-pagination"></div>
 	</div>
 
 	<div class="detail-actions">
@@ -504,6 +522,11 @@
 		const loginMemberNo = replyListEl.dataset.loginMemberNo ? Number(replyListEl.dataset.loginMemberNo) : null;
 		const isAdmin = replyListEl.dataset.isAdmin === 'true';
 
+		const replyMaxLength = Number(replyListEl.dataset.replyMaxLength || 300);
+		let replyPage = Number(replyListEl.dataset.currentPage || 1);
+		let replyMaxPage = Number(replyListEl.dataset.maxPage || 1);
+		let replyTotalCount = Number(replyListEl.dataset.totalCount || 0);
+
 		const reportBackdrop = document.getElementById('reportModalBackdrop');
 		const reportTitleEl = document.getElementById('reportModalTitle');
 		const reportReasonEl = document.getElementById('reportReason');
@@ -578,11 +601,26 @@
 
 		const replySubmitBtn = document.getElementById('replySubmitBtn');
 		if (replySubmitBtn) {
+			const replyInputEl = document.getElementById('replyContent');
+			const replyCounterEl = document.getElementById('replyContentCount');
+			function updateReplyCounter() {
+				const len = replyInputEl.value.length;
+				replyCounterEl.textContent = len;
+				replyCounterEl.parentElement.classList.toggle('over', len > replyMaxLength);
+			}
+			replyInputEl.addEventListener('input', updateReplyCounter);
+			updateReplyCounter();
+
 			replySubmitBtn.addEventListener('click', function () {
 				const contentEl = document.getElementById('replyContent');
 				const replyContent = contentEl.value.trim();
 				if (!replyContent) {
 					alert('댓글 내용을 입력하세요.');
+					contentEl.focus();
+					return;
+				}
+				if (replyContent.length > replyMaxLength) {
+					alert('댓글은 ' + replyMaxLength + '자까지 작성할 수 있습니다. (현재 ' + replyContent.length + '자)');
 					contentEl.focus();
 					return;
 				}
@@ -604,7 +642,8 @@
 						return;
 					}
 					contentEl.value = '';
-					renderReplies(data.replyList);
+					updateReplyCounter();
+					renderReplyPage(data);
 				});
 			});
 		}
@@ -625,6 +664,7 @@
 					method: 'POST',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 					body: 'replyNo=' + encodeURIComponent(replyNo) + '&boardNo=' + encodeURIComponent(currentBoardNo)
+						+ '&replyPage=' + encodeURIComponent(replyPage)
 				})
 				.then(res => res.json())
 				.then(data => {
@@ -637,7 +677,7 @@
 						alert(data.message || '댓글 삭제에 실패했습니다.');
 						return;
 					}
-					renderReplies(data.replyList);
+					renderReplyPage(data);
 				});
 			}
 
@@ -652,6 +692,25 @@
 
 				const textarea = document.createElement('textarea');
 				textarea.value = oldText;
+				textarea.maxLength = replyMaxLength;
+
+				const editCounter = document.createElement('div');
+				editCounter.className = 'char-count';
+				const editCountNum = document.createElement('span');
+				editCountNum.textContent = String(oldText.length);
+				editCounter.appendChild(editCountNum);
+				editCounter.appendChild(document.createTextNode(' / ' + replyMaxLength + '자'));
+				textarea.addEventListener('input', function () {
+					editCountNum.textContent = String(textarea.value.length);
+					editCounter.classList.toggle('over', textarea.value.length > replyMaxLength);
+				});
+
+				const editField = document.createElement('div');
+				editField.style.display = 'flex';
+				editField.style.flexDirection = 'column';
+				editField.style.flex = '1';
+				editField.appendChild(textarea);
+				editField.appendChild(editCounter);
 
 				const saveBtn = document.createElement('button');
 				saveBtn.type = 'button';
@@ -663,7 +722,7 @@
 				cancelBtn.className = 'reply-btn';
 				cancelBtn.textContent = '취소';
 
-				editBox.appendChild(textarea);
+				editBox.appendChild(editField);
 				editBox.appendChild(saveBtn);
 				editBox.appendChild(cancelBtn);
 				item.appendChild(editBox);
@@ -680,11 +739,17 @@
 						textarea.focus();
 						return;
 					}
+					if (newContent.length > replyMaxLength) {
+						alert('댓글은 ' + replyMaxLength + '자까지 작성할 수 있습니다. (현재 ' + newContent.length + '자)');
+						textarea.focus();
+						return;
+					}
 					fetch('/board/reply/update', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 						body: 'replyNo=' + encodeURIComponent(replyNo)
 							+ '&boardNo=' + encodeURIComponent(currentBoardNo)
+							+ '&replyPage=' + encodeURIComponent(replyPage)
 							+ '&replyContent=' + encodeURIComponent(newContent)
 					})
 					.then(res => res.json())
@@ -698,7 +763,7 @@
 							alert(data.message || '댓글 수정에 실패했습니다.');
 							return;
 						}
-						renderReplies(data.replyList);
+						renderReplyPage(data);
 					});
 				});
 			}
@@ -707,7 +772,7 @@
 		function renderReplies(list) {
 			const countEl = document.getElementById('replyCount');
 			replyListEl.innerHTML = '';
-			countEl.textContent = list.length;
+			countEl.textContent = replyTotalCount;
 
 			if (list.length === 0) {
 				const li = document.createElement('li');
@@ -727,7 +792,6 @@
 
 				const writer = document.createElement('span');
 				writer.className = 'reply-writer';
-				// 댓글 작성자도 본문 작성자와 같이 닉네임 버튼(미니 프로필)·티어 버튼(등급 안내)으로 그립니다.
 				const nameBtn = document.createElement('button');
 				nameBtn.type = 'button';
 				nameBtn.className = 'writer-profile-btn';
@@ -784,6 +848,67 @@
 				li.appendChild(body);
 				replyListEl.appendChild(li);
 			});
+		}
+
+		function renderReplyPage(data) {
+			if (!data) return;
+			replyTotalCount = (data.totalCount != null) ? Number(data.totalCount) : 0;
+			replyMaxPage = (data.maxPage != null) ? Number(data.maxPage) : 1;
+			replyPage = (data.currentPage != null) ? Number(data.currentPage) : 1;
+			const startPage = (data.startPage != null) ? Number(data.startPage) : 1;
+			const endPage = (data.endPage != null) ? Number(data.endPage) : replyMaxPage;
+			renderReplies(data.replyList || []);
+			renderReplyPagination(startPage, endPage);
+		}
+
+		function renderReplyPagination(startPage, endPage) {
+			const box = document.getElementById('replyPagination');
+			if (!box) return;
+			box.innerHTML = '';
+			if (replyMaxPage <= 1) return;
+
+			const prevBtn = document.createElement('button');
+			prevBtn.type = 'button';
+			prevBtn.className = 'page-btn';
+			prevBtn.textContent = '이전';
+			prevBtn.disabled = startPage <= 1;
+			prevBtn.addEventListener('click', function () {
+				loadReplyPage(Math.max(1, startPage - 1));
+			});
+			box.appendChild(prevBtn);
+
+			for (let p = startPage; p <= endPage; p++) {
+				const pageBtn = document.createElement('button');
+				pageBtn.type = 'button';
+				pageBtn.className = 'page-btn' + (p === replyPage ? ' active' : '');
+				pageBtn.textContent = String(p);
+				pageBtn.addEventListener('click', (function (targetPage) {
+					return function () { loadReplyPage(targetPage); };
+				})(p));
+				box.appendChild(pageBtn);
+			}
+
+			const nextBtn = document.createElement('button');
+			nextBtn.type = 'button';
+			nextBtn.className = 'page-btn';
+			nextBtn.textContent = '다음';
+			nextBtn.disabled = endPage >= replyMaxPage;
+			nextBtn.addEventListener('click', function () {
+				loadReplyPage(Math.min(replyMaxPage, endPage + 1));
+			});
+			box.appendChild(nextBtn);
+		}
+
+		function loadReplyPage(page) {
+			let target = page;
+			if (!target || target < 1) target = 1;
+			if (replyMaxPage && target > replyMaxPage) target = replyMaxPage;
+			fetch('/board/reply/list?boardNo=' + encodeURIComponent(currentBoardNo) + '&replyPage=' + encodeURIComponent(target))
+				.then(res => res.json())
+				.then(data => { renderReplyPage(data); })
+				.catch(function () {
+					alert('댓글을 불러오지 못했습니다.');
+				});
 		}
 
 		function openTierModal(tier) {
@@ -851,7 +976,6 @@
 					document.getElementById('writerModalEnrollDate').textContent = data.enrollDate || '-';
 					document.getElementById('writerModalBoardCount').textContent = (data.boardCount != null ? data.boardCount : 0) + '개';
 					document.getElementById('writerModalReplyCount').textContent = (data.replyCount != null ? data.replyCount : 0) + '개';
-					// 작성자 번호로 정확히 걸리는 목록으로 이동합니다. (닉네임 LIKE 검색이 아니라 memberNo 일치)
 					link.href = '/board/list?writerNo=' + encodeURIComponent(data.memberNo || memberNo);
 				})
 				.catch(function() {
@@ -868,6 +992,11 @@
 				modal.classList.remove('open');
 			}
 		}
+
+		renderReplyPagination(
+			Number(replyListEl.dataset.startPage || 1),
+			Number(replyListEl.dataset.endPage || replyMaxPage)
+		);
 
 		document.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape') {

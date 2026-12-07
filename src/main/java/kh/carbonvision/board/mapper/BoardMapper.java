@@ -56,6 +56,12 @@ public interface BoardMapper {
 	int insertReport(Report report);
 
 	List<Reply> selectReplyList(long boardNo);
+	int selectReplyCount(long boardNo);
+	List<Reply> selectReplyPageList(
+		@Param("boardNo") long boardNo,
+		@Param("startRow") int startRow,
+		@Param("endRow") int endRow
+	);
 	int insertReply(Reply reply);
 	int updateReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo, @Param("replyContent") String replyContent);
 	int deleteReply(@Param("replyNo") long replyNo, @Param("memberNo") int memberNo);
@@ -147,7 +153,6 @@ public interface BoardMapper {
 		int countActiveSanctions(@Param("memberNo") int memberNo);
 		int clearMemberSuspendEndDate(int memberNo);
 
-		/* 관리자 '회원 관리' 탭 */
 		int selectAdminMemberCount(
 			@Param("status") String status,
 			@Param("keyword") String keyword
@@ -164,7 +169,6 @@ public interface BoardMapper {
 
 	String selectMemberTier(int memberNo);
 
-	/* 작성자 미니 프로필 (닉네임·티어·가입일·작성 글/댓글 수) */
 	Map<String, Object> selectWriterProfile(int memberNo);
 
 }

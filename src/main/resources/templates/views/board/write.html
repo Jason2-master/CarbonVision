@@ -9,6 +9,8 @@
 	.form-row { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
 	.form-row input[type="text"], .form-row select, .form-row textarea { padding: 8px 10px; border: 1px solid; border-radius: 4px; width: 100%; box-sizing: border-box; }
 	.form-row textarea { min-height: 260px; resize: vertical; }
+	.char-count { align-self: flex-end; font-size: 12px; color: #666; }
+	.char-count.over { color: #dc3545; font-weight: 700; }
 	.file-list { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
 	.file-list li { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border: 1px solid; border-radius: 4px; }
 	.form-options { display: flex; gap: 16px; margin-bottom: 20px; }
@@ -36,13 +38,15 @@
 		<div class="form-row">
 			<label for="boardTitle">제목</label>
 			<input type="text" id="boardTitle" name="boardTitle" required placeholder="제목을 입력하세요"
-			       th:value="${formTitle}">
+			       th:value="${formTitle}" th:attr="maxlength=${boardTitleMaxLen}">
+			<div class="char-count"><span id="boardTitleCount">0</span> / <span th:text="${boardTitleMaxLen}">100</span>자</div>
 		</div>
 
 		<div class="form-row">
 			<label for="boardContent">내용</label>
 			<textarea id="boardContent" name="boardContent" required placeholder="내용을 입력하세요"
-			          th:text="${formContent}"></textarea>
+			          th:text="${formContent}" th:attr="maxlength=${boardContentMaxLen}"></textarea>
+			<div class="char-count"><span id="boardContentCount">0</span> / <span th:text="${boardContentMaxLen}">1000</span>자</div>
 		</div>
 
 		<div class="form-row">
@@ -60,6 +64,51 @@
 			<button type="submit">등록</button>
 		</div>
 	</form>
+
+	<script>
+		const counterTitleEl = document.getElementById("boardTitle");
+		const counterContentEl = document.getElementById("boardContent");
+		const titleMax = Number(counterTitleEl.getAttribute("maxlength"));
+		const contentMax = Number(counterContentEl.getAttribute("maxlength"));
+
+		function updateCharCount(input, countId, max) {
+			const countEl = document.getElementById(countId);
+			const len = input.value.length;
+			countEl.textContent = len;
+			countEl.parentElement.classList.toggle("over", len > max);
+		}
+
+		counterTitleEl.addEventListener("input", function () {
+			updateCharCount(counterTitleEl, "boardTitleCount", titleMax);
+		});
+		counterContentEl.addEventListener("input", function () {
+			updateCharCount(counterContentEl, "boardContentCount", contentMax);
+		});
+		updateCharCount(counterTitleEl, "boardTitleCount", titleMax);
+		updateCharCount(counterContentEl, "boardContentCount", contentMax);
+
+		document.querySelector("form").addEventListener("submit", function (e) {
+			const title = counterTitleEl.value.trim();
+			const content = counterContentEl.value.trim();
+			if (!title || !content) {
+				e.preventDefault();
+				alert("제목과 내용을 모두 입력해 주세요.");
+				(!title ? counterTitleEl : counterContentEl).focus();
+				return;
+			}
+			if (title.length > titleMax) {
+				e.preventDefault();
+				alert("제목은 " + titleMax + "자까지 입력할 수 있습니다. (현재 " + title.length + "자)");
+				counterTitleEl.focus();
+				return;
+			}
+			if (content.length > contentMax) {
+				e.preventDefault();
+				alert("내용은 " + contentMax + "자까지 입력할 수 있습니다. (현재 " + content.length + "자)");
+				counterContentEl.focus();
+			}
+		});
+	</script>
 
 	<script>
 		const fileInput = document.getElementById("files");
