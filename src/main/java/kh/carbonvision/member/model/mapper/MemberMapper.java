@@ -1,11 +1,14 @@
 package kh.carbonvision.member.model.mapper;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 
 import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.member.model.vo.MemberAgreement;
+import kh.carbonvision.member.model.vo.PointHistory;
 
 @Mapper
 public interface MemberMapper {
@@ -30,5 +33,9 @@ public interface MemberMapper {
 	Member selectId(String email);
 
 	int resetPwd(Member m);
+	
+	int selectPointHistoryCount(Map<String, Object> params);
+
+	List<PointHistory> selectPointHistoryList(Map<String, Object> params);
 
 }

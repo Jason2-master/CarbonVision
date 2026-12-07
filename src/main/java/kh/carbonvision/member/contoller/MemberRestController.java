@@ -3,10 +3,14 @@ package kh.carbonvision.member.contoller;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -409,5 +413,49 @@ public class MemberRestController {
 		}else {
 			return "fail";
 		}
+	}
+	
+	@GetMapping("point")
+	public ResponseEntity<Map<String, Object>> getPointHistory(
+	        @RequestParam(value = "page", defaultValue = "1") int page,
+	        @RequestParam(value = "startDate", required = false) String startDate,
+	        @RequestParam(value = "endDate", required = false) String endDate,
+	        HttpSession session) {
+
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    String cleanStart = (startDate != null && !startDate.isBlank()) ? startDate.trim() : null;
+	    String cleanEnd = (endDate != null && !endDate.isBlank()) ? endDate.trim() : null;
+
+	    if (cleanStart != null && cleanEnd != null) {
+	        try {
+	            LocalDate start = LocalDate.parse(cleanStart);
+	            LocalDate end = LocalDate.parse(cleanEnd);
+	            LocalDate today = LocalDate.now();
+	            LocalDate fiveYearsAgo = today.minusYears(5);
+
+	            if (start.isAfter(end)) {
+	                return ResponseEntity.badRequest()
+	                        .body(Map.of("success", false, "message", "시작일은 종료일보다 늦을 수 없습니다."));
+	            }
+	            if (start.isBefore(fiveYearsAgo)) {
+	                return ResponseEntity.badRequest()
+	                        .body(Map.of("success", false, "message", "최대 조회 기간은 조회일 기준 5년 이내입니다."));
+	            }
+	        } catch (DateTimeParseException e) {
+	            return ResponseEntity.badRequest()
+	                    .body(Map.of("success", false, "message", "날짜 형식이 올바르지 않습니다. (YYYY-MM-DD)"));
+	        }
+	    }
+
+	    Map<String, Object> data = mService.selectPointHistoryPage(
+	            loginUser.getMemberNo(), cleanStart, cleanEnd, page);
+	    data.put("success", true);
+
+	    return ResponseEntity.ok(data);
 	}
 }

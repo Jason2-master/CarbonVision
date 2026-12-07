@@ -1,13 +1,18 @@
 package kh.carbonvision.member.model.Service;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import kh.carbonvision.member.model.dto.PageInfo;
 import kh.carbonvision.member.model.mapper.MemberMapper;
 import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.member.model.vo.MemberAgreement;
+import kh.carbonvision.member.model.vo.PointHistory;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -62,5 +67,27 @@ public class MemberService {
 
 	public int resetPwd(Member m) {
 		return mapper.resetPwd(m);
-	}		
+	}
+	
+	public Map<String, Object> selectPointHistoryPage(int memberNo, String startDate, String endDate, int page) {
+	    Map<String, Object> params = new HashMap<>();
+	    params.put("memberNo", memberNo);
+	    params.put("startDate", startDate);
+	    params.put("endDate", endDate);
+
+	    int listCount = mapper.selectPointHistoryCount(params);
+	    PageInfo pi = PageInfo.of(page, listCount, 10, 5); // 10건 기준 페이징, 페이지 버튼 5개씩 표시
+
+	    List<PointHistory> list = Collections.emptyList();
+	    if (listCount > 0) {
+	        params.put("startRow", pi.getStartRow());
+	        params.put("endRow", pi.getEndRow());
+	        list = mapper.selectPointHistoryList(params);
+	    }
+
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("list", list);
+	    result.put("pi", pi);
+	    return result;
+	}
 }
