@@ -287,12 +287,8 @@
             <!-- 왼쪽 사이드바 -->
             <aside id="mypageSidebar">
                 <div class="profile-box" th:if="${session.loginUser != null}">
-                    <div class="profile-img-box" th:with="prof=${session.loginUser.profile}">
-                        <img id="sidebarProfile"
-                             th:if="${!#strings.isEmpty(prof)}"
-                             th:src="${#strings.startsWith(prof, 'http') ? prof : '/profile-img/' + prof}"
-                             alt="프로필 사진">
-                        <span th:if="${#strings.isEmpty(prof)}">프로필 없음</span>
+                    <div class="profile-img-box" th:with="profile=${session.loginUser.profile}">
+                        <img id="profilePreview" th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필 미리보기">
                     </div>
                     <div class="profile-info">
                         <div id="sidebarId" th:text="${session.loginUser.memberId}">아이디</div>
@@ -452,7 +448,7 @@
                 div.className = item.isMe ? "rank-item my-rank" : "rank-item";
 
                 const leftSpan = document.createElement("span");
-                leftSpan.textContent = `${item.ranking}등 ${item.nickname || "-"}님`;
+                leftSpan.textContent = `${item.ranking}위 ${item.nickname || "-"}님`;
 
                 const rightSpan = document.createElement("span");
                 rightSpan.textContent = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
