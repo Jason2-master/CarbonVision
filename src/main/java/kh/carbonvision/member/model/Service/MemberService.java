@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import kh.carbonvision.member.model.dto.MonthlyPoint;
+import kh.carbonvision.member.model.dto.MyCommunityDto;
 import kh.carbonvision.member.model.dto.PageInfo;
 import kh.carbonvision.member.model.mapper.MemberMapper;
 import kh.carbonvision.member.model.vo.Member;
@@ -160,6 +161,71 @@ public class MemberService {
 	    result.put("monthlyPoints", monthlyPoints);
 	    result.put("myRank", myRank);
 	    result.put("aroundRanking", aroundRanking);
+	    return result;
+	}
+	
+	/**
+	 * 나의 커뮤니티 활동 조회 (tab: board / reply / like)
+	 */
+	public Map<String, Object> selectMyCommunity(int memberNo, String tab, int page) {
+	    String safeTab = (tab != null) ? tab.trim() : "board";
+	    if (!"board".equals(safeTab) && !"reply".equals(safeTab) && !"like".equals(safeTab)) {
+	        safeTab = "board";
+	    }
+
+	    int boardCount = mapper.selectMyBoardCount(memberNo);
+	    int replyCount = mapper.selectMyReplyCount(memberNo);
+	    int likeCount = mapper.selectMyLikeCount(memberNo);
+
+	    int totalCount;
+	    if ("reply".equals(safeTab)) {
+	        totalCount = replyCount;
+	    } else if ("like".equals(safeTab)) {
+	        totalCount = likeCount;
+	    } else {
+	        totalCount = boardCount;
+	    }
+
+	    int boardLimit = 10;
+	    int pageLimit = 5;
+
+	    int maxPage = (int) Math.ceil((double) totalCount / boardLimit);
+	    int currentPage = Math.max(1, page);
+	    if (maxPage > 0 && currentPage > maxPage) {
+	        currentPage = maxPage;
+	    }
+
+	    int startPage = (currentPage - 1) / pageLimit * pageLimit + 1;
+	    int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+	    int startRow = (currentPage - 1) * boardLimit + 1;
+	    int endRow = startRow + boardLimit - 1;
+
+	    List<MyCommunityDto> list = Collections.emptyList();
+	    if (totalCount > 0) {
+	        if ("reply".equals(safeTab)) {
+	            list = mapper.selectMyReplyList(memberNo, startRow, endRow);
+	        } else if ("like".equals(safeTab)) {
+	            list = mapper.selectMyLikeList(memberNo, startRow, endRow);
+	        } else {
+	            list = mapper.selectMyBoardList(memberNo, startRow, endRow);
+	        }
+	    }
+
+	    Map<String, Object> pageInfo = new HashMap<>();
+	    pageInfo.put("currentPage", currentPage);
+	    pageInfo.put("maxPage", maxPage);
+	    pageInfo.put("startPage", startPage);
+	    pageInfo.put("endPage", endPage);
+	    pageInfo.put("totalCount", totalCount);
+
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("tab", safeTab);
+	    result.put("list", list != null ? list : Collections.emptyList());
+	    result.put("pageInfo", pageInfo);
+	    result.put("boardCount", boardCount);
+	    result.put("replyCount", replyCount);
+	    result.put("likeCount", likeCount);
 	    return result;
 	}
 }

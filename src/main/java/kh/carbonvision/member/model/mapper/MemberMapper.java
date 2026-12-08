@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import kh.carbonvision.member.model.dto.MonthlyPoint;
+import kh.carbonvision.member.model.dto.MyCommunityDto;
 import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.member.model.vo.MemberAgreement;
 import kh.carbonvision.member.model.vo.PointHistory;
-import kh.carbonvision.member.model.dto.MonthlyPoint;
 
 @Mapper
 public interface MemberMapper {
@@ -40,5 +42,26 @@ public interface MemberMapper {
 	List<PointHistory> selectPointHistoryList(Map<String, Object> params);
 	
 	List<MonthlyPoint> selectMonthlyPointList(int memberNo);
+	
+	int selectMyBoardCount(int memberNo);
+
+	List<MyCommunityDto> selectMyBoardList(
+	        @Param("memberNo") int memberNo,
+	        @Param("startRow") int startRow,
+	        @Param("endRow") int endRow);
+
+	int selectMyReplyCount(int memberNo);
+
+	List<MyCommunityDto> selectMyReplyList(
+	        @Param("memberNo") int memberNo,
+	        @Param("startRow") int startRow,
+	        @Param("endRow") int endRow);
+
+	int selectMyLikeCount(int memberNo);
+
+	List<MyCommunityDto> selectMyLikeList(
+	        @Param("memberNo") int memberNo,
+	        @Param("startRow") int startRow,
+	        @Param("endRow") int endRow);
 
 }
