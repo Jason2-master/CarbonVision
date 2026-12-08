@@ -118,7 +118,6 @@ public class KakaoController {
 		            loginUser.getMemberNo(), loginUser.getMemberId(),
 		            loginUser.getMemberRole(), loginUser.getJoinPath());
 		    session.setMaxInactiveInterval(60 * 60);
-		    System.out.println(loginUser);
 		    String beforeURL = (String) session.getAttribute("beforeURL");
 		    session.removeAttribute("beforeURL");
 		    String targetUrl = (beforeURL != null) ? beforeURL : "/home";

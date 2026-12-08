@@ -231,8 +231,6 @@ public class MemberRestController {
 	@PutMapping("edit")
 	public String editInfo(@ModelAttribute Member m, @RequestParam(value ="originProfile", required=false) MultipartFile profile
 							,@RequestParam(value = "profileAction", defaultValue = "keep") String profileAction,HttpSession session) {
-		System.out.println(profile);
-		System.out.println(m);
 		
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		m.setMemberNo(loginUser.getMemberNo());
@@ -281,7 +279,6 @@ public class MemberRestController {
 			m.setProfile(null);
 		}
 		
-		System.out.println(m);
 		int result = mService.editInfo(m);
 		if(result > 0) {
 			session.setAttribute("loginUser", mService.logIn(m));
