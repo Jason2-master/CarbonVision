@@ -93,6 +93,7 @@
 		<div class="bulk-actions">
 			<button type="button" class="btn btn-sm btn-danger" onclick="bulkStatus('N')">선택 삭제</button>
 			<button type="button" class="btn btn-sm btn-restore" onclick="bulkStatus('Y')">선택 복구</button>
+			<button type="button" class="btn btn-sm btn-danger" onclick="bulkStatus('P')">선택 영구 삭제</button>
 		</div>
 	</div>
 
@@ -108,7 +109,7 @@
 				<th style="width: 110px;">작성자</th>
 				<th style="width: 96px;">작성일</th>
 				<th style="width: 50px;">조회</th>
-				<th style="width: 130px;">관리</th>
+				<th style="width: 190px;">관리</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -164,6 +165,11 @@
 						        th:data-next-status="${b.boardStatus == 'Y' ? 'N' : 'Y'}"
 						        onclick="singleStatus(this)"
 						        th:text="${b.boardStatus == 'Y' ? '삭제' : '복구'}">삭제</button>
+						<button type="button" class="btn btn-sm btn-danger"
+						        th:if="${b.boardStatus == 'N'}"
+						        th:data-board-no="${b.boardNo}"
+						        data-next-status="P"
+						        onclick="singleStatus(this)">영구 삭제</button>
 					</div>
 				</td>
 			</tr>
@@ -229,7 +235,9 @@
 		function singleStatus(btn) {
 			const boardNo = btn.dataset.boardNo;
 			const nextStatus = btn.dataset.nextStatus;
-			const msg = nextStatus === 'N' ? '이 게시글을 삭제 처리할까요?' : '이 게시글을 복구할까요?';
+			const msg = nextStatus === 'P'
+				? '이 게시글을 목록에서 영구 삭제할까요?\n(관리자 목록에서도 사라지며 복구할 수 없습니다.)'
+				: (nextStatus === 'N' ? '이 게시글을 삭제 처리할까요?' : '이 게시글을 복구할까요?');
 			if (!confirm(msg)) return;
 			sendStatusUpdate([boardNo], nextStatus);
 		}
@@ -240,9 +248,11 @@
 				alert('게시글을 먼저 선택해 주세요.');
 				return;
 			}
-			const msg = nextStatus === 'N'
-				? checked.length + '건의 게시글을 삭제 처리할까요?'
-				: checked.length + '건의 게시글을 복구할까요?';
+			const msg = nextStatus === 'P'
+				? checked.length + '건의 게시글을 목록에서 영구 삭제할까요?\n(관리자 목록에서도 사라지며 복구할 수 없습니다.)'
+				: (nextStatus === 'N'
+					? checked.length + '건의 게시글을 삭제 처리할까요?'
+					: checked.length + '건의 게시글을 복구할까요?');
 			if (!confirm(msg)) return;
 			sendStatusUpdate(checked, nextStatus);
 		}

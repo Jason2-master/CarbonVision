@@ -232,6 +232,9 @@ public class BoardService {
 					if (result > 0 && "Y".equals(boardStatus)) {
 						bMapper.updateBoardAttachmentsStatus(boardNo, "Y");
 					}
+					if (result > 0 && "P".equals(boardStatus)) {
+						bMapper.updateBoardAttachmentsStatus(boardNo, "N");
+					}
 					count += result;
 				}
 			}

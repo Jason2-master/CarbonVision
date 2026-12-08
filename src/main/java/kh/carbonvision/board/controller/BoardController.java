@@ -898,7 +898,7 @@ public class BoardController {
 			return res;
 		}
 
-		String targetStatus = "N".equalsIgnoreCase(boardStatus) ? "N" : "Y";
+		String targetStatus = "P".equalsIgnoreCase(boardStatus) ? "P" : ("N".equalsIgnoreCase(boardStatus) ? "N" : "Y");
 		int count = bService.bulkUpdateBoardStatus(boardNos, targetStatus);
 		res.put("success", count > 0);
 		res.put("count", count);
