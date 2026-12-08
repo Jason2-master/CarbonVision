@@ -511,9 +511,14 @@
 	
 			<sql id="adminBoardWhere">
 		<where>
-			<if test='status == "Y" or status == "N"'>
-				AND B.BOARD_STATUS = #{status}
-			</if>
+			<choose>
+				<when test='status == "Y" or status == "N"'>
+					AND B.BOARD_STATUS = #{status}
+				</when>
+				<otherwise>
+					AND B.BOARD_STATUS IN ('Y', 'N')
+				</otherwise>
+			</choose>
 			<if test='notice == "Y" or notice == "N"'>
 				AND B.IS_NOTICE = #{notice}
 			</if>
