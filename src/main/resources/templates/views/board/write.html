@@ -56,7 +56,7 @@
 		</div>
 
 		<div class="form-options">
-			<label><input type="checkbox" name="allowComment" value="Y" checked> 댓글 허용</label>
+			<label><input type="checkbox" name="allowComment" value="Y" th:checked="${formAllowComment != null ? formAllowComment == 'Y' : true}"> 댓글 허용</label>
 		</div>
 
 		<div class="form-actions">

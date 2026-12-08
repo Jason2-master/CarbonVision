@@ -19,5 +19,6 @@ public class Report {
 	private String targetContent;
 	private String targetStatus;
 	private long boardNoForLink;
+	private int replyPage;
 }
 

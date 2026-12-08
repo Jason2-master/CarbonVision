@@ -436,6 +436,43 @@
 		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
 	</select>
 
+	<select id="selectScrapCount" parameterType="_int" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SCRAP S
+		  JOIN BOARD B ON (S.BOARD_NO = B.BOARD_NO)
+		 WHERE S.MEMBER_NO = #{memberNo}
+		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<select id="selectScrapList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT B.BOARD_NO,
+				       B.CATEGORY_NO,
+				       B.MEMBER_NO,
+				       B.BOARD_TITLE,
+				       B.BOARD_CONTENT,
+				       B.VIEW_COUNT,
+				       B.IS_NOTICE,
+				       B.ALLOW_COMMENT,
+				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+				       TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
+				       B.BOARD_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+				  FROM SCRAP S
+				  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
+				  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+				  <include refid="memberTierJoin"/>
+				 WHERE S.MEMBER_NO = #{memberNo}
+				   AND B.BOARD_STATUS = 'Y'
+				 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
 	<select id="checkReport" resultType="_int">
 		SELECT COUNT(*)
 		  FROM REPORT
@@ -537,6 +574,11 @@
 	<update id="updateBoardNotice">
 		UPDATE BOARD
 		   SET IS_NOTICE = #{isNotice},
+		       CATEGORY_NO = CASE
+		           WHEN #{isNotice} = 'Y' THEN 1
+		           WHEN CATEGORY_NO = 1 THEN 2
+		           ELSE CATEGORY_NO
+		       END,
 		       UPDATE_AT = SYSDATE
 		 WHERE BOARD_NO = #{boardNo}
 	</update>
@@ -699,7 +741,14 @@
 				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN BM.NICKNAME ELSE RPM.NICKNAME END AS TARGET_NICKNAME,
 				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_TITLE ELSE R.REPLY_CONTENT END AS TARGET_CONTENT,
 				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_STATUS ELSE R.REPLY_STATUS END AS TARGET_STATUS,
-				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_NO ELSE R.BOARD_NO END AS BOARD_NO_FOR_LINK
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_NO ELSE R.BOARD_NO END AS BOARD_NO_FOR_LINK,
+				       CASE WHEN RP.TARGET_TYPE = 'REPLY' THEN
+				           CEIL((SELECT COUNT(*)
+				                   FROM REPLY R2
+				                  WHERE R2.BOARD_NO = R.BOARD_NO
+				                    AND R2.REPLY_STATUS = 'Y'
+				                    AND R2.REPLY_NO &lt;= R.REPLY_NO) / 10)
+				       ELSE 1 END AS REPLY_PAGE
 				  FROM REPORT RP
 				  JOIN MEMBER RM ON (RP.MEMBER_NO = RM.MEMBER_NO)
 				  LEFT JOIN BOARD B ON (RP.TARGET_TYPE = 'BOARD' AND RP.TARGET_NO = B.BOARD_NO)
@@ -760,7 +809,7 @@
 		   SET SUSPEND_END_DATE =
 		<choose>
 			<when test="permanent">TO_DATE('9999-12-31', 'YYYY-MM-DD')</when>
-			<otherwise>SYSDATE + #{days}</otherwise>
+			<otherwise>GREATEST(NVL(SUSPEND_END_DATE, SYSDATE), SYSDATE + #{days})</otherwise>
 		</choose>
 		 WHERE MEMBER_NO = #{memberNo}
 	</update>
@@ -772,6 +821,10 @@
 		<where>
 			<if test="sanctionType != null and sanctionType != 'ALL'">
 				<choose>
+					<when test='sanctionType == "해제"'>
+						AND S.END_AT IS NOT NULL
+						AND S.END_AT &lt;= SYSDATE
+					</when>
 					<when test='sanctionType == "정지"'>
 						AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
 					</when>
@@ -810,6 +863,10 @@
 				<where>
 					<if test="sanctionType != null and sanctionType != 'ALL'">
 						<choose>
+							<when test='sanctionType == "해제"'>
+								AND S.END_AT IS NOT NULL
+								AND S.END_AT &lt;= SYSDATE
+							</when>
 							<when test='sanctionType == "정지"'>
 								AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
 							</when>

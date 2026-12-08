@@ -64,6 +64,11 @@ public class BoardController {
 	private static final int REPLY_PAGE_SIZE = 10;
 	private static final int REPLY_PAGE_BLOCK = 5;
 
+	private static final int BOARD_PAGE_SIZE = 10;
+	private static final int BOARD_PAGE_BLOCK = 5;
+
+	private static final Set<Integer> BOARD_CATEGORIES = Set.of(1, 2, 3, 4);
+
 	@GetMapping("list")
 	public String boardList(
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
@@ -132,6 +137,7 @@ public class BoardController {
 	public String boardDetail(
 			@RequestParam("boardNo") long boardNo,
 			@RequestParam(value = "page", defaultValue = "1") int page,
+			@RequestParam(value = "replyPage", defaultValue = "1") int replyPage,
 			@RequestParam(value = "categoryNo", defaultValue = "0") int categoryNo,
 			@RequestParam(value = "condition", required = false) String condition,
 			@RequestParam(value = "keyword", required = false) String keyword,
@@ -170,7 +176,7 @@ public class BoardController {
 		}
 
 		List<Attachment> attList = bService.selectAttachmentList(boardNo);
-		Map<String, Object> replyPageData = selectReplyPageData(boardNo, 1);
+		Map<String, Object> replyPageData = selectReplyPageData(boardNo, replyPage);
 		boolean liked = loginUser != null && bService.isLiked(boardNo, loginUser.getMemberNo());
 		boolean scrapped = loginUser != null && bService.isScrapped(boardNo, loginUser.getMemberNo());
 		Integer loginMemberNo = (loginUser != null) ? loginUser.getMemberNo() : null;
@@ -184,6 +190,7 @@ public class BoardController {
 		model.addAttribute("replyStartPage", replyPageData.get("startPage"));
 		model.addAttribute("replyEndPage", replyPageData.get("endPage"));
 		model.addAttribute("replyMaxLen", REPLY_MAX_LENGTH);
+		model.addAttribute("replyPage", replyPage);
 		model.addAttribute("loginMemberNo", loginMemberNo);
 		model.addAttribute("isAdmin", isAdmin);
 		model.addAttribute("canEdit", isWriter);
@@ -253,13 +260,32 @@ public class BoardController {
 	}
 
 	@GetMapping("scrap")
-	public String scrapList(HttpSession session, Model model) {
+	public String scrapList(
+			@RequestParam(value = "page", defaultValue = "1") int page,
+			HttpSession session,
+			Model model) {
 		Member loginUser = (Member) session.getAttribute("loginUser");
 		if (loginUser == null) {
 			return "redirect:/member/logIn";
 		}
-		List<Board> list = bService.selectScrapBoardList(loginUser.getMemberNo());
+
+		int totalCount = bService.selectScrapCount(loginUser.getMemberNo());
+		int maxPage = Math.max(1, (int) Math.ceil((double) totalCount / BOARD_PAGE_SIZE));
+		if (page < 1) page = 1;
+		if (page > maxPage) page = maxPage;
+
+		int startRow = (page - 1) * BOARD_PAGE_SIZE + 1;
+		int endRow = page * BOARD_PAGE_SIZE;
+		int startPage = ((page - 1) / BOARD_PAGE_BLOCK) * BOARD_PAGE_BLOCK + 1;
+		int endPage = Math.min(startPage + BOARD_PAGE_BLOCK - 1, maxPage);
+
+		List<Board> list = bService.selectScrapList(loginUser.getMemberNo(), startRow, endRow);
 		model.addAttribute("list", list);
+		model.addAttribute("totalCount", totalCount);
+		model.addAttribute("currentPage", page);
+		model.addAttribute("maxPage", maxPage);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
 		return "scrap";
 	}
 
@@ -523,6 +549,10 @@ public class BoardController {
 		}
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		board.setCategoryNo(normalizeCategoryNo(board.getCategoryNo()));
+		if (board.getAllowComment() == null) {
+			board.setAllowComment("N");
+		}
 
 		String textError = validateBoardText(board.getBoardTitle(), board.getBoardContent());
 		if (textError != null) {
@@ -541,17 +571,10 @@ public class BoardController {
 			}
 			board.setIsNotice("N");
 		} else {
-			if (board.getCategoryNo() == 1) {
-				board.setIsNotice("Y");
-			} else {
-				board.setIsNotice("N");
-			}
+			board.setIsNotice(board.getCategoryNo() == 1 ? "Y" : "N");
 		}
 
 		board.setMemberNo(loginUser.getMemberNo());
-		if (board.getAllowComment() == null) {
-			board.setAllowComment("N");
-		}
 
 		List<Attachment> attList = new ArrayList<>();
 		List<String> rejectedNames = new ArrayList<>();
@@ -657,6 +680,10 @@ public class BoardController {
 
 		String textError = validateBoardText(board.getBoardTitle(), board.getBoardContent());
 		if (textError != null) {
+			board.setCategoryNo(normalizeCategoryNo(board.getCategoryNo()));
+			if (board.getAllowComment() == null) {
+				board.setAllowComment("N");
+			}
 			ra.addFlashAttribute("errorMsg", textError);
 			flashBoardForm(ra, board);
 			ra.addAttribute("boardNo", board.getBoardNo());
@@ -666,6 +693,10 @@ public class BoardController {
 		board.setBoardContent(board.getBoardContent().trim());
 
 		boolean isAdmin = "ADMIN".equalsIgnoreCase(loginUser.getMemberRole());
+		board.setCategoryNo(normalizeCategoryNo(board.getCategoryNo()));
+		if (board.getAllowComment() == null) {
+			board.setAllowComment("N");
+		}
 		if (!isAdmin) {
 			if (board.getCategoryNo() == 1) {
 				ra.addFlashAttribute("errorMsg", "공지 카테고리는 관리자만 지정할 수 있습니다.");
@@ -674,15 +705,7 @@ public class BoardController {
 			}
 			board.setIsNotice("N");
 		} else {
-			if (board.getCategoryNo() == 1) {
-				board.setIsNotice("Y");
-			} else {
-				board.setIsNotice("N");
-			}
-		}
-
-		if (board.getAllowComment() == null) {
-			board.setAllowComment("N");
+			board.setIsNotice(board.getCategoryNo() == 1 ? "Y" : "N");
 		}
 
 		List<Attachment> newAttList = new ArrayList<>();
@@ -1174,6 +1197,10 @@ public class BoardController {
 		ra.addFlashAttribute("formTitle", board.getBoardTitle());
 		ra.addFlashAttribute("formContent", board.getBoardContent());
 		ra.addFlashAttribute("formAllowComment", board.getAllowComment());
+	}
+
+	private int normalizeCategoryNo(int categoryNo) {
+		return BOARD_CATEGORIES.contains(categoryNo) ? categoryNo : 2;
 	}
 
 	private static boolean isProcessSanctionType(String sanctionType, Integer days) {
