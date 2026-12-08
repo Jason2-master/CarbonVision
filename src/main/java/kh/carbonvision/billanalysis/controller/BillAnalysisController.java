@@ -201,4 +201,16 @@ public class BillAnalysisController {
 			return ResponseEntity.internalServerError().body("DB 저장 오류: " + e.getMessage());
 		}
 	}
+	@GetMapping("/history")
+	public ResponseEntity<?> getMyBillHistory(HttpSession session) {
+		try {
+			Member loginUser = (Member) session.getAttribute("loginUser");
+			if (loginUser == null) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+			}
+			return ResponseEntity.ok(billAnalysisService.getMemberBillHistory(loginUser.getMemberNo()));
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError().body("고지서 내역 조회 오류: " + e.getMessage());
+		}
+	}
 }

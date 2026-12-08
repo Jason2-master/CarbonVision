@@ -31,4 +31,8 @@ public interface BillAnalysisMapper {
     int updatePointHistoryAmount(Map<String, Object> paramMap);
 
     int insertPointHistory(Map<String, Object> paramMap);
+
+    int updateRejectBillAnalysis(Map<String, Object> paramMap);
+
+    List<Map<String, Object>> selectMemberBillHistory(Integer memberNo);
 }
