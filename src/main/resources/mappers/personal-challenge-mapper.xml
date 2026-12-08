@@ -102,7 +102,7 @@
         WHERE MEMBER_NO = #{memberNo}
           AND ENERGY_TYPE_NO = #{energyTypeNo}
           AND USAGE_YM = #{usageYm}
-          AND ANALYSIS_STATUS = 'Y'
+          AND ANALYSIS_STATUS = 'Y' AND USAGE_AMOUNT IS NOT NULL
     </select>
 
     <update id="updateChallengeResult"

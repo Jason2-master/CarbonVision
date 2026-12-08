@@ -49,24 +49,25 @@ public class BillAnalysisAdminController {
 					? usageAmount
 					: (dto.getUsageAmount() != null ? dto.getUsageAmount().longValue() : null);
 
-			if (analysisNo != null && resolvedUsage != null) {
-				billAnalysisService.saveManualBillAnalysis(
-						analysisNo,
-						dto.getMemberNo(),
-						dto.getEnergyTypeNo(),
-						dto.getUsageYm(),
-						resolvedUsage
-				);
-			} else {
-				billAnalysisService.saveBillAnalysis(dto);
+			String combinedReason = pointReason;
+			if (adminMemo != null && !adminMemo.isBlank()) {
+				combinedReason = (combinedReason != null && !combinedReason.isBlank())
+						? combinedReason + " (" + adminMemo.trim() + ")"
+						: adminMemo.trim();
 			}
+
+			if (analysisNo == null || resolvedUsage == null || resolvedUsage < 0 || pointAmount == null || pointAmount < 0) {
+                return ResponseEntity.badRequest().body("검토 건과 0 이상의 사용량·포인트를 입력해 주세요.");
+            }
+            billAnalysisService.saveManualBillAnalysis(analysisNo, dto.getMemberNo(), dto.getEnergyTypeNo(),
+                    dto.getUsageYm(), resolvedUsage, pointAmount, combinedReason);
 
 			return ResponseEntity.ok(Map.of(
 					"message", "고지서 저장 완료",
 					"analysisNo", analysisNo != null ? analysisNo : 0,
 					"memberNo", dto.getMemberNo(),
 					"pointAmount", pointAmount != null ? pointAmount : 0,
-					"pointReason", pointReason != null ? pointReason : ""
+					"pointReason", combinedReason != null ? combinedReason : ""
 			));
 		} catch (Exception e) {
 			return ResponseEntity.internalServerError().body("관리자 직접 입력 저장 오류: " + e.getMessage());

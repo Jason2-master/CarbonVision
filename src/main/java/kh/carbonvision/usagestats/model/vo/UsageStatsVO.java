@@ -10,4 +10,5 @@ public class UsageStatsVO {
     private Integer energyTypeNo;
     private String energyName;
     private Double usageAmount;
+    private Integer pointAmount;
 }
