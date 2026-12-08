@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.member.model.vo.MemberAgreement;
 import kh.carbonvision.member.model.vo.PointHistory;
+import kh.carbonvision.member.model.dto.MonthlyPoint;
 
 @Mapper
 public interface MemberMapper {
@@ -37,5 +38,7 @@ public interface MemberMapper {
 	int selectPointHistoryCount(Map<String, Object> params);
 
 	List<PointHistory> selectPointHistoryList(Map<String, Object> params);
+	
+	List<MonthlyPoint> selectMonthlyPointList(int memberNo);
 
 }

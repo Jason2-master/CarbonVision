@@ -4,6 +4,8 @@ package kh.carbonvision.member.contoller;
 
 import java.util.HashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class KakaoController {
 	private final RestClient restClient = RestClient.create();
 	private final MemberService mService;
+	private static final Logger loginLogger = LoggerFactory.getLogger("LOGIN_LOGGER");
 	
 	@Value("${kakao.client-id}")
 	private String clientId;
@@ -111,6 +114,9 @@ public class KakaoController {
 		if(loginUser != null) {
 		    loginUser.setMemberPwd(null);
 		    session.setAttribute("loginUser", loginUser);
+		    loginLogger.info("LOGIN_SUCCESS|memberNo={}|memberId={}|role={}|joinPath={}",
+		            loginUser.getMemberNo(), loginUser.getMemberId(),
+		            loginUser.getMemberRole(), loginUser.getJoinPath());
 		    session.setMaxInactiveInterval(60 * 60);
 		    System.out.println(loginUser);
 		    String beforeURL = (String) session.getAttribute("beforeURL");

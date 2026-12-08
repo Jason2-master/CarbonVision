@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.admin.model.mapper.AdminMapper">
+
+    <!-- 미처리 고지서 총 건수 (ANALYSIS_STATUS = 'N') -->
+    <select id="selectPendingBillCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM BILL_ANALYSIS
+        WHERE ANALYSIS_STATUS = 'N'
+    </select>
+
+    <!-- 미처리 고지서 최근 5건 -->
+    <select id="selectPendingBillList" resultType="kh.carbonvision.admin.model.dto.PendingBillDto">
+        SELECT *
+        FROM (
+            SELECT
+                B.ANALYSIS_NO,
+                B.MEMBER_NO,
+                NVL(M.NICKNAME, '알 수 없음') AS NICKNAME,
+                NVL(E.ENERGY_NAME, '기타') AS ENERGY_NAME,
+                NVL(B.USAGE_YM, '-') AS USAGE_YM,
+                TO_CHAR(B.REG_DATE, 'YYYY.MM.DD') AS REG_DATE
+            FROM BILL_ANALYSIS B
+            LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+            LEFT JOIN ENERGY_TYPE E ON B.ENERGY_TYPE_NO = E.ENERGY_TYPE_NO
+            WHERE B.ANALYSIS_STATUS = 'N'
+            ORDER BY B.REG_DATE DESC NULLS LAST, B.ANALYSIS_NO DESC
+        )
+        WHERE ROWNUM &lt;= 5
+    </select>
+
+    <!-- 미처리 신고 총 건수 (REPORT_STATUS = 'PENDING') -->
+    <select id="selectPendingReportCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM REPORT
+        WHERE REPORT_STATUS = 'PENDING'
+    </select>
+
+    <!-- 미처리 신고 최근 5건 -->
+    <select id="selectPendingReportList" resultType="kh.carbonvision.admin.model.dto.PendingReportDto">
+        SELECT *
+        FROM (
+            SELECT
+                R.REPORT_NO,
+                R.MEMBER_NO,
+                NVL(M.NICKNAME, '알 수 없음') AS REPORTER_NICKNAME,
+                R.REPORT_REASON,
+                R.TARGET_TYPE,
+                R.TARGET_NO,
+                TO_CHAR(R.CREATED_AT, 'YYYY.MM.DD') AS CREATED_AT
+            FROM REPORT R
+            LEFT JOIN MEMBER M ON R.MEMBER_NO = M.MEMBER_NO
+            WHERE R.REPORT_STATUS = 'PENDING'
+            ORDER BY R.CREATED_AT DESC, R.REPORT_NO DESC
+        )
+        WHERE ROWNUM &lt;= 5
+    </select>
+
+</mapper>

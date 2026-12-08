@@ -5,6 +5,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import kh.carbonvision.common.interceptor.CheckAdminInterceptor;
 import kh.carbonvision.common.interceptor.CheckLoginInterceptor;
 
 @Configuration
@@ -14,6 +15,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(new CheckLoginInterceptor())
 				.addPathPatterns("/member/myPage","/member/withdraw","/member/info","/member/point");
+		registry.addInterceptor(new CheckAdminInterceptor())
+        .addPathPatterns("/admin/**");
 	}
 	
 	@Override
