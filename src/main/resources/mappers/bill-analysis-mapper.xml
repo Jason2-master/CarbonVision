@@ -168,5 +168,61 @@
             0
         )
     </insert>
+    
+    <!-- bill-analysis-mapper.xml -->
+	<update id="updateRejectBillAnalysis" parameterType="map">
+	    UPDATE BILL_ANALYSIS
+	    SET ANALYSIS_STATUS = 'R'
+	    WHERE ANALYSIS_NO = #{analysisNo}
+	      AND ANALYSIS_STATUS = 'F'
+	    <if test="memberNo != null">
+	      AND MEMBER_NO = #{memberNo}
+	    </if>
+	</update>
+
+	<select id="selectMemberBillHistory" parameterType="int" resultType="map">
+    SELECT
+        BA.ANALYSIS_NO      AS "analysisNo",
+        BA.MEMBER_NO        AS "memberNo",
+        BA.ENERGY_TYPE_NO   AS "energyTypeNo",
+        BA.USAGE_YM         AS "usageYm",
+        BA.USAGE_AMOUNT     AS "usageAmount",
+        BA.ANALYSIS_STATUS  AS "analysisStatus",
+        BA.REG_DATE         AS "regDate",
+        NVL((
+            SELECT PH.POINT_AMOUNT
+            FROM (
+                SELECT POINT_AMOUNT
+                FROM POINT_HISTORY
+                WHERE MEMBER_NO = BA.MEMBER_NO
+                  AND NVL(CHALLENGE_POINT, 0) = 0
+                  AND (
+                    INSTR(POINT_REASON, '[고지서#' || BA.ANALYSIS_NO || ']') = 1
+                    OR POINT_REASON LIKE '%[관리자 직접입력] ' || BA.USAGE_YM || '%'
+                  )
+                ORDER BY POINT_NO DESC
+            ) PH
+            WHERE ROWNUM = 1
+        ), 0) AS "pointAmount",
+        (
+            SELECT PH.POINT_REASON
+            FROM (
+                SELECT POINT_REASON
+                FROM POINT_HISTORY
+                WHERE MEMBER_NO = BA.MEMBER_NO
+                  AND NVL(CHALLENGE_POINT, 0) = 0
+                  AND (
+                    INSTR(POINT_REASON, '[반려#' || BA.ANALYSIS_NO || ']') = 1
+                    OR INSTR(POINT_REASON, '[고지서#' || BA.ANALYSIS_NO || ']') = 1
+                    OR POINT_REASON LIKE '%[관리자 직접입력] ' || BA.USAGE_YM || '%'
+                  )
+                ORDER BY POINT_NO DESC
+            ) PH
+            WHERE ROWNUM = 1
+        ) AS "rejectReason"
+    FROM BILL_ANALYSIS BA
+    WHERE BA.MEMBER_NO = #{memberNo}
+    ORDER BY BA.ANALYSIS_NO DESC
+	</select>
 
 </mapper>

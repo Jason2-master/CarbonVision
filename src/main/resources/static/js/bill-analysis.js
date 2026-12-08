@@ -1,5 +1,11 @@
 const INITIAL_KEY = "electric";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PAGE_SIZE = 10;
+const HISTORY_API_URLS = [
+  "/api/bill-analysis/history",
+  "/api/bill-analysis/list",
+  "/api/bill-analysis/my-list"
+];
 
 function getCurrentYm() {
   const now = new Date();
@@ -26,6 +32,7 @@ const expectedPointText = document.getElementById("expectedPointText");
 const aiStatusLabel = document.getElementById("aiStatusLabel");
 const billHistoryBody = document.getElementById("billHistoryBody");
 const historySummaryText = document.getElementById("historySummaryText");
+const historyPagination = document.getElementById("historyPagination");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const saveBillBtn = document.getElementById("saveBillBtn");
 const requestAdminReviewBtn = document.getElementById("requestAdminReviewBtn");
@@ -35,8 +42,18 @@ let isAiAnalyzed = false;
 let currentExtractedUsage = null;
 let currentBillMonth = CURRENT_YM;
 let savedRecords = [];
+let currentPage = 1;
 let selectedFiles = [];
 let analyzedBatch = [];
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 function getActiveKey() {
   return normalizeEnergyKey(energyTypeHidden.value || INITIAL_KEY);
@@ -111,6 +128,113 @@ function updatePointPreview() {
   expectedPointText.textContent = `${points.toLocaleString()} P`;
 }
 
+function resolveStatusInfo(row) {
+  const rawStatus = String(
+    row.analysisStatus ?? row.ANALYSIS_STATUS ?? row.status ?? (row.isDraft ? "DRAFT" : "Y")
+  )
+    .trim()
+    .toUpperCase();
+  const reason = String(
+    row.rejectReason ?? row.REJECT_REASON ?? row.adminMemo ?? row.ADMIN_MEMO ?? row.pointReason ?? row.POINT_REASON ?? ""
+  ).trim();
+  const isAdminHandled = Boolean(
+    row.adminHandled || row.isAdminHandled || reason.includes("[관리자") || reason.includes("직접입력")
+  );
+
+  if (rawStatus === "R" || rawStatus === "REUPLOAD" || rawStatus === "REJECTED") {
+    const cleanReason = reason.replace(/^\[반려#\d+\]\s*/, "").trim();
+    return {
+      code: "R",
+      label: "관리자 반려 · 사진 재등록 요청",
+      badgeClass: "status-reupload",
+      reason: cleanReason || "관리자가 고지서 요청을 반려했습니다. (사진 흐림 등 사유로 재업로드 필요)"
+    };
+  }
+
+  if (rawStatus === "F" || rawStatus === "PENDING" || rawStatus === "REVIEW") {
+    return {
+      code: "F",
+      label: "관리자 검토 대기",
+      badgeClass: "status-pending",
+      reason: ""
+    };
+  }
+
+  if (rawStatus === "DRAFT") {
+    return {
+      code: "DRAFT",
+      label: "저장 전 미리보기",
+      badgeClass: "status-pending",
+      reason: ""
+    };
+  }
+
+  if (isAdminHandled) {
+    return {
+      code: "Y_ADMIN",
+      label: "관리자 처리 · 적립 완료",
+      badgeClass: "status-admin-done",
+      reason: ""
+    };
+  }
+
+  return {
+    code: "Y",
+    label: "분석 · 적립 완료",
+    badgeClass: "status-done",
+    reason: ""
+  };
+}
+
+function renderStatusCell(row) {
+  const statusInfo = resolveStatusInfo(row);
+  const pointVal = row.currentUsage != null && !isNaN(Number(row.currentUsage))
+    ? `${Number(row.points || 0).toLocaleString()} P`
+    : "-";
+  const reasonHtml = statusInfo.reason
+    ? `<div class="status-reason-text">사유: ${escapeHtml(statusInfo.reason)}</div>`
+    : "";
+
+  return `
+    <div class="point-status-cell">
+      <strong>${escapeHtml(pointVal)}</strong>
+      <span class="status-badge ${statusInfo.badgeClass}" title="${escapeHtml(statusInfo.reason || statusInfo.label)}">
+        ${escapeHtml(statusInfo.label)}
+      </span>
+      ${reasonHtml}
+    </div>
+  `;
+}
+
+function renderPagination(totalPages) {
+  if (!historyPagination) return;
+
+  if (totalPages <= 1) {
+    historyPagination.innerHTML = "";
+    return;
+  }
+
+  let html = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>이전</button>`;
+
+  for (let p = 1; p <= totalPages; p++) {
+    html += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+  }
+
+  html += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>다음</button>`;
+  historyPagination.innerHTML = html;
+
+  historyPagination.querySelectorAll(".page-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextPage = Number(btn.dataset.page);
+      if (!isNaN(nextPage) && nextPage >= 1 && nextPage <= totalPages && nextPage !== currentPage) {
+        currentPage = nextPage;
+        renderHistoryTable();
+        billHistoryBody.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  });
+}
+
 function renderHistoryTable() {
   if (!savedRecords.length) {
     billHistoryBody.innerHTML = `
@@ -119,43 +243,113 @@ function renderHistoryTable() {
       </td></tr>
     `;
     historySummaryText.textContent = "누적 적립 포인트 0 P";
+    if (historyPagination) historyPagination.innerHTML = "";
     return;
   }
 
-  const totalPoints = savedRecords.reduce((sum, r) => sum + r.points, 0);
-  billHistoryBody.innerHTML = savedRecords.map((row) => `
-    <tr>
-      <td>${row.billingMonth}</td>
-      <td>${row.energyLabel}</td>
-      <td>${row.baselineUsage} ${row.unit}</td>
-      <td>${row.currentUsage} ${row.unit}</td>
-      <td>${row.rate.toFixed(1)}%</td>
-      <td>${row.points.toLocaleString()} P</td>
-    </tr>
-  `).join("");
+  const totalPoints = savedRecords
+    .filter((r) => {
+      const info = resolveStatusInfo(r);
+      return info.code === "Y" || info.code === "Y_ADMIN";
+    })
+    .reduce((sum, r) => sum + (Number(r.points) || 0), 0);
+
+  const totalPages = Math.max(1, Math.ceil(savedRecords.length / PAGE_SIZE));
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = savedRecords.slice(startIdx, startIdx + PAGE_SIZE);
+
+  billHistoryBody.innerHTML = pageRows.map((row) => {
+    const statusInfo = resolveStatusInfo(row);
+    const hasUsage = typeof row.currentUsage === "number" && !isNaN(row.currentUsage);
+    const usageText = hasUsage
+      ? `${row.currentUsage.toLocaleString()} ${row.unit}`
+      : (statusInfo.code === "R" ? "-" : "검토 대기중");
+    const rateText = hasUsage && typeof row.rate === "number" && !isNaN(row.rate)
+      ? `${row.rate.toFixed(1)}%`
+      : "-";
+
+    return `
+      <tr>
+        <td>${escapeHtml(row.billingMonth || "-")}</td>
+        <td>${escapeHtml(row.energyLabel || "-")}</td>
+        <td>${escapeHtml(`${row.baselineUsage} ${row.unit}`)}</td>
+        <td>${escapeHtml(usageText)}</td>
+        <td>${escapeHtml(rateText)}</td>
+        <td>${renderStatusCell(row)}</td>
+      </tr>
+    `;
+  }).join("");
+
   historySummaryText.textContent = `누적 적립 포인트 ${totalPoints.toLocaleString()} P`;
+  renderPagination(totalPages);
 }
 
 function buildRecordFromItem(item, isDraft) {
-  const key = resolveEnergyKeyFromApi(item.energyType);
+  const rawEnergy = item.energyType ?? item.energyTypeNo ?? item.ENERGY_TYPE_NO;
+  const key = typeof resolveEnergyKeyFromApi === "function"
+    ? resolveEnergyKeyFromApi(rawEnergy)
+    : mapEnergyKeyNo(rawEnergy) === 2 ? "water" : mapEnergyKeyNo(rawEnergy) === 3 ? "gas" : "electric";
+
   const std = ENERGY_STANDARDS[key];
-  const ym = item.billingMonth || billingMonthInput.value || currentBillMonth;
-  const parsedUsage = Number(item.usageAmount);
+  const ym = item.billingMonth || item.usageYm || item.USAGE_YM || billingMonthInput.value || currentBillMonth;
+  const rawUsage = item.usageAmount ?? item.USAGE_AMOUNT;
+  const hasUsage = rawUsage !== null && rawUsage !== undefined && rawUsage !== "" && !isNaN(Number(rawUsage));
+  const parsedUsage = hasUsage ? Number(rawUsage) : NaN;
   const baselineUsage = getMonthBaseline(key, ym, CURRENT_YM);
-  const { rate, points } = calcReductionAndPoints(baselineUsage, parsedUsage);
+
+  let rate = 0;
+  let points = Number(item.points ?? item.pointAmount ?? item.POINT_AMOUNT ?? 0) || 0;
+  if (hasUsage) {
+    const calc = calcReductionAndPoints(baselineUsage, parsedUsage);
+    rate = calc.rate;
+    if (item.points === undefined && item.pointAmount === undefined && item.POINT_AMOUNT === undefined) {
+      points = calc.points;
+    }
+  }
 
   return {
+    analysisNo: item.analysisNo ?? item.ANALYSIS_NO ?? null,
     isDraft,
     energyKey: key,
-    energyTypeNo: { electric: 1, water: 2, gas: 3 }[key] || 1,
+    energyTypeNo: mapEnergyTypeNo(rawEnergy),
     billingMonth: ym,
     energyLabel: std.label,
     baselineUsage,
     currentUsage: parsedUsage,
     unit: std.unit,
     rate,
-    points
+    points,
+    analysisStatus: item.analysisStatus ?? item.ANALYSIS_STATUS ?? (isDraft ? "DRAFT" : "Y"),
+    rejectReason: item.rejectReason ?? item.REJECT_REASON ?? item.adminMemo ?? item.ADMIN_MEMO ?? "",
+    pointReason: item.pointReason ?? item.POINT_REASON ?? ""
   };
+}
+
+async function fetchSavedHistoryFromServer() {
+  for (const url of HISTORY_API_URLS) {
+    try {
+      const res = await fetch(url, { method: "GET", headers: { "Accept": "application/json" } });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const rawList = Array.isArray(data)
+        ? data
+        : (Array.isArray(data.list) ? data.list : (Array.isArray(data.items) ? data.items : []));
+
+      const drafts = savedRecords.filter((r) => r.isDraft);
+      const serverRecords = rawList.map((item) => buildRecordFromItem(item, false));
+      savedRecords = [...drafts, ...serverRecords];
+      currentPage = 1;
+      renderHistoryTable();
+      return;
+    } catch (_) {
+      // 다음 후보 엔드포인트 시도
+    }
+  }
+  renderHistoryTable();
 }
 
 function updateUploadCountText() {
@@ -238,6 +432,7 @@ function resetToInitialDisplay() {
   currentExtractedUsage = null;
   currentBillMonth = CURRENT_YM;
   analyzedBatch = [];
+  currentPage = 1;
   setEnergyKey(INITIAL_KEY);
   billingMonthInput.value = CURRENT_YM;
   aiStatusLabel.textContent = "AI 분석 대기 중 (현재 날짜 기준)";
@@ -278,9 +473,9 @@ if (uploadDropZone) {
 function resolveEnergyKeyFromApi(rawType) {
   if (!rawType) return INITIAL_KEY;
   const normalized = String(rawType).trim().toLowerCase();
-  if (normalized.includes("전기") || normalized.includes("elec")) return "electric";
-  if (normalized.includes("수도") || normalized.includes("water")) return "water";
-  if (normalized.includes("가스") || normalized.includes("gas")) return "gas";
+  if (normalized.includes("전기") || normalized.includes("elec") || normalized === "1") return "electric";
+  if (normalized.includes("수도") || normalized.includes("water") || normalized === "2") return "water";
+  if (normalized.includes("가스") || normalized.includes("gas") || normalized === "3") return "gas";
   return normalizeEnergyKey(rawType);
 }
 
@@ -303,10 +498,10 @@ function applyAiResults(rawResult) {
     if (isNaN(parsedUsage)) {
       throw new Error("고지서에서 사용량 숫자를 인식하지 못했습니다.");
     }
-    return buildRecordFromItem(item, true);
+    return buildRecordFromItem({ ...item, analysisStatus: "DRAFT" }, true);
   });
 
-  analyzedBatch = parsedRecords.map((r) => ({ ...r, isDraft: false }));
+  analyzedBatch = parsedRecords.map((r) => ({ ...r, isDraft: false, analysisStatus: "Y" }));
 
   const first = parsedRecords[0];
   isAiAnalyzed = true;
@@ -322,6 +517,7 @@ function applyAiResults(rawResult) {
 
   savedRecords = savedRecords.filter((r) => !r.isDraft);
   savedRecords = [...parsedRecords.slice().reverse(), ...savedRecords];
+  currentPage = 1;
   renderHistoryTable();
 }
 
@@ -378,7 +574,8 @@ if (saveBillBtn) {
           ? [buildRecordFromItem({
               energyType: energyTypeHidden.value,
               billingMonth: billingMonthInput.value || currentBillMonth,
-              usageAmount: currentExtractedUsage
+              usageAmount: currentExtractedUsage,
+              analysisStatus: "Y"
             }, false)]
           : []);
 
@@ -411,9 +608,8 @@ if (saveBillBtn) {
       }
 
       savedRecords = savedRecords.filter((r) => !r.isDraft);
-      savedRecords = [...targets.slice().reverse(), ...savedRecords];
       analyzedBatch = [];
-      renderHistoryTable();
+      await fetchSavedHistoryFromServer();
       alert(`고지서 분석 내역 ${targets.length}건이 등록되었습니다.`);
     } catch (err) {
       alert(err.message || "DB 저장 중 오류가 발생했습니다.");
@@ -434,10 +630,10 @@ if (requestAdminReviewBtn) {
     selectedFiles.forEach((file) => {
       formData.append("files", file);
     });
-    formData.append("energyTypeNo", String(mapEnergyTypeNo(energyTypeHidden ? energyTypeHidden.value : "")));
-    if (billingMonthInput && billingMonthInput.value) {
-      formData.append("usageYm", billingMonthInput.value);
-    }
+    const energyNo = mapEnergyTypeNo(energyTypeHidden ? energyTypeHidden.value : "");
+    const ymVal = (billingMonthInput && billingMonthInput.value) ? billingMonthInput.value : CURRENT_YM;
+    formData.append("energyTypeNo", String(energyNo));
+    formData.append("usageYm", ymVal);
 
     try {
       requestAdminReviewBtn.disabled = true;
@@ -450,6 +646,8 @@ if (requestAdminReviewBtn) {
         alert(msg || "관리자 검토 요청에 실패했습니다.");
         return;
       }
+
+      await fetchSavedHistoryFromServer();
       alert("관리자 검토 요청이 접수되었습니다. 관리자 페이지에서 확인 후 처리됩니다.");
     } catch (err) {
       alert("관리자 검토 요청 중 오류가 발생했습니다: " + err.message);
@@ -467,7 +665,9 @@ if (resetBtn) {
     }
     renderPreviews();
     resetToInitialDisplay();
+    fetchSavedHistoryFromServer();
   });
 }
 
 resetToInitialDisplay();
+fetchSavedHistoryFromServer();

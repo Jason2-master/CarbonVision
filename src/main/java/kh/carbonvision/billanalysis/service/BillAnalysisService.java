@@ -63,7 +63,22 @@ public class BillAnalysisService {
             throw new RuntimeException("고지서 ATTACHMENT 저장에 실패했습니다.");
         }
     }
+    @Transactional
+    public void rejectBillAnalysis(Long analysisNo, Integer memberNo, String rejectReason) {
+        if (analysisNo == null) {
+            throw new IllegalArgumentException("반려할 고지서 번호가 누락되었습니다.");
+        }
 
+        Map<String, Object> paramMap = new HashMap<>();
+        paramMap.put("analysisNo", analysisNo);
+        paramMap.put("memberNo", memberNo);
+        paramMap.put("rejectReason", rejectReason);
+
+        int updated = billAnalysisMapper.updateRejectBillAnalysis(paramMap);
+        if (updated <= 0) {
+            throw new RuntimeException("반려 처리할 검토 대기 고지서를 찾지 못했습니다.");
+        }
+    }
     public List<Map<String, Object>> getFailedBillSubmissions() {
         List<Map<String, Object>> list = billAnalysisMapper.selectFailedBillSubmissions();
         for (Map<String, Object> row : list) {
@@ -76,7 +91,14 @@ public class BillAnalysisService {
         }
         return list;
     }
-
+    
+    public List<Map<String, Object>> getMemberBillHistory(Integer memberNo) {
+    	if (memberNo == null) {
+    		throw new IllegalArgumentException("회원 번호가 없습니다.");
+    	}
+    	return billAnalysisMapper.selectMemberBillHistory(memberNo);
+    }
+        
     @Transactional
     public void saveManualBillAnalysis(Long analysisNo,
                                        Integer memberNo,

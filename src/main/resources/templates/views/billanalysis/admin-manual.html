@@ -14,6 +14,9 @@
             --primary: #15803d;
             --primary-hover: #166534;
             --primary-soft: #dcfce7;
+            --danger: #b91c1c;
+            --danger-hover: #991b1b;
+            --danger-soft: #fef2f2;
             --border: #dce5df;
             --radius: 14px;
         }
@@ -324,6 +327,7 @@
         .btn-row {
             display: flex;
             justify-content: flex-end;
+            flex-wrap: wrap;
             gap: 10px;
             margin-top: 22px;
         }
@@ -343,6 +347,18 @@
             color: var(--text-main);
         }
 
+        .btn-danger {
+            background: var(--danger-soft);
+            border-color: #fecaca;
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: var(--danger-hover);
+        }
+
         .btn-primary {
             background: var(--primary);
             color: #fff;
@@ -358,7 +374,7 @@
     <div class="page-header">
         <div>
             <h1>고지서 직접 입력 및 포인트 적립</h1>
-            <p>DB에 등록된 일반회원 고지서 내역을 확인하고 사용량을 직접 입력해 포인트를 적립합니다.</p>
+            <p>DB에 등록된 일반회원 고지서 내역을 확인하고 사용량을 직접 입력해 포인트를 적립하거나 재업로드를 요청합니다.</p>
         </div>
         <span class="admin-badge">관리자 모드</span>
     </div>
@@ -430,7 +446,7 @@
                 <div class="selected-summary">
                     <h2 id="summaryTitle">선택된 대상 없음</h2>
                     <p id="summarySub">회원번호 · 분석번호</p>
-                    <p>이미지를 클릭하면 새 창에서 원본 크기로 볼 수 있습니다. 고지서 내역을 확인한 뒤 사용량과 적립 포인트를 입력하세요.</p>
+                    <p>이미지를 클릭하면 새 창에서 원본 크기로 볼 수 있습니다. 고지서 내역을 확인한 뒤 사용량과 적립 포인트를 입력하거나, 사진 흐림 등의 사유로 요청을 반려하세요.</p>
                 </div>
             </div>
 
@@ -474,8 +490,8 @@
                     </div>
 
                     <div class="form-group full-width">
-                        <label for="adminMemo">관리자 비고 (선택)</label>
-                        <textarea id="adminMemo" name="adminMemo" rows="2" placeholder="메모를 입력하세요."></textarea>
+                        <label for="adminMemo">관리자 비고 / 반려 사유 (선택)</label>
+                        <textarea id="adminMemo" name="adminMemo" rows="2" placeholder="메모 또는 사진 흐림 등 반려 사유를 입력하세요."></textarea>
                     </div>
                 </div>
 
@@ -491,6 +507,7 @@
 
                 <div class="btn-row">
                     <button type="button" class="btn btn-secondary" id="resetFormBtn">입력 초기화</button>
+                    <button type="button" class="btn btn-danger" id="rejectBillBtn">요청 반려</button>
                     <button type="submit" id="saveManualBtn" class="btn btn-primary">고지서 저장 및 포인트 적립</button>
                 </div>
             </form>
@@ -523,9 +540,12 @@
     const usageAmountInput = document.getElementById("usageAmount");
     const pointAmountInput = document.getElementById("pointAmount");
     const pointReasonInput = document.getElementById("pointReason");
+    const adminMemoInput = document.getElementById("adminMemo");
     const unitLabel = document.getElementById("unitLabel");
     const suggestedPointText = document.getElementById("suggestedPointText");
     const calcDetailText = document.getElementById("calcDetailText");
+    const rejectBillBtn = document.getElementById("rejectBillBtn");
+    const saveManualBtn = document.getElementById("saveManualBtn");
 
     function getEnergyName(typeNo) {
         if (String(typeNo) === "1") return "전기";
@@ -573,6 +593,18 @@
         pointAmountInput.value = rawPoints;
     }
 
+    function refreshVisibleCount() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        items.forEach(item => {
+            if (!item.isConnected) return;
+            const matched = item.textContent.toLowerCase().includes(keyword);
+            item.style.display = matched ? "flex" : "none";
+            if (matched) visibleCount++;
+        });
+        countBadge.textContent = `${visibleCount}건`;
+    }
+
     function selectItem(el) {
         if (!el) return;
         items.forEach(item => item.classList.remove("active"));
@@ -587,6 +619,7 @@
         energyTypeSelect.value = energy || "1";
         usageAmountInput.value = "";
         pointAmountInput.value = "0";
+        if (adminMemoInput) adminMemoInput.value = "";
 
         if (img) {
             selectedBillImg.src = img;
@@ -608,19 +641,7 @@
         item.addEventListener("click", () => selectItem(item));
     });
 
-    searchInput.addEventListener("input", () => {
-        const keyword = searchInput.value.trim().toLowerCase();
-        let visibleCount = 0;
-
-        items.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            const matched = text.includes(keyword);
-            item.style.display = matched ? "flex" : "none";
-            if (matched) visibleCount++;
-        });
-
-        countBadge.textContent = `${visibleCount}건`;
-    });
+    searchInput.addEventListener("input", refreshVisibleCount);
 
     energyTypeSelect.addEventListener("change", updateUnitAndReason);
     usageYmInput.addEventListener("change", updateUnitAndReason);
@@ -653,6 +674,7 @@
         }
 
         try {
+            saveManualBtn.disabled = true;
             const response = await fetch(manualBillForm.action, {
                 method: manualBillForm.method || "POST",
                 headers: {
@@ -670,11 +692,99 @@
             alert("고지서 저장 및 포인트 적립이 완료되었습니다.");
         } catch (err) {
             alert("저장 요청 중 오류가 발생했습니다: " + err.message);
+        } finally {
+            saveManualBtn.disabled = false;
         }
     });
 
+    if (rejectBillBtn) {
+        rejectBillBtn.addEventListener("click", async () => {
+            const targetAnalysisNo = analysisNoInput.value;
+            if (!targetAnalysisNo) {
+                alert("좌측에서 반려할 고지서 항목을 먼저 선택해 주세요.");
+                return;
+            }
+
+            const defaultReason = "사진이 흐릿하여 고지서 내역을 식별하기 어렵습니다. 다시 업로드해 주세요.";
+            const initialReason = (adminMemoInput && adminMemoInput.value.trim())
+                ? adminMemoInput.value.trim()
+                : defaultReason;
+
+            const reason = prompt("회원에게 안내할 반려(사진 재등록 요청) 사유를 입력하세요.", initialReason);
+            if (reason === null) {
+                return;
+            }
+
+            const finalReason = reason.trim() || defaultReason;
+            if (adminMemoInput) {
+                adminMemoInput.value = finalReason;
+            }
+
+            const params = new URLSearchParams();
+            params.append("analysisNo", targetAnalysisNo);
+            if (memberNoInput.value) {
+                params.append("memberNo", memberNoInput.value);
+            }
+            params.append("rejectReason", finalReason);
+
+            try {
+                rejectBillBtn.disabled = true;
+                const response = await fetch("/api/bill-analysis/admin/reject", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+                    },
+                    body: params.toString()
+                });
+
+                const text = await response.text();
+                if (!response.ok) {
+                    alert(text || "반려 처리에 실패했습니다.");
+                    return;
+                }
+
+                alert("회원 요청이 반려되었습니다. 회원 화면에 사진 재등록 요청으로 표시됩니다.");
+
+                const activeEl = document.querySelector(".submission-item.active");
+                if (activeEl) {
+                    const idx = items.indexOf(activeEl);
+                    if (idx > -1) items.splice(idx, 1);
+                    activeEl.remove();
+                }
+
+                const nextEl = items.find(item => item.isConnected && item.style.display !== "none")
+                    || items.find(item => item.isConnected);
+
+                if (nextEl) {
+                    selectItem(nextEl);
+                } else {
+                    memberNoInput.value = "";
+                    analysisNoInput.value = "";
+                    memberIdDisplay.value = "";
+                    usageYmInput.value = "";
+                    usageAmountInput.value = "";
+                    pointAmountInput.value = "0";
+                    pointReasonInput.value = "";
+                    selectedBillImg.removeAttribute("src");
+                    selectedBillImg.style.display = "none";
+                    noImageText.style.display = "inline";
+                    summaryTitle.textContent = "선택된 대상 없음";
+                    summarySub.textContent = "회원번호 · 분석번호";
+                    suggestedPointText.textContent = "0 P";
+                    calcDetailText.textContent = "사용량을 입력하면 자동 계산값이 제안됩니다.";
+                }
+
+                refreshVisibleCount();
+            } catch (err) {
+                alert("반려 요청 중 오류가 발생했습니다: " + err.message);
+            } finally {
+                rejectBillBtn.disabled = false;
+            }
+        });
+    }
+
     document.getElementById("resetFormBtn").addEventListener("click", () => {
-        const activeEl = document.querySelector(".submission-item.active") || items[0];
+        const activeEl = document.querySelector(".submission-item.active") || items.find(item => item.isConnected);
         if (activeEl) selectItem(activeEl);
     });
 
