@@ -25,6 +25,7 @@ public class UsageStatsService {
     @Transactional
     public Map<String, Object> getMonthlyStats(Long memberNo, int year) {
         // 1. 고지서 사용량이 기준 사용량보다 낮으면 1%당 100P 계산 후 POINT_HISTORY.POINT_AMOUNT에 저장
+        usageStatsMapper.lockMember(memberNo);
         saveUsagePointsIfNotExists(memberNo);
 
         // 2. 월별 사용량 및 사용량/챌린지 포인트 합산 조회
@@ -37,6 +38,11 @@ public class UsageStatsService {
         List<Double> water = emptyYearList();
         List<Double> gas = emptyYearList();
 
+        Map<String, List<Integer>> monthlyPoints = new LinkedHashMap<>();
+        for (String key : List.of("electric", "water", "gas")) {
+            monthlyPoints.put(key, new ArrayList<>(java.util.Collections.nCopies(12, null)));
+        }
+
         if (rows != null) {
             for (UsageStatsVO row : rows) {
                 int monthIdx = parseMonthIndex(row.getUsageYm());
@@ -45,6 +51,7 @@ public class UsageStatsService {
                 }
 
                 String key = resolveEnergyKey(row.getEnergyTypeNo(), row.getEnergyName());
+                if (monthlyPoints.containsKey(key)) monthlyPoints.get(key).set(monthIdx, row.getPointAmount());
                 if ("electric".equals(key)) {
                     electric.set(monthIdx, row.getUsageAmount());
                 } else if ("water".equals(key)) {
@@ -56,6 +63,7 @@ public class UsageStatsService {
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
+        result.put("monthlyPoints", monthlyPoints);
         result.put("year", year);
         result.put("memberNo", memberNo);
         result.put("billPoint", billPoint);
@@ -96,7 +104,7 @@ public class UsageStatsService {
             String energyLabel = item.getEnergyName() != null ? item.getEnergyName().trim() : "에너지";
             String reason = "[고지서#" + item.getAnalysisNo() + "] " + item.getUsageYm() + " " + energyLabel + " 절감 적립";
 
-            if (usageStatsMapper.countUsagePointHistory(memberNo, reason) == 0) {
+            if (usageStatsMapper.countUsagePointHistory(memberNo, "[고지서#" + item.getAnalysisNo() + "]") == 0) {
                 usageStatsMapper.insertUsagePointHistory(memberNo, point, reason);
             }
         }

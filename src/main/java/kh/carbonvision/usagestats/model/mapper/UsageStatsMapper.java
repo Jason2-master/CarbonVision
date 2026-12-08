@@ -10,6 +10,8 @@ import kh.carbonvision.usagestats.model.vo.UsageStatsVO;
 @Mapper
 public interface UsageStatsMapper {
 
+    Integer lockMember(@Param("memberNo") Long memberNo);
+
     List<UsageStatsVO> selectMonthlyUsageByYear(
             @Param("memberNo") Long memberNo,
             @Param("year") String year

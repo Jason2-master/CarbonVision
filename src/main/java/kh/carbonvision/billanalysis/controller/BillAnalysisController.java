@@ -1,6 +1,12 @@
 package kh.carbonvision.billanalysis.controller;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -39,6 +45,21 @@ public class BillAnalysisController {
 		this.geminiBillService = geminiBillService;
 		this.billAnalysisService = billAnalysisService;
 	}
+
+    @GetMapping("/admin/image/{name}")
+    public ResponseEntity<?> reviewImage(@PathVariable("name") String name, HttpSession session) throws java.io.IOException {
+        Member user = (Member) session.getAttribute("loginUser");
+        if (user == null || !"ADMIN".equalsIgnoreCase(user.getMemberRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        if (!name.matches("(?i)[0-9a-f-]{36}\\.(png|jpe?g|webp)")) return ResponseEntity.notFound().build();
+        Path path = Path.of(uploadDir).resolve(name);
+        if (!Files.isRegularFile(path)) return ResponseEntity.notFound().build();
+        String ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+        String type = ext.equals("jpg") || ext.equals("jpeg") ? "image/jpeg" : "image/" + ext;
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .contentType(MediaType.parseMediaType(type)).body(new FileSystemResource(path));
+    }
 
 	@PostMapping("/analyze")
 	public ResponseEntity<?> analyze(
