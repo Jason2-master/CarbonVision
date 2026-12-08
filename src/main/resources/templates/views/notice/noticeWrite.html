@@ -40,15 +40,11 @@ header {
 	text-decoration: none;
 }
 
-.logo span {
-	background: #218653;
-	color: white;
-	width: 32px;
-	height: 32px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border-radius: 50%;
+.logo img {
+    width: 200px;
+    height: auto;
+    object-fit: contain;
+    display: block;
 }
 
 nav {
@@ -178,8 +174,9 @@ nav a:hover {
 </head>
 <body>
 	<header>
-		<a th:href="@{/home}" class="logo"> <span>C</span> CarbonVision
-		</a>
+			<a th:href="@{/home}" class="logo">
+			  <img th:src="@{/images/logo.png}" alt="CarbonVision 로고">
+			</a>
 		<nav>
 			<a th:href="@{/about}">서비스 소개</a>
 			<a th:href="@{/guide}">이용 안내</a> 
