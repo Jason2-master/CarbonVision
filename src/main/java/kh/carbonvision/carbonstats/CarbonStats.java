@@ -8,4 +8,5 @@ public class CarbonStats {
     private String usageYm;
     private Integer energyTypeNo;
     private Double usageAmount;
+    private String regDate;
 }
