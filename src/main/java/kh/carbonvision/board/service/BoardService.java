@@ -79,6 +79,12 @@ public class BoardService {
 
 	@Transactional
 	public Map<String, Object> toggleLike(long boardNo, int memberNo) {
+		Map<String, Object> result = new HashMap<>();
+		if (bMapper.selectBoardDetail(boardNo) == null) {
+			result.put("success", false);
+			result.put("message", "삭제되었거나 존재하지 않는 게시글입니다.");
+			return result;
+		}
 		boolean liked;
 		if (bMapper.checkBoardLike(boardNo, memberNo) > 0) {
 			bMapper.deleteBoardLike(boardNo, memberNo);
@@ -89,7 +95,6 @@ public class BoardService {
 		}
 		int likeCount = bMapper.selectLikeCount(boardNo);
 
-		Map<String, Object> result = new HashMap<>();
 		result.put("liked", liked);
 		result.put("likeCount", likeCount);
 		return result;
@@ -101,6 +106,12 @@ public class BoardService {
 
 	@Transactional
 	public Map<String, Object> toggleScrap(long boardNo, int memberNo) {
+		Map<String, Object> result = new HashMap<>();
+		if (bMapper.selectBoardDetail(boardNo) == null) {
+			result.put("success", false);
+			result.put("message", "삭제되었거나 존재하지 않는 게시글입니다.");
+			return result;
+		}
 		boolean scrapped;
 		if (bMapper.checkBoardScrap(boardNo, memberNo) > 0) {
 			bMapper.deleteBoardScrap(boardNo, memberNo);
@@ -109,13 +120,20 @@ public class BoardService {
 			bMapper.insertBoardScrap(boardNo, memberNo);
 			scrapped = true;
 		}
-		Map<String, Object> result = new HashMap<>();
 		result.put("scrapped", scrapped);
 		return result;
 	}
 
 	public List<Board> selectScrapBoardList(int memberNo) {
 		return bMapper.selectScrapBoardList(memberNo);
+	}
+
+	public int selectScrapCount(int memberNo) {
+		return bMapper.selectScrapCount(memberNo);
+	}
+
+	public List<Board> selectScrapList(int memberNo, int startRow, int endRow) {
+		return bMapper.selectScrapList(memberNo, startRow, endRow);
 	}
 
 	public List<Reply> selectReplyList(long boardNo) {
@@ -210,7 +228,11 @@ public class BoardService {
 		if (boardNos != null) {
 			for (Long boardNo : boardNos) {
 				if (boardNo != null) {
-					count += bMapper.updateBoardStatus(boardNo, boardStatus);
+					int result = bMapper.updateBoardStatus(boardNo, boardStatus);
+					if (result > 0 && "Y".equals(boardStatus)) {
+						bMapper.updateBoardAttachmentsStatus(boardNo, "Y");
+					}
+					count += result;
 				}
 			}
 		}

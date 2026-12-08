@@ -215,7 +215,7 @@
 		    th:data-end-page="${replyEndPage != null ? replyEndPage : 1}"
 		    th:data-reply-max-length="${replyMaxLen}">
 			<li class="reply-empty" th:if="${#lists.isEmpty(replyList)}">등록된 댓글이 없습니다.</li>
-			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
+			<li class="reply-item" th:each="r : ${replyList}" th:id="'reply-' + ${r.replyNo}" th:data-reply-no="${r.replyNo}">
 				<div class="reply-meta">
 					<span class="reply-writer">
 						<button type="button" class="writer-profile-btn" th:data-member-no="${r.memberNo}" th:data-nickname="${r.writerNickname}" onclick="openWriterModal(this)" th:text="${r.writerNickname}">작성자</button>
@@ -787,6 +787,7 @@
 			list.forEach(function (r) {
 				const li = document.createElement('li');
 				li.className = 'reply-item';
+				li.id = 'reply-' + r.replyNo;
 				li.dataset.replyNo = r.replyNo;
 
 				const meta = document.createElement('div');

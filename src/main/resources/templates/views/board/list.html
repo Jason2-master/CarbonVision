@@ -126,6 +126,7 @@
 		<form class="board-search" th:action="@{/board/list}" method="get">
 			<input type="hidden" name="categoryNo" th:value="${categoryNo}">
 			<input type="hidden" name="sort" th:value="${sort}">
+			<input type="hidden" name="writerNo" th:if="${writerNo != null}" th:value="${writerNo}">
 			<select name="condition">
 				<option value="title" th:selected="${condition == 'title'}">제목</option>
 				<option value="content" th:selected="${condition == 'content'}">내용</option>

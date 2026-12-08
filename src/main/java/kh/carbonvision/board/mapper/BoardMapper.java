@@ -50,6 +50,12 @@ public interface BoardMapper {
 	int insertBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
 	int deleteBoardScrap(@Param("boardNo") long boardNo, @Param("memberNo") int memberNo);
 	List<Board> selectScrapBoardList(int memberNo);
+	int selectScrapCount(int memberNo);
+	List<Board> selectScrapList(
+		@Param("memberNo") int memberNo,
+		@Param("startRow") int startRow,
+		@Param("endRow") int endRow
+	);
 
 	int checkReport(@Param("memberNo") int memberNo, @Param("targetType") String targetType, @Param("targetNo") long targetNo);
 	Report selectReportTarget(@Param("targetType") String targetType, @Param("targetNo") long targetNo);
