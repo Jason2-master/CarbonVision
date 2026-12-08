@@ -39,15 +39,9 @@ header {
 	text-decoration: none;
 }
 
-.logo span {
-	background: #218653;
-	color: white;
-	width: 32px;
-	height: 32px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border-radius: 50%;
+.logo img {
+	height: 36px;
+	display: block;
 }
 
 nav {
@@ -745,7 +739,7 @@ footer {
 <body>
 	<!-- 상단 네비게이션 -->
 	<header>
-		<a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
+		<a th:href="@{/home}" class="logo"><img th:src="@{/images/logo.png}" alt="CarbonVision"></a>
 		<nav>
 			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
 			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
