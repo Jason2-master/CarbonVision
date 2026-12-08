@@ -458,4 +458,17 @@ public class MemberRestController {
 
 	    return ResponseEntity.ok(data);
 	}
+	
+	@GetMapping("myPage")
+	public ResponseEntity<Map<String,Object>> getMyPageDashboard(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    Map<String, Object> data = mService.selectMyPageDashboard(loginUser.getMemberNo());
+	    data.put("success", true);
+	    return ResponseEntity.ok(data);
+	}
 }

@@ -129,4 +129,19 @@
 	    )
 	    WHERE RNUM &gt;= #{startRow}
 	</select>
+	
+	<!-- 마이페이지: 최근 12개월 월별 획득 포인트 합계 -->
+	<select id="selectMonthlyPointList" parameterType="_int" resultType="kh.carbonvision.member.model.dto.MonthlyPoint">
+	    SELECT
+	        TO_CHAR(P.POINT_DATE, 'YYYY-MM') AS YEAR_MONTH,
+	        NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) AS TOTAL_POINT
+	    FROM POINT_HISTORY P
+	    JOIN MEMBER M ON P.MEMBER_NO = M.MEMBER_NO
+	    WHERE P.MEMBER_NO = #{memberNo}
+	      AND M.MEMBER_STATUS = 'Y'
+	      AND P.POINT_DATE &gt;= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -11)
+	      AND P.POINT_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+	    GROUP BY TO_CHAR(P.POINT_DATE, 'YYYY-MM')
+	    ORDER BY YEAR_MONTH ASC
+	</select>
 </mapper>

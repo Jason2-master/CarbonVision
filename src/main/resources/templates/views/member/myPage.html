@@ -19,32 +19,46 @@
         }
 
         /* 상단 헤더 */
-        #header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            border: 1px solid #ccc;
-        }
+		#header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    gap: 16px;
+		    padding: 12px 20px;
+		    border: 1px solid #ccc;
+		}
+		
+		.header-menu,
+		.header-nav {
+		    display: flex;
+		    align-items: center;
+		    flex-wrap: wrap;
+		    gap: 18px;
+		}
+		
+		.header-menu a,
+		.header-nav a {
+		    color: inherit;
+		    text-decoration: none;
+		    white-space: nowrap;
+		    font-size: 14px;
+		}
+		
+		.header-menu a:hover,
+		.header-nav a:hover {
+		    text-decoration: underline;
+		}
+		
+		.header-menu a.brand-link {
+		    font-weight: bold;
+		    font-size: 15px;
+		    margin-right: 8px;
+		}
 
-        .header-nav {
-            display: flex;
-            gap: 12px;
-        }
-
-        .header-nav a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        /* 메인 로고 영역 */
+        /* 메인 로고 영역 (공간만 확보) */
         .logo-area {
-            text-align: center;
+            min-height: 60px;
             margin: 24px 0;
-        }
-
-        .logo-area h1 {
-            margin: 0;
         }
 
         /* 본문 2단 레이아웃 */
@@ -81,6 +95,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            background-color: #f7f7f7;
+            color: #888;
+            font-size: 13px;
         }
 
         .profile-img-box img {
@@ -135,11 +152,9 @@
         }
 
         #monthlyPointChart {
-            min-height: 300px;
-            border: 1px dashed #ccc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: relative;
+            height: 300px;
+            padding: 8px;
         }
 
         /* 그래프 하단: 누적 포인트 + 현재 랭킹 2단 배치 */
@@ -191,6 +206,9 @@
             margin: 0;
             padding-left: 18px;
             font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
 
         .ranking-box {
@@ -204,13 +222,22 @@
         }
 
         .rank-item {
-            padding: 6px 8px;
+            padding: 8px 10px;
             font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .rank-item.my-rank {
             border: 2px solid #333;
             font-weight: bold;
+        }
+
+        .rank-empty {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
         }
 
         /* 하단 고지서 등록 버튼 */
@@ -220,40 +247,58 @@
         }
 
         #noticeBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
             height: 44px;
             padding: 0 24px;
             font-size: 16px;
             cursor: pointer;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div id="myPageWrap">
         <!-- 상단 헤더 (공통 fragment가 있으면 교체) -->
         <header id="header">
-            <div class="header-title">header</div>
-            <nav class="header-nav">
-                <a href="/member/logout">로그아웃</a>
-            </nav>
-        </header>
+		    <nav class="header-menu">
+		        <a href="/home" class="brand-link">메인페이지</a>
+		        <a href="/about">서비스 소개</a>
+		        <a href="/bill-analysis">고지서 AI 분석</a>
+		        <a href="/usage-stats">사용량·통계</a>
+		        <a href="/info-board/list">정보계시판</a>
+		        <a href="/ranking/list">랭킹</a>
+		        <a href="/challenge/list">챌린지</a>
+		        <a href="/board/list">커뮤니티</a>
+		    </nav>
+		
+		    <nav class="header-nav">
+		        <a th:if="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}" href="#">관리자페이지</a>
+		        <a href="/member/logout">로그아웃</a>
+		    </nav>
+		</header>
 
-        <!-- 메인 로고 -->
-        <div class="logo-area">
-            <h1>메인 로고</h1>
-        </div>
+        <!-- 메인 로고 공간 -->
+        <div class="logo-area"></div>
 
         <!-- 마이페이지 본문 -->
         <main class="mypage-layout">
             <!-- 왼쪽 사이드바 -->
             <aside id="mypageSidebar">
-                <div class="profile-box">
-                    <div class="profile-img-box">
-                        <img id="sidebarProfile" src="" alt="프로필 사진">
+                <div class="profile-box" th:if="${session.loginUser != null}">
+                    <div class="profile-img-box" th:with="prof=${session.loginUser.profile}">
+                        <img id="sidebarProfile"
+                             th:if="${!#strings.isEmpty(prof)}"
+                             th:src="${#strings.startsWith(prof, 'http') ? prof : '/profile-img/' + prof}"
+                             alt="프로필 사진">
+                        <span th:if="${#strings.isEmpty(prof)}">프로필 없음</span>
                     </div>
                     <div class="profile-info">
-                        <div id="sidebarId">아이디</div>
-                        <div id="sidebarNickname">닉네임</div>
-                        <div id="sidebarRank">랭킹 000위</div>
+                        <div id="sidebarId" th:text="${session.loginUser.memberId}">아이디</div>
+                        <div id="sidebarNickname" th:text="${session.loginUser.nickname}">닉네임</div>
+                        <div id="sidebarRank">랭킹 조회 중...</div>
                     </div>
                 </div>
 
@@ -261,7 +306,7 @@
                     <a href="/member/info">내 정보 조회/수정</a>
                     <a href="/member/point">포인트 적립 내역 조회</a>
                     <a href="/member/community">나의 커뮤니티 활동</a>
-                    <a href="/member/withdraw">회원 탈퇴</a>
+                    <a th:unless="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}" href="/member/withdraw">회원 탈퇴</a>
                 </nav>
             </aside>
 
@@ -270,7 +315,9 @@
                 <!-- 상단: 월 별 획득 포인트 막대그래프 -->
                 <div class="chart-box">
                     <h2>월 별 획득 포인트 막대그래프</h2>
-                    <div id="monthlyPointChart">그래프 영역</div>
+                    <div id="monthlyPointChart">
+                        <canvas id="monthlyPointCanvas"></canvas>
+                    </div>
                 </div>
 
                 <!-- 하단: 누적 포인트 + 현재 랭킹 -->
@@ -278,11 +325,11 @@
                     <div class="widget-group">
                         <h2>누적 포인트</h2>
                         <div class="point-box">
-                            <div id="totalPoint">0000pt</div>
+                            <div id="totalPoint">0pt</div>
                             <div class="recent-points">
-                                <h3>최근 포인트 획득 5건</h3>
+                                <h3>최근 포인트 획득</h3>
                                 <ul id="recentPointList">
-                                    <li>최근 내역 없음</li>
+                                    <li>불러오는 중...</li>
                                 </ul>
                             </div>
                         </div>
@@ -291,21 +338,158 @@
                     <div class="widget-group">
                         <h2>현재 랭킹</h2>
                         <div class="ranking-box" id="rankingList">
-                            <div class="rank-item">000님 99등 000pt</div>
-                            <div class="rank-item my-rank">000님 100등 000pt</div>
-                            <div class="rank-item">000님 101등 000pt</div>
+                            <div class="rank-empty">랭킹을 불러오는 중...</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 고지서 등록 버튼 -->
                 <div class="notice-area">
-                    <button type="button" id="noticeBtn" onclick="location.href='/bill/ai'">
+                    <button type="button" id="noticeBtn" onclick="location.href='/bill-analysis'">
                         이번 달 고지서 등록하기!!
                     </button>
                 </div>
             </section>
         </main>
     </div>
+
+    <script>
+        const sidebarRankEl = document.getElementById("sidebarRank");
+        const totalPointEl = document.getElementById("totalPoint");
+        const recentPointListEl = document.getElementById("recentPointList");
+        const rankingListEl = document.getElementById("rankingList");
+        const monthlyPointChartBox = document.getElementById("monthlyPointChart");
+        const monthlyPointCanvas = document.getElementById("monthlyPointCanvas");
+
+        let monthlyChartInstance = null;
+
+        function renderMonthlyChart(monthlyPoints) {
+            if (typeof Chart === "undefined") {
+                monthlyPointChartBox.textContent = "차트 라이브러리를 불러오지 못했습니다.";
+                return;
+            }
+
+            if (monthlyChartInstance) {
+                monthlyChartInstance.destroy();
+            }
+
+            const labels = (monthlyPoints || []).map((item) => {
+                const parts = String(item.yearMonth || "").split("-");
+                return parts.length === 2 ? `${parts[0].slice(2)}.${parts[1]}` : item.yearMonth;
+            });
+            const values = (monthlyPoints || []).map((item) => Number(item.totalPoint || 0));
+
+            monthlyChartInstance = new Chart(monthlyPointCanvas, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "월별 획득 포인트",
+                            data: values,
+                            backgroundColor: "#4b8b6f",
+                            borderRadius: 4,
+                            maxBarThickness: 36
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${Number(ctx.raw || 0).toLocaleString()}pt`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (value) => `${Number(value).toLocaleString()}pt`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderRecentPoints(recentPoints) {
+            recentPointListEl.innerHTML = "";
+
+            if (!recentPoints || recentPoints.length === 0) {
+                const li = document.createElement("li");
+                li.textContent = "최근 내역 없음";
+                recentPointListEl.appendChild(li);
+                return;
+            }
+
+            recentPoints.forEach((item) => {
+                const li = document.createElement("li");
+                const dateText = item.pointDate || "-";
+                const reasonText = item.pointReason || "-";
+                const pointText = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
+                li.textContent = `[${dateText}] ${reasonText} (+${pointText})`;
+                recentPointListEl.appendChild(li);
+            });
+        }
+
+        function renderRanking(myRank, aroundRanking) {
+            sidebarRankEl.textContent = myRank != null ? `랭킹 ${myRank}위` : "랭킹 집계 제외";
+            rankingListEl.innerHTML = "";
+
+            if (!aroundRanking || aroundRanking.length === 0) {
+                const emptyDiv = document.createElement("div");
+                emptyDiv.className = "rank-empty";
+                emptyDiv.textContent = "현재 랭킹 집계 대상이 아닙니다.";
+                rankingListEl.appendChild(emptyDiv);
+                return;
+            }
+
+            aroundRanking.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = item.isMe ? "rank-item my-rank" : "rank-item";
+
+                const leftSpan = document.createElement("span");
+                leftSpan.textContent = `${item.ranking}등 ${item.nickname || "-"}님`;
+
+                const rightSpan = document.createElement("span");
+                rightSpan.textContent = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
+
+                div.append(leftSpan, rightSpan);
+                rankingListEl.appendChild(div);
+            });
+        }
+
+        async function loadMyPageDashboard() {
+            try {
+                const res = await fetch("/rest/member/myPage");
+
+                if (res.status === 401) {
+                    alert("로그인이 필요합니다.");
+                    location.href = "/member/logIn";
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || "마이페이지 정보를 불러오지 못했습니다.");
+                    return;
+                }
+
+                totalPointEl.textContent = `${Number(data.totalPoint || 0).toLocaleString()}pt`;
+                renderMonthlyChart(data.monthlyPoints);
+                renderRecentPoints(data.recentPoints);
+                renderRanking(data.myRank, data.aroundRanking);
+            } catch (err) {
+                console.error(err);
+                alert("서버 통신 중 오류가 발생했습니다.");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadMyPageDashboard);
+    </script>
 </body>
 </html>

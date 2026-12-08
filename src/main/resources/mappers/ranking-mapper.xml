@@ -44,4 +44,5 @@
 		)
 		FROM POINT_HISTORY
 	</select>
+	
 </mapper>
