@@ -82,12 +82,12 @@
         </form>
 
         <div id="socialLogin">
-            <button type="button" id="kakaoLoginBtn">카카오 로그인</button>
+            <button type="button" id="kakaoLoginBtn" onclick='location.href="/member/kakaoAuth"'>카카오 로그인</button>
         </div>
 
         <div id="loginLinks">
             <a id="enrollLink" href="/member/enroll">회원가입</a>
-            <a id="findIdPwLink" href="/member/findIDPW">아이디 / 비밀번호 찾기</a>
+            <a id="findIdPwLink" href="/member/findIdPwd">아이디 / 비밀번호 찾기</a>
         </div>
     </main>
 
@@ -108,7 +108,9 @@
             .then(res => res.text())
             .then(data => {
                 if (data.trim() === 'success') {
-                    location.href = '/';
+                	const ref = document.referrer;
+                    const isInternal = ref && ref.startsWith(location.origin) && !ref.includes('/member/logIn') && !ref.includes('/auth/') && !ref.includes('/member/findIdPwd');
+                    location.href = isInternal ? ref : '/home';
                 } else {
                     pwd.value = '';
                     pwd.focus();

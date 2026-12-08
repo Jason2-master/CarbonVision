@@ -11,5 +11,5 @@ import kh.carbonvision.ranking.model.Ranking;
 public interface RankingMapper {
 
     ArrayList<Ranking> selectRankingList(@Param("period") String period);
-
+    long selectTotalIssuedPoint();
 }

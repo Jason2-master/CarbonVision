@@ -83,17 +83,16 @@
         }
         
         #profilePreviewBox {
-    display: none;
-    margin-top: 6px;
-}
+    		margin-top: 6px;
+		}
 
-#profilePreview {
-    width: 96px;
-    height: 96px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 1px solid #ccc;
-}
+		#profilePreview {
+		    width: 96px;
+		    height: 96px;
+		    object-fit: cover;
+		    border-radius: 50%;
+		    border: 1px solid #ccc;
+		}
     </style>
 </head>
 <body>
@@ -121,7 +120,7 @@
 
             <div class="field">
                 <label for="name">이름</label>
-                <input type="text" id="name" name="name" maxlength="20"  required>
+                <input type="text" id="name" name="name" maxlength="20">
             </div>
 
             <div class="field">
@@ -142,14 +141,14 @@
                         <option value="kakao.com">kakao.com</option>
                         <option value="direct">직접 입력</option>
                     </select>
-                    <button type="button" id="sendEmailBtn">인증번호</button>
+                    <button type="button" id="sendEmailBtn">본인인증</button>
                 </div>
                 <input type="text" id="emailDomainDirect" placeholder="도메인 직접 입력" style="display: none;">
                 <span id="emailMsg"></span>
 
                 <div class="input-row" id="emailVerifyBox" style="display: none;">
                     <input type="text" id="verifyNum" placeholder="인증번호 입력" maxlength="6">
-                    <button type="button" id="verifyBtn">인증 확인</button>
+                    <button type="button" id="verifyBtn">인증확인</button>
                 </div>
                 <span id="verifyMsg"></span>
             </div>
@@ -159,7 +158,7 @@
                 <input type="text" id="phone" name="phone"
                        placeholder="'-' 없이 숫자만 입력 (예: 01012345678)"
                        maxlength="11"
-                       required>
+                       >
                 <span id="phoneMsg"></span>
             </div>
 
@@ -167,7 +166,7 @@
 			    <label for="profile">프로필 사진</label>
 			    <input type="file" id="profile" name="profile" accept="image/*">
 			    <div id="profilePreviewBox">
-			        <img id="profilePreview" src="" alt="프로필 미리보기">
+			        <img id="profilePreview" src="/profile-img/common_img.png" alt="프로필 미리보기">
 			    </div>
 			</div>
 			
@@ -177,7 +176,7 @@
 			
             <div class="btn-group">
                 <button type="button" id="enrollBtn">가입하기</button>
-                <button type="button" id="cancelBtn" onclick="location.href='/'">취소</button>
+                <button type="button" id="cancelBtn" onclick="location.href='/home'">취소</button>
             </div>
         </form>
         
@@ -291,18 +290,21 @@
 					body: new URLSearchParams({email:fullEmail})
 				})
 				.then(res => res.text())
-				.then(data => {
+				.then(result => {
 
-					if(data === "1"){
+					if(result === "1"){
 						msg.innerText = '사용중인 이메일 입니다.';
 						msg.style.color = 'red';
 						verifyBox.style.display = 'none';
-					}else{
+					}else if(result === "sent"){
 						msg.innerText = '인증번호를 발송했습니다. 이메일을 확인해 주세요';
 						msg.style.color = 'black';
 						
 						verifyBox.style.display = 'flex';
 						verifyNum.focus();
+					}else if(result === "mailSendFail"){
+						msg.innerText = '메일발송에 실패하였습니다. 잠시 후 다시 시도해주세요';
+						msg.style.color = 'red';
 					}
 					
 				})
@@ -335,8 +337,8 @@
 					})
 			    })
 			    .then(res => res.text())
-			    .then(data => {
-			    	const status = data.trim();
+			    .then(result => {
+			    	const status = result.trim();
 
 			        if (status === 'matched') {
 			            isEmailVerified = true;
@@ -369,19 +371,17 @@
     		
     		profile.addEventListener('change', (e) => {
     		    const file = e.target.files && e.target.files[0];
-
+    		    if(!file) return;
     		    const reader = new FileReader();
     		    reader.onload = (e) => {
     		        profilePreview.src = e.target.result;
-    		        profilePreviewBox.style.display = 'block';
     		    };
     		    reader.readAsDataURL(file);
     		});
     		
     		profile.addEventListener('cancel', () => {
     		    profile.value = '';
-    		    profilePreview.src = '';
-    		    profilePreviewBox.style.display = 'none';
+    		    profilePreview.src = '/profile-img/common_img.png';
     		});
     		
     		
@@ -396,6 +396,8 @@
     			})
     		
     		enrollBtn.addEventListener('click', () => {
+    			
+    			
 				if(!isIdValid){
 					memberId.focus();
 					return;
@@ -434,11 +436,33 @@
     			formData.append('nickname',nickname.value.trim());
     			formData.append('email',fullEmail);
     			formData.append('phone',phone.value.trim());
-    			if(profile.files.length > 0)formData.append('profile',profile.files[0]);
-    			
+    			formData.append('joinPath','LOCAL')
+    			if(profile.files.length > 0)formData.append('originProfile',profile.files[0]);
     			for(const agree of agreeItems){
-					
+					formData.append(agree.id,agree.checked ? 'Y' : 'N');
     			}
+    			
+    			enrollBtn.disabled = true;
+    			
+    			fetch('/rest/member/enroll',{
+					method:'post',
+					body: formData
+    			})
+    			.then(res => res.text())
+    			.then(result =>{
+					if(result === 'success'){
+						location.href = '/home';
+					}else{
+						enrollBtn.disabled = false;
+						alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+					}
+    			})
+    			.catch(err => {
+    				console.log(err)
+    				enrollBtn.disabled = false;
+    				alert("회원가입에 실패했습니다. 다시 시도해 주세요.")
+    			})
+    			
     		});
     	
     	
@@ -462,7 +486,7 @@
 			fetch(`/rest/member/checkDuplicate?column=${column}&value=${encodeURIComponent(obj.value.trim())}`)
 			.then(res=> res.json())
 			.then(data => {
-				if(data == 1){
+				if(data > 0){
 					resultSpan.innerText = '이미 사용 중입니다.';
 					resultSpan.style.color = 'red';
 					setValidState(false);
@@ -515,9 +539,11 @@
 		}
    		
    		const resetEmailVerification = () => {
+   			const msg = document.getElementById('emailMsg');
    			isEmailVerified = false;
    		    verifyNum.value = '';
    		    verifyNum.disabled = false;
+   		 	msg.innerText = '본인인증 버튼을 눌러 인증해 주세요'
    		    if (verifyBtn) verifyBtn.disabled = false;
    		    if (verifyMsg) verifyMsg.innerText = '';
    		}

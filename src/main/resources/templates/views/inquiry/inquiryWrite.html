@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonVision - 문의하기</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+    background: #f6faf7;
+    color: #333;
+}
+
+/* 상단 네비게이션 */
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 20px;
+    color: #218653;
+    text-decoration: none;
+}
+.logo span {
+    background: #218653;
+    color: white;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    font-size: 14px;
+}
+nav a:hover {
+    color: #218653;
+}
+.login-btn {
+    background: #218653;
+    color: white !important;
+    padding: 8px 18px;
+    border-radius: 20px;
+}
+
+/* 상단 배너 */
+.hero {
+    background: linear-gradient(135deg, #e2f3e7, #f3faf5);
+    text-align: center;
+    padding: 65px 20px;
+}
+.hero .label {
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    color: #218653;
+    margin-bottom: 15px;
+}
+.hero h1 {
+    font-size: 36px;
+    color: #205b3b;
+    margin-bottom: 15px;
+}
+.hero p {
+    font-size: 15px;
+    color: #777;
+}
+
+/* 문의 작성 영역 */
+.container {
+    max-width: 900px;
+    margin: 40px auto 70px;
+    padding: 0 20px;
+}
+.write-box {
+    background: white;
+    border: 1px solid #e5eee8;
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+.section-header {
+    padding-bottom: 22px;
+    border-bottom: 2px solid #218653;
+    margin-bottom: 25px;
+}
+.section-header h2 {
+    font-size: 24px;
+    color: #205b3b;
+    margin-bottom: 10px;
+}
+.section-header p {
+    font-size: 14px;
+    color: #888;
+}
+
+/* 문의 안내 */
+.guide-box {
+    background: #f1f8f3;
+    border: 1px solid #e2eee5;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 30px;
+}
+.guide-box h3 {
+    font-size: 15px;
+    color: #218653;
+    margin-bottom: 12px;
+}
+.guide-box p {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.9;
+}
+.guide-box a {
+    color: #218653;
+    font-weight: bold;
+    text-decoration: none;
+}
+.guide-box a:hover {
+    text-decoration: underline;
+}
+
+/* 입력 폼 */
+.form-group {
+    margin-bottom: 25px;
+}
+.form-group label {
+    display: block;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 12px;
+}
+.required {
+    color: #d9534f;
+}
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #333;
+    background: #fcfefc;
+    outline: none;
+    transition: 0.2s;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #218653;
+    box-shadow: 0 0 0 3px rgba(33, 134, 83, 0.08);
+}
+.form-group textarea {
+    min-height: 280px;
+    resize: vertical;
+    line-height: 1.8;
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #aaa;
+}
+.char-count {
+    text-align: right;
+    font-size: 12px;
+    color: #999;
+    margin-top: 8px;
+}
+.char-count span {
+    color: #218653;
+    font-weight: bold;
+}
+
+/* 하단 버튼 */
+.button-area {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    border-top: 1px solid #edf1ee;
+    padding-top: 28px;
+    margin-top: 30px;
+}
+.btn {
+    display: inline-block;
+    min-width: 120px;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.cancel-btn {
+    background: white;
+    color: #666;
+    border: 1px solid #dce5df;
+}
+.cancel-btn:hover {
+    background: #f1f5f2;
+}
+.submit-btn {
+    background: #218653;
+    color: white;
+    border: 1px solid #218653;
+}
+.submit-btn:hover {
+    background: #176b40;
+}
+
+/* 처리 결과 메시지 */
+.message {
+    background: #fff3dc;
+    color: #a16b13;
+    border: 1px solid #f0dfbb;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* 하단 영역 */
+footer {
+    background: white;
+    border-top: 1px solid #e5eee8;
+    padding: 30px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #999;
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+    header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    nav {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .hero h1 {
+        font-size: 28px;
+    }
+    .write-box {
+        padding: 22px;
+    }
+    .btn {
+        min-width: 100px;
+    }
+}
+</style>
+</head>
+<body>
+    <header>
+        <a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
+        <nav>
+            <a th:href="@{/about}">서비스 소개</a>
+            <a th:href="@{/guide}">이용 안내</a>
+            <a th:href="@{/ranking/list}">랭킹</a>
+            <a th:href="@{/challenge/list}">챌린지 참여하기</a>
+            <a th:href="@{/notice/list}">공지사항</a>
+            <a th:href="@{/faq}">FAQ</a>
+            <a th:href="@{/support}" style="color: #218653; font-weight: bold;">고객센터</a>
+            <a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
+            <a th:if="${session.loginUser != null}" th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
+            <a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #d9534f !important;">로그아웃</a>
+        </nav>
+    </header>
+    <section class="hero">
+        <div class="label">CUSTOMER SUPPORT</div>
+        <h1>1:1 문의하기</h1>
+        <p>궁금한 사항을 남겨주시면 관리자가 답변해 드립니다.</p>
+    </section>
+    <main class="container">
+        <div class="message" th:if="${message != null}" th:text="${message}"></div>
+        <section class="write-box">
+            <div class="section-header">
+                <h2>문의 작성</h2>
+                <p>문의 내용을 자세하게 작성해 주세요.</p>
+            </div>
+            <div class="guide-box">
+                <h3>💡 문의 전 확인해 주세요.</h3>
+                <p>• <a th:href="@{/faq}">자주 묻는 질문(FAQ)</a>에서 먼저 답변을 확인해 보세요.</p>
+                <p>• 문의 내용은 작성자 본인과 관리자만 확인할 수 있습니다.</p>
+                <p>• 비밀번호, 주민등록번호 등 민감한 개인정보는 입력하지 마세요.</p>
+                <p>• 관리자 답변은 고객센터의 나의 문의 내역에서 확인할 수 있습니다.</p>
+            </div>
+            <form id="inquiryForm" th:action="@{/support/insert}" method="post">
+            	<input type="hidden" name="supportCsrfToken" th:value="${supportCsrfToken}">
+                <div class="form-group">
+                    <label for="title">문의 제목 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" maxlength="300" placeholder="문의 제목을 입력해 주세요." required>
+                    <div class="char-count"><span id="titleCount">0</span> / 300 BYTE</div>
+                </div>
+                <div class="form-group">
+                    <label for="content">문의 내용 <span class="required">*</span></label>
+                    <textarea id="content" name="content" maxlength="4000" placeholder="문의하실 내용을 자세하게 작성해 주세요." required></textarea>
+                    <div class="char-count"><span id="contentCount">0</span> / 4,000 BYTE</div>
+                </div>
+                <div class="button-area">
+                    <a th:href="@{/support}" class="btn cancel-btn">취소</a>
+                    <button type="submit" class="btn submit-btn">문의 등록</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <footer>
+        &copy; CarbonVision. All rights reserved.
+    </footer>
+  <script>
+    const title = document.getElementById('title');
+    const content = document.getElementById('content');
+    const titleCount = document.getElementById('titleCount');
+    const contentCount = document.getElementById('contentCount');
+    const inquiryForm = document.getElementById('inquiryForm');
+    function getByteLength(value) {
+        return new TextEncoder().encode(value).length;
+    }
+    function updateCount() {
+        const titleBytes = getByteLength(title.value);
+        const contentBytes = getByteLength(content.value.replace(/\r\n|\r|\n/g, '\r\n'));
+
+        titleCount.textContent = titleBytes.toLocaleString();
+        contentCount.textContent = contentBytes.toLocaleString();
+
+        titleCount.style.color = titleBytes > 300 ? '#d9534f' : '#777';
+        contentCount.style.color = contentBytes > 4000 ? '#d9534f' : '#777';
+    }
+    title.addEventListener('input', updateCount);
+    content.addEventListener('input', updateCount);
+    updateCount();
+    inquiryForm.addEventListener('submit', function(e) {
+        if (title.value.trim() === '') {
+            e.preventDefault();
+            alert('문의 제목을 입력해 주세요.');
+            title.focus();
+            return;
+        }
+        if (getByteLength(title.value) > 300) {
+            e.preventDefault();
+            alert('문의 제목은 최대 300 BYTE까지 입력할 수 있습니다.');
+            title.focus();
+            return;
+        }
+        if (content.value.trim() === '') {
+            e.preventDefault();
+            alert('문의 내용을 입력해 주세요.');
+            content.focus();
+            return;
+        }
+        if (getByteLength(content.value.replace(/\r\n|\r|\n/g, '\r\n')) > 4000) {
+            e.preventDefault();
+            alert('문의 내용은 최대 4,000 BYTE까지 입력할 수 있습니다.');
+            content.focus();
+            return;
+        }
+        if (!confirm('문의를 등록하시겠습니까?')) {
+            e.preventDefault();
+        }
+    });
+</script>
+</body>
+</html>

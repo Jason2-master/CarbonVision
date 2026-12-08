@@ -259,15 +259,21 @@ nav a:hover {
 	justify-content: space-between;
 }
 
-/* 잎사귀 장식 */
+/* 커뮤니티 이미지 장식 */
 .service-intro-card::after {
-	content: "🌿";
+	content: "";
 	position: absolute;
-	right: 20px;
-	top: 35px;
-	font-size: 105px;
-	opacity: 0.22;
-	transform: rotate(-20deg);
+	right: 15px;
+	bottom: 20px;
+	width: 240px;
+	height: 240px;
+	background-image: url('/images/group.jpg');
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	mix-blend-mode: multiply;
+	opacity: 0.9;
+	pointer-events: none;
 }
 
 /* 왼쪽 카드 제목 */
@@ -418,9 +424,321 @@ footer {
 }
 
 @media ( max-width : 900px) {
-	.grid-2, .grid-weather-chart, .grid-ranking-challenge, .grid-3, .summary-bar {
+	.grid-2, .grid-weather-chart, .grid-ranking-challenge, .grid-3,
+		.summary-bar {
 		grid-template-columns: 1fr;
 	}
+}
+/* 탄소 절감 그래프 영역 */
+.carbon-chart-card {
+	min-width: 0;
+}
+.carbon-chart-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+.carbon-chart-header h3 {
+	color: #218653;
+	font-size: 15px;
+}
+.carbon-period-buttons {
+	display: flex;
+	gap: 5px;
+}
+.carbon-period-buttons button {
+	border: 1px solid #dceee2;
+	background: #f5faf6;
+	color: #66816f;
+	padding: 5px 10px;
+	border-radius: 8px;
+	font-size: 11px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+.carbon-period-buttons button:hover {
+	background: #e2f3e7;
+}
+.carbon-period-buttons button.active {
+	background: #218653;
+	color: white;
+	border-color: #218653;
+}
+.carbon-chart-description {
+	color: #777;
+	font-size: 12px;
+	margin-bottom: 12px;
+}
+.carbon-chart-total {
+	color: #218653;
+	font-size: 26px;
+	font-weight: bold;
+	margin-bottom: 12px;
+}
+.carbon-chart-total small {
+	font-size: 12px;
+	font-weight: normal;
+	color: #777;
+}
+.carbon-chart-area {
+	position: relative;
+	width: 100%;
+	height: 160px;
+}
+.carbon-chart-message {
+	color: #999;
+	font-size: 11px;
+	text-align: center;
+	margin-top: 8px;
+}
+.energy-news-card {
+	margin-bottom: 30px;
+}
+.energy-news-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+}
+.energy-news-header h3 {
+	color: #218653;
+	font-size: 16px;
+}
+.energy-news-header span {
+	color: #777;
+	font-size: 12px;
+}
+.energy-news-description {
+	color: #777;
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+.energy-news-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+.energy-news-item {
+	background: #fcfdfc;
+	border: 1px solid #e5eee8;
+	border-radius: 12px;
+	overflow: hidden;
+	transition: all 0.2s ease;
+}
+.energy-news-item:hover {
+	transform: translateY(-4px);
+	border-color: #b8dcc4;
+	box-shadow: 0 5px 15px rgba(33, 134, 83, 0.1);
+}
+.energy-news-item img {
+	display: block;
+	width: 100%;
+	height: 150px;
+	object-fit: cover;
+	background: #e2f3e7;
+}
+.energy-news-content {
+	padding: 15px;
+}
+.energy-news-category {
+	display: inline-block;
+	background: #e2f3e7;
+	color: #218653;
+	padding: 4px 9px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: bold;
+	margin-bottom: 10px;
+}
+.energy-news-content h4 {
+	font-size: 14px;
+	color: #333;
+	line-height: 1.5;
+	margin-bottom: 8px;
+}
+.energy-news-content p {
+	font-size: 12px;
+	color: #777;
+	line-height: 1.6;
+}
+@media ( max-width : 900px) {
+	.energy-news-grid {
+		grid-template-columns: 1fr;
+	}
+}
+/* ECO CHALLENGE 슬라이드 */
+.eco-slider {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.eco-slides {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+.eco-slide {
+	display: none;
+	background: #fcfdfc;
+	padding: 15px;
+	min-height: 100px;
+	border-radius: 12px;
+	border: 1px solid #edf5f0;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+.eco-slide.active {
+	display: flex;
+}
+.eco-point {
+	display: inline-block;
+	background: #eaf6ee;
+	color: #218653;
+	padding: 3px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: bold;
+}
+.eco-info h4 {
+	font-size: 14px;
+	margin-top: 6px;
+	color: #333;
+}
+.eco-info p {
+	font-size: 11px;
+	color: #777;
+	margin-top: 4px;
+}
+.eco-join-btn {
+	background: #218653;
+	color: white;
+	padding: 8px 14px;
+	border-radius: 15px;
+	text-decoration: none;
+	font-size: 12px;
+	font-weight: bold;
+	white-space: nowrap;
+	transition: background 0.2s;
+}
+.eco-join-btn:hover {
+	background: #17683f;
+}
+/* 좌우 화살표 */
+.eco-arrow {
+	width: 26px;
+	height: 32px;
+	flex-shrink: 0;
+	border: none;
+	border-radius: 8px;
+	background: #eaf6ee;
+	color: #218653;
+	font-size: 14px;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.eco-arrow:hover {
+	background: #d1ebda;
+}
+/* 하단 슬라이드 위치 표시 */
+.eco-dots {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 12px;
+}
+.eco-dot {
+	width: 7px;
+	height: 7px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: #d5dfd8;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.eco-dot.active {
+	background: #218653;
+}
+/* 메인페이지 커뮤니티 게시글 영역 */
+.community-card {
+	min-width: 0;
+	gap: 12px;
+}
+/* 기존 커뮤니티 이미지 제거 */
+.community-card::after {
+	content: none;
+}
+/* 커뮤니티 제목 */
+.community-header h3 {
+	margin: 0 0 8px;
+	font-size: 21px;
+}
+/* 커뮤니티 설명 */
+.community-header p {
+	max-width: 100%;
+}
+/* 게시글 목록 */
+.community-post-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+/* 개별 게시글 카드 */
+.community-post {
+	display: block;
+	min-width: 0;
+	padding: 10px 14px;
+	background: rgba(255, 255, 255, 0.85);
+	border: 1px solid #dceee2;
+	border-radius: 10px;
+	text-decoration: none;
+	color: inherit;
+	transition: all 0.2s ease;
+}
+/* 마우스를 올렸을 때 */
+.community-post:hover {
+	background: #ffffff;
+	border-color: #218653;
+}
+/* 게시글 제목 및 말줄임표 */
+.community-post-title {
+	font-size: 13px;
+	font-weight: bold;
+	color: #333;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-bottom: 5px;
+}
+/* 작성자 및 작성일 */
+.community-post-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	font-size: 11px;
+	color: #777;
+}
+.community-post-meta span:first-child {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.community-post-meta span:last-child {
+	flex-shrink: 0;
+}
+/* 등록된 게시글이 없을 때 */
+.community-empty {
+	padding: 30px 10px;
+	text-align: center;
+	font-size: 13px;
+	color: #777;
 }
 </style>
 </head>
@@ -431,8 +749,18 @@ footer {
 		<nav>
 			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
 			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-			<a th:href="@{/board/list}">공지사항</a> <a th:href="@{/inquiry}">주요 문의</a>
-			<a th:href="@{/support}">고객센터</a> <a th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
+			<a th:href="@{/notice/list}">공지사항</a> 
+				<a th:href="@{/faq}">FAQ</a> 
+				<a th:href="@{/support}">고객센터</a>
+			<!-- 비로그인 상태일 때: 로그인 버튼 -->
+			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
+				class="login-btn">로그인 &gt;</a>
+			<!-- 로그인 상태일 때: 마이페이지 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
+				class="login-btn">마이페이지</a>
+			<!-- 로그인 상태일 때: 환영 문구 및 로그아웃 버튼 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
+				class="login-btn" style="background: #d9534f !important;">로그아웃</a>
 		</nav>
 	</header>
 	<!-- 히어로 영역 -->
@@ -452,24 +780,28 @@ footer {
 			<div class="summary-item">
 				<div class="label">🌱 전체 회원 수</div>
 				<div class="num">
-					<span th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
+					<span
+						th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
 				</div>
 			</div>
-			<!-- 누적 탄소 절감량 -->
 			<div class="summary-item">
 				<div class="label">⚡ 누적 탄소 절감량</div>
-				<div class="num">567만 톤</div>
+				<div class="num">
+					<span id="totalCarbonSaved">-</span> <span style="font-size: 11px;">kgCO₂eq</span>
+				</div>
 			</div>
-			<!-- 비로그인: 누적 지급 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser == null}">
 				<div class="label">🎁 누적 지급 포인트</div>
-				<div class="num">12,345P</div>
+				<div class="num">
+					<span
+						th:text="${#numbers.formatInteger(totalIssuedPoint, 1, 'COMMA')}">0</span>P
+				</div>
 			</div>
-			<!-- 로그인: 내 보유 포인트 -->
 			<div class="summary-item" th:if="${session.loginUser != null}">
 				<div class="label">🎁 내 보유 포인트</div>
 				<div class="num">
-					<span th:text="${session.loginUser.point}">0</span>P
+					<span
+						th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span>P
 				</div>
 			</div>
 		</div>
@@ -483,50 +815,76 @@ footer {
 		</div>
 		<!-- 서비스 소개 영역 -->
 		<div class="service-intro-layout">
-			<!-- 왼쪽: 서비스 소개 카드 -->
-			<div class="service-intro-card">
-				<div>
-					<span style="font-size: 30px;">🌱</span>
-					<h3>CarbonVision 서비스 소개</h3>
-					<p>탄소중립을 위한 다양한 서비스를 한눈에 확인하고, 더 나은 환경을 함께 만들어보세요.</p>
+			<!-- 왼쪽: 커뮤니티 게시글 카드 -->
+			<div class="service-intro-card community-card">
+				<div class="community-header">
+					<h3>👥 CarbonVision 커뮤니티</h3>
+					<p>회원들과 함께 친환경 이야기를 나눠보세요.</p>
 				</div>
-				<a th:href="@{/about}" class="intro-link"> 자세히 보기 → </a>
+				<!-- 실제 커뮤니티 게시글 3개 -->
+				<div class="community-post-list">
+					<a th:each="board : ${communityList}"
+						th:href="@{/board/detail(boardNo=${board.boardNo})}"
+						class="community-post">
+						<div class="community-post-title" th:text="${board.boardTitle}">
+							게시글 제목</div>
+						<div class="community-post-meta">
+							<span th:text="${board.writerNickname}">작성자</span> <span
+								th:text="${board.createdAt != null ? #dates.format(board.createdAt, 'yyyy-MM-dd') : '-'}">
+								작성일 </span>
+						</div>
+					</a>
+					<div th:if="${#lists.isEmpty(communityList)}"
+						class="community-empty">아직 등록된 게시글이 없습니다.</div>
+				</div>
+				<a th:href="@{/board/list}" class="intro-link"> 커뮤니티 바로가기 → </a>
 			</div>
 			<!-- 오른쪽: 핵심 기능 안내 -->
 			<div class="card service-feature-card">
 				<h3>핵심 기능 안내</h3>
 				<div class="service-mini-grid">
-					<a th:href="@{/about}" class="service-mini">
-						<div><h4>서비스 소개</h4><p>한눈에 확인</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/guide}" class="service-mini">
-						<div><h4>이용 안내</h4><p>이용 방법 확인</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/board/list}" class="service-mini">
-						<div><h4>공지사항</h4><p>최신 소식 확인</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/usage-stats}" class="service-mini">
-						<div><h4>사용량 통계</h4><p>전기·수도·가스 사용량 확인</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/search}" class="service-mini">
-						<div><h4>카테고리 검색</h4><p>원하는 정보 검색</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a th:href="@{/faq}" class="service-mini">
-						<div><h4>자주하는 질문</h4><p>궁금증 해결</p></div> 
-						<span>&rarr;</span>
-					</a>
-					<a href="#" class="service-mini">
-						<div><h4>묻고 답하기</h4><p>질문하고 답변 확인</p></div>
-						<span>&rarr;</span>
-					</a>
-					<a href="#" class="service-mini">
-						<div><h4>에너지 절약 뉴스</h4><p>친환경 관련 기사 확인</p></div> 
-						<span>&rarr;</span>
+					<a th:href="@{/bill-analysis}"
+						class="service-mini service-highlight">
+						<div>
+							<h4>고지서 AI 분석</h4>
+							<p>AI 기반 에너지 고지서 분석</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/usage-stats}" class="service-mini">
+						<div>
+							<h4>사용량 통계</h4>
+							<p>전기·수도·가스 사용량 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/about}" class="service-mini">
+						<div>
+							<h4>서비스 소개</h4>
+							<p>한눈에 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/guide}" class="service-mini">
+						<div>
+							<h4>이용 안내</h4>
+							<p>이용 방법 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/info-board/list}"
+						class="service-mini service-highlight">
+						<div>
+							<h4>정보게시판</h4>
+							<p>친환경 정보 및 소식 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/notice/list}" class="service-mini">
+						<div>
+							<h4>공지사항</h4>
+							<p>최신 소식 확인</p>
+						</div> <span>&rarr;</span>
+					</a> <a th:href="@{/faq}" class="service-mini">
+						<div>
+							<h4>자주하는 질문</h4>
+							<p>궁금증 해결</p>
+						</div> <span>&rarr;</span>
+					</a> <a href="#" class="service-mini">
+						<div>
+							<h4>묻고 답하기</h4>
+							<p>질문하고 답변 확인</p>
+						</div> <span>&rarr;</span>
 					</a>
 				</div>
 			</div>
@@ -535,114 +893,407 @@ footer {
 		<div class="grid-weather-chart">
 			<div class="card weather-card">
 				<h3 style="color: #218653; font-size: 15px;">☀️ 오늘의 날씨</h3>
-				<p style="color: #777; font-size: 12px; margin-top: 3px;">📍 서울특별시</p>
-				<div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+				<p style="color: #777; font-size: 12px; margin-top: 3px;">📍
+					서울특별시</p>
+				<div
+					style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
 					<div style="font-size: 34px; font-weight: bold; color: #218653;">26°C</div>
 					<div style="font-size: 30px;">⛅</div>
 				</div>
 				<p style="font-size: 12px; color: #555;">최저 18° | 최고 27°</p>
-				<div style="margin-top: 15px; background: white; padding: 10px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
+				<div
+					style="margin-top: 15px; background: white; padding: 10px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
 					🌱 오늘도 탄소 중립을 위해 함께해요!</div>
 			</div>
-			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">📊 탄소 절감 현황</h3>
-					<div style="font-size: 11px; color: #218653; background: #eaf6ee; padding: 3px 8px; border-radius: 10px; font-weight: bold;">최근 1개월</div>
+			<div class="card carbon-chart-card">
+				<div class="carbon-chart-header">
+					<h3>📊 탄소 절감 현황</h3>
+					<div class="carbon-period-buttons">
+						<button type="button" data-months="1">1개월</button>
+						<button type="button" data-months="3">3개월</button>
+						<button type="button" data-months="6" class="active">6개월</button>
+						<button type="button" data-months="12">1년</button>
+					</div>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">일별 탄소 절감 추이를 그래프로 확인하세요.</p>
-				<div style="height: 115px; background: #f9fbf9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #888; border: 1px dashed #d5ede0; font-size: 13px;">
-					[탄소 절감 그래프 영역]</div>
+				<p class="carbon-chart-description">전체 회원의 월별 탄소 절감 추이를 확인하세요.</p>
+				<div class="carbon-chart-total">
+					<span id="periodCarbonSaved">-</span> <small>kgCO₂eq</small>
+				</div>
+				<div class="carbon-chart-area">
+					<canvas id="carbonChart"></canvas>
+				</div>
+				<p id="carbonChartMessage" class="carbon-chart-message"></p>
 			</div>
 		</div>
 		<!-- 랭킹 & 에코 챌린지 영역 -->
 		<div class="grid-ranking-challenge">
 			<!-- 왼쪽: 포인트 랭킹 -->
 			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+				<div
+					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
-					<a th:href="@{/ranking/list}" style="font-size: 12px; color: #666; text-decoration: none;">
+					<a th:href="@{/ranking/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
 						전체 보기 &gt; </a>
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
 				<!-- 실제 DB 랭킹 데이터 -->
-				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
+				<div
+					style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
 					<div th:each="item : ${rankingList}">
-						<div th:if="${item.ranking == 1}" style="font-size: 14px; margin-bottom: 5px;">👑</div>
+						<div th:if="${item.ranking == 1}"
+							style="font-size: 14px; margin-bottom: 5px;">👑</div>
+
 						<div th:text="${item.ranking} + '위'"
 							th:style="${item.ranking == 1} ?
                      'font-weight:bold; font-size:14px; color:#218653;' :
                      'font-size:12px; color:#555; margin-bottom:5px;'">
 						</div>
-						<div th:text="${item.nickname}" style="font-weight: bold; font-size: 13px;"></div>
-						<div th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'" style="font-size: 11px; color: #218653;"></div>
+						<div th:text="${item.nickname}"
+							style="font-weight: bold; font-size: 13px;"></div>
+						<div
+							th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
+							style="font-size: 11px; color: #218653;"></div>
 					</div>
-					<div th:if="${#lists.isEmpty(rankingList)}" style="width: 100%; color: #777; font-size: 12px;">
-						아직 등록된 랭킹이 없습니다.</div>
+					<div th:if="${#lists.isEmpty(rankingList)}"
+						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
+						랭킹이 없습니다.</div>
 				</div>
 			</div>
 			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE</h3>
-					<a th:href="@{/challenge/list}" style="font-size: 12px; color: #666; text-decoration: none;">
+					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
+					</h3>
+					<a th:href="@{/challenge/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
 						챌린지 더보기 &gt; </a>
 				</div>
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 도전하고, 친환경 습관을 만들어보세요!</p>
-				<div style="background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; display: flex; justify-content: space-between; align-items: center;">
-					<div>
-						<span style="background: #eaf6ee; color: #218653; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;">
-							+500P </span>
-						<h4 style="font-size: 14px; margin-top: 6px; color: #333;">일회용 컵 줄이기</h4>
-						<p style="font-size: 11px; color: #777; margin-top: 2px;">참여율 66% (참여자 1,245명)</p>
+				<!-- 챌린지 슬라이드 영역 -->
+				<div class="eco-slider" id="ecoSlider">
+					<button type="button" class="eco-arrow eco-prev"
+						aria-label="이전 챌린지">&#10094;</button>
+					<div class="eco-slides">
+						<div class="eco-slide"
+							th:each="challenge, stat : ${challengeList}"
+							th:classappend="${stat.first} ? 'active' : ''">
+							<div class="eco-info">
+								<span class="eco-point"
+									th:text="${'+' + #numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA') + 'P'}">
+									+3,000P </span>
+								<h4>
+									<span th:text="${challenge.energyTypeNo == 1 ? '⚡' : (challenge.energyTypeNo == 2 ? '💧' : '🔥')}"></span>
+									<span th:text="${challenge.challengeName}"></span>
+								</h4>
+								<p>
+									난이도: <span th:text="${challenge.difficulty}"></span>
+								</p>
+							</div>
+							<a th:href="@{/challenge/list}" class="eco-join-btn"> 참여하기 </a>
+						</div>
 					</div>
-					<a th:href="@{/challenge/list}" style="background: #218653; color: white; padding: 8px 14px; border-radius: 15px; text-decoration: none; font-size: 12px; font-weight: bold;">
-						참여하기 </a>
+					<button type="button" class="eco-arrow eco-next"
+						aria-label="다음 챌린지">&#10095;</button>
+				</div>
+				<!-- 슬라이드 위치 표시 -->
+				<div class="eco-dots">
+					<button type="button" th:each="challenge, stat : ${challengeList}"
+						class="eco-dot" th:classappend="${stat.first} ? 'active' : ''"
+						th:attr="data-index=${stat.index},aria-label=${challenge.challengeName}">
+					</button>
 				</div>
 			</div>
 		</div>
-		<!-- 하단 게시판 영역 -->
+		<!-- 에너지 절약 뉴스 영역 -->
+		<div class="card energy-news-card">
+			<div class="energy-news-header">
+				<h3>🌿 에너지 절약 뉴스</h3>
+				<span>친환경 소식</span>
+			</div>
+			<p class="energy-news-description">에너지 절약과 탄소중립에 관한 다양한 소식을
+				만나보세요.</p>
+			<div class="energy-news-grid">
+				<!-- 첫 번째 뉴스 -->
+				<a href="https://www.knrec.or.kr" target="_blank"
+					rel="noopener noreferrer" class="energy-news-item"> 
+					<img th:src="@{/images/news01.png}" alt="신재생 에너지">
+					<div class="energy-news-content">
+						<span class="energy-news-category">신재생 에너지</span>
+						<h4>친환경 에너지로 만드는 지속 가능한 미래</h4>
+						<p>한국에너지공단 신재생에너지 정보 확인</p>
+					</div>
+				</a>
+				<!-- 두 번째 뉴스 -->
+				<a href="https://www.gihoo.or.kr/menu.es?mid=a11302000000"
+					target="_blank" rel="noopener noreferrer" class="energy-news-item">
+					<img th:src="@{/images/news02.png}" alt="에너지 절약">
+					<div class="energy-news-content">
+						<span class="energy-news-category">에너지 절약</span>
+						<h4>일상에서 실천하는 전기 절약 방법</h4>
+						<p>생활 속 에너지 절약 실천수칙 확인</p>
+					</div>
+				</a>
+				<!-- 세 번째 뉴스 -->
+				<a href="https://www.gihoo.or.kr/main" target="_blank"
+					rel="noopener noreferrer" class="energy-news-item"> 
+					<img th:src="@{/images/news03.png}" alt="탄소중립">
+					<div class="energy-news-content">
+						<span class="energy-news-category">탄소중립</span>
+						<h4>함께 만들어가는 탄소중립 사회</h4>
+						<p>탄소중립 생활 실천 및 캠페인 확인</p>
+					</div>
+				</a>
+			</div>
+		</div>
 		<div class="grid-3">
-			<!-- 공지사항 카드 -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center;">
 					<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
-					<a th:href="@{/board/list}" style="font-size: 12px; color: #666; text-decoration: none;">더보기 &gt;</a>
+					<a th:href="@{/notice/list}"
+						style="font-size: 12px; color: #666; text-decoration: none;">
+						더보기 &gt; </a>
 				</div>
 				<ul class="board-list">
-					<li><span>CarbonVision 서비스 오픈 안내</span><span>2026-12-01</span></li>
-					<li><span>고지서 AI 분석 포인트 적립 기준 안내</span><span>2026-12-02</span></li>
-					<li><span>월간 에너지 절감 챌린지 운영 안내</span><span>2026-12-03</span></li>
+					<li th:each="notice : ${noticeList}"><a
+						th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
+						th:text="${notice.title}"
+						style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
+						th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
+							작성일 </span></li>
+					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
+						등록된 공지사항이 없습니다.</li>
 				</ul>
 			</div>
-
-			<!-- 주요 문의 카드 -->
 			<div class="card">
 				<div style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">💬 주요 문의</h3>
-					<a th:href="@{/inquiry}" style="font-size: 12px; color: #666; text-decoration: none;">문의하기 &gt;</a>
+					<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
+					<a th:href="@{/faq}"
+						style="font-size: 12px; color: #666; text-decoration: none;">더보기
+						&gt;</a>
 				</div>
 				<ul class="board-list">
-					<li><span>고지서 이미지 인식 오류 시 대처법</span><span>FAQ</span></li>
-					<li><span>기준 사용량 대비 포인트 계산 방식</span><span>안내</span></li>
-					<li><span>회원 정보 및 포인트 내역 확인 방법</span><span>지원</span></li>
+					<li th:each="faq : ${faqList}"><a
+						th:href="@{/faq} + '#faq-' + ${faq.faqNo}"
+						th:text="${faq.question}"
+						style="color: #555; text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px;">질문
+							제목</a>
+						<span th:text="${faq.regDate != null ? #dates.format(faq.regDate, 'yyyy-MM-dd') : '-'}"
+						style="flex-shrink: 0;">등록일</span></li>
+					<li th:if="${#lists.isEmpty(faqList)}"><span>등록된 FAQ가 없습니다.</span></li>
 				</ul>
 			</div>
-
-			<!-- 고지서 분석 / 챌린지 배너 카드 -->
+			<!-- 고객지원 배너 카드 -->
 			<div class="card banner-card">
 				<div>
-					<span style="font-size: 12px; opacity: 0.9;">AI BILL &amp; STATS</span>
-					<h3 style="margin-top: 8px;">고지서를 올리고<br>탄소 절감 포인트를 받아보세요</h3>
+					<h3>
+						도움이 필요하신가요?<br>CarbonVision 고객센터
+					</h3>
+					<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
+						점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
 				</div>
-				<a th:href="@{/bill-analysis}" class="banner-btn">고지서 분석 바로가기 &rarr;</a>
+				<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
 			</div>
 		</div>
 	</div>
-
 	<footer>
-		CarbonVision · 탄소중립 실천 및 에너지 절감 리워드 플랫폼
+		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
+		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
+			지속 가능한 미래를 위한 스마트 플랫폼</p>
 	</footer>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+	<script th:src="@{/js/energy-standards.js}"></script>
+	<script th:inline="javascript">
+    const carbonStats = /*[[${carbonStats}]]*/ [];
+    const energyTypeMap = {
+        1: "electric",
+        2: "water",
+        3: "gas"
+    };
+    const monthlyCarbon = {};
+    carbonStats.forEach(row => {
+        const energyKey = energyTypeMap[row.energyTypeNo];
+        if (!energyKey || !row.usageYm) return;
+        const month = Number(row.usageYm.substring(5, 7));
+        const standard = ENERGY_STANDARDS[energyKey];
+        const baseline = standard.baselineByMonth[month];
+        if (baseline == null) return;
+        const reduction =
+            (baseline * row.memberCount - row.totalUsage)
+            * standard.emissionFactor;
+        monthlyCarbon[row.usageYm] =
+            (monthlyCarbon[row.usageYm] || 0) + reduction;
+    });
+    function formatCarbon(value) {
+        return value.toLocaleString("ko-KR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+    const totalCarbon = Object.values(monthlyCarbon)
+        .reduce((sum, value) => sum + value, 0);
+    document.getElementById("totalCarbonSaved").textContent =
+        Object.keys(monthlyCarbon).length
+            ? formatCarbon(totalCarbon)
+            : "-";
+
+    let carbonChart = null;
+    function renderCarbonChart(months) {
+        const labels = [];
+        const values = [];
+        const now = new Date();
+        for (let i = months - 1; i >= 0; i--) {
+            const date = new Date(
+                now.getFullYear(),
+                now.getMonth() - i,
+                1
+            );
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1)
+                .padStart(2, "0");
+            const key = year + "-" + month;
+            labels.push(year + "." + month);
+            values.push(
+                monthlyCarbon[key] !== undefined
+                    ? Number(monthlyCarbon[key].toFixed(2))
+                    : null
+            );
+        }
+        const periodTotal = values.reduce(
+            (sum, value) => sum + (value ?? 0), 0
+        );
+        const hasData = values.some(value => value !== null);
+        document.getElementById("periodCarbonSaved").textContent =
+            hasData ? formatCarbon(periodTotal) : "-";
+        document.getElementById("carbonChartMessage").textContent =
+            hasData
+                ? "고지서 분석 완료 데이터를 기준으로 계산됩니다."
+                : "해당 기간에 등록된 데이터가 없습니다.";
+        if (carbonChart) {
+            carbonChart.destroy();
+        }
+        carbonChart = new Chart(
+            document.getElementById("carbonChart"), {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "탄소 절감량 (kgCO₂eq)",
+                        data: values,
+                        borderColor: "#218653",
+                        backgroundColor: "rgba(33, 134, 83, 0.08)",
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: "#218653",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+
+                        y: {
+                            grid: {
+                                color: "#edf3ee"
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    }
+    document.querySelectorAll(".carbon-period-buttons button")
+        .forEach(button => {
+            button.addEventListener("click", function() {
+                document.querySelectorAll(".carbon-period-buttons button")
+                    .forEach(btn => btn.classList.remove("active"));
+                this.classList.add("active");
+                renderCarbonChart(Number(this.dataset.months));
+            });
+        });
+    renderCarbonChart(6);
+</script>
 </body>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const slider = document.getElementById("ecoSlider");
+    if (!slider) return;
+    const slides = slider.querySelectorAll(".eco-slide");
+    const dots = document.querySelectorAll(".eco-dot");
+    const prevBtn = slider.querySelector(".eco-prev");
+    const nextBtn = slider.querySelector(".eco-next");
+    if (slides.length === 0) return;
+    let currentIndex = 0;
+    let timer = null;
+    function showSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+        slides.forEach(function (slide, i) {
+            slide.classList.toggle("active", i === currentIndex);
+        });
+        dots.forEach(function (dot, i) {
+            dot.classList.toggle("active", i === currentIndex);
+        });
+    }
+    function stopAutoSlide() {
+        clearInterval(timer);
+        timer = null;
+    }
+    function startAutoSlide() {
+        stopAutoSlide();
+        if (slides.length > 1) {
+            timer = setInterval(function () {
+                showSlide(currentIndex + 1);
+            }, 5000);
+        }
+    }
+    prevBtn.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+        startAutoSlide();
+    });
+    nextBtn.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+        startAutoSlide();
+    });
+    dots.forEach(function (dot, index) {
+        dot.addEventListener("click", function () {
+            showSlide(index);
+            startAutoSlide();
+        });
+    });
+    slider.addEventListener("mouseenter", stopAutoSlide);
+    slider.addEventListener("mouseleave", startAutoSlide);
+    showSlide(0);
+    startAutoSlide();
+});
+</script>
 </html>

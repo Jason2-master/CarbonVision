@@ -6,14 +6,15 @@
 <style>
 	body { max-width: 800px; margin: 40px auto; padding: 0 20px; }
 	.detail-header { border-bottom: 2px solid; padding-bottom: 12px; margin-bottom: 20px; }
-	.detail-meta { display: flex; gap: 16px; margin-top: 8px; }
-	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; }
+	.detail-header h1 { overflow-wrap: anywhere; word-break: break-word; }
+	.detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+	.detail-content { min-height: 200px; padding: 20px 0; border-bottom: 1px solid; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 	.detail-like { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid; position: relative; }
-	.btn-like, .btn-share { padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
+	.btn-like, .btn-scrap, .btn-share { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid; border-radius: 20px; background: none; cursor: pointer; }
 	.share-wrap { position: relative; }
-	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 170px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
+	.share-menu { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); min-width: 190px; border: 1px solid; border-radius: 8px; background: #fff; padding: 6px; z-index: 10; }
 	.share-menu.open { display: flex; flex-direction: column; gap: 4px; }
-	.share-menu button { padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
+	.share-menu button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: none; background: none; text-align: left; cursor: pointer; border-radius: 4px; }
 	.share-menu button:hover { background: #f2f2f2; }
 	.detail-files { padding: 16px 0; border-bottom: 1px solid; }
 	.detail-files ul { margin: 8px 0 0; padding-left: 20px; }
@@ -21,28 +22,112 @@
 	.reply-form { display: flex; gap: 8px; margin-top: 12px; }
 	.reply-form textarea { flex: 1; padding: 10px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 60px; }
 	.reply-form button { padding: 10px 18px; border: 1px solid; border-radius: 4px; cursor: pointer; }
+	.char-count { font-size: 12px; color: #666; margin-top: 2px; }
+	.char-count.over { color: #dc3545; font-weight: 700; }
+	.reply-pagination { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 14px; }
+	.reply-pagination .page-btn { min-width: 32px; padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; color: #334155; font-size: 13px; cursor: pointer; }
+	.reply-pagination .page-btn.active { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+	.reply-pagination .page-btn:disabled { opacity: 0.45; cursor: default; }
 	.reply-list { list-style: none; padding: 0; margin: 16px 0 0; }
 	.reply-item { padding: 12px 0; border-top: 1px solid; }
 	.reply-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-	.reply-writer { font-weight: bold; }
+	.reply-writer { font-weight: bold; display: inline-flex; align-items: center; }
 	.reply-right { display: flex; align-items: center; gap: 8px; }
-	.reply-btn { padding: 3px 8px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
-	.reply-body { white-space: pre-wrap; }
+	.reply-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
+	.reply-report-btn, .btn-report { display: inline-flex; align-items: center; gap: 4px; color: #666; border-color: #bbb; }
+	.reply-report-btn:hover, .btn-report:hover { color: #dc3545; border-color: #dc3545; }
+	.reply-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 	.reply-edit-box { display: flex; gap: 6px; margin-top: 8px; }
 	.reply-edit-box textarea { flex: 1; padding: 8px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 50px; }
 	.reply-empty { padding: 16px 0; }
 	.detail-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
-	.detail-actions a, .detail-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.detail-actions a, .detail-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; }
+	.report-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); justify-content: center; align-items: center; z-index: 100; }
+	.report-modal-backdrop.open { display: flex; }
+	.report-modal { width: 380px; max-width: 90%; background: #fff; border: 1px solid; border-radius: 8px; padding: 20px; }
+	.report-modal h3 { margin: 0 0 12px; }
+	.report-modal label { display: block; margin-top: 10px; margin-bottom: 4px; font-weight: bold; }
+	.report-modal select, .report-modal textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid; border-radius: 4px; }
+	.report-modal textarea { min-height: 80px; resize: vertical; }
+	.report-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+	.report-modal-actions button { padding: 8px 14px; border: 1px solid; border-radius: 4px; background: none; cursor: pointer; }
+	.tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; margin-left: 5px; vertical-align: middle; }
+	.tier-badge svg { width: 12px; height: 12px; flex-shrink: 0; }
+	.tier-MASTER { background: linear-gradient(135deg, #f3e8ff, #ede9fe); color: #6d28d9; border-color: #c4b5fd; }
+	.tier-FOREST { background: #dcfce7; color: #15803d; border-color: #86efac; }
+	.tier-TREE { background: #ecfccb; color: #3f6212; border-color: #bef264; }
+	.tier-FLOWER { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+	.tier-SPROUT { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+	.tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+	.tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+	.tier-badge-btn { cursor: pointer; font-family: inherit; }
+	.tier-badge-btn:hover { opacity: 0.85; }
+	.writer-profile-btn { padding: 0; border: none; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+	.writer-profile-btn:hover { color: #059669; }
+	.writer-profile-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+	.writer-profile-head strong { font-size: 15px; }
+	.writer-modal-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0; }
+	.tier-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+	.tier-modal-backdrop.open { display: flex; }
+	.tier-modal { background: #fff; border-radius: 12px; max-width: 420px; width: 100%; padding: 22px 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); }
+	.tier-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+	.tier-modal-header h2 { margin: 0; font-size: 17px; }
+	.tier-modal-close { background: none; border: none; font-size: 20px; cursor: pointer; line-height: 1; color: #64748b; }
+	.tier-modal-desc { font-size: 13px; color: #475569; margin: 0 0 14px; line-height: 1.5; }
+	.tier-guide-list { list-style: none; padding: 0; margin: 0 0 18px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+	.tier-guide-list li { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+	.tier-guide-list li:last-child { border-bottom: none; }
+	.tier-guide-list li.current-tier { background: #f8fafc; font-weight: 700; }
+	.tier-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+	.tier-modal-actions button, .tier-modal-actions a { padding: 8px 14px; border-radius: 6px; font-size: 13px; text-decoration: none; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+	.tier-modal-actions a.primary { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
+	<div style="margin-bottom: 10px;">
+		<a th:href="@{/}">홈으로</a>
+	</div>
 	<div class="detail-header">
 		<h1>
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
 			<span id="postTitle" th:text="${board.boardTitle}">제목</span>
 		</h1>
 		<div class="detail-meta">
-			<span th:text="|작성자: ${board.writerNickname}|">작성자</span>
+			<span>
+				작성자:
+				<button type="button" class="writer-profile-btn" th:data-member-no="${board.memberNo}" th:data-nickname="${board.writerNickname}" onclick="openWriterModal(this)" th:text="${board.writerNickname}">작성자</button>
+				<th:block th:switch="${board.writerTier}">
+					<th:block th:case="'BANNED'"></th:block>
+					<button type="button" th:case="'MASTER'" class="tier-badge tier-MASTER tier-badge-btn" onclick="openTierModal('MASTER')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
+						에코 마스터
+					</button>
+					<button type="button" th:case="'FOREST'" class="tier-badge tier-FOREST tier-badge-btn" onclick="openTierModal('FOREST')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
+						숲
+					</button>
+					<button type="button" th:case="'TREE'" class="tier-badge tier-TREE tier-badge-btn" onclick="openTierModal('TREE')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
+						나무
+					</button>
+					<button type="button" th:case="'FLOWER'" class="tier-badge tier-FLOWER tier-badge-btn" onclick="openTierModal('FLOWER')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
+						꽃
+					</button>
+					<button type="button" th:case="'SPROUT'" class="tier-badge tier-SPROUT tier-badge-btn" onclick="openTierModal('SPROUT')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
+						새싹
+					</button>
+					<button type="button" th:case="'ADMIN'" class="tier-badge tier-ADMIN tier-badge-btn" onclick="openTierModal('ADMIN')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+						관리자
+					</button>
+					<button type="button" th:case="*" class="tier-badge tier-SEED tier-badge-btn" onclick="openTierModal('SEED')" title="에코 티어 등급 안내 보기">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
+						씨앗
+					</button>
+				</th:block>
+			</span>
 			<span th:text="|작성일: ${board.createdAt}|">작성일</span>
 			<span th:text="|조회수: ${board.viewCount}|">조회수</span>
 			<span id="metaLikeCount" th:text="|좋아요: ${board.likeCount}|">좋아요: 0</span>
@@ -62,10 +147,33 @@
 			좋아요 <span id="likeCount" th:text="${board.likeCount}">0</span>
 		</button>
 
+		<button type="button" id="scrapBtn" class="btn-scrap" th:data-board-no="${board.boardNo}">
+			<svg id="scrapSvg" width="16" height="16" viewBox="0 0 24 24"
+			     th:attr="fill=${scrapped} ? 'currentColor' : 'none'"
+			     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+			</svg>
+			<span id="scrapText" th:text="${scrapped} ? '스크랩됨' : '스크랩'">스크랩</span>
+		</button>
+
 		<div class="share-wrap">
-			<button type="button" id="shareBtn" class="btn-share">공유하기</button>
+			<button type="button" id="shareBtn" class="btn-share">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+				     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<line x1="22" y1="2" x2="11" y2="13"></line>
+					<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+				</svg>
+				공유하기
+			</button>
 			<div id="shareMenu" class="share-menu">
-				<button type="button" id="copyLinkBtn">링크 복사</button>
+				<button type="button" id="copyLinkBtn">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+					     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+						<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+					</svg>
+					링크 복사
+				</button>
 				<button type="button" id="nativeShareBtn">다른 앱으로 공유 (카카오톡 등)</button>
 			</div>
 		</div>
@@ -81,36 +189,111 @@
 	</div>
 
 	<div class="detail-replies">
-		<strong>댓글 (<span id="replyCount" th:text="${replyList != null ? #lists.size(replyList) : 0}">0</span>)</strong>
+		<strong>댓글 (<span id="replyCount" th:text="${replyTotalCount != null ? replyTotalCount : 0}">0</span>)</strong>
 
-		<div class="reply-form" th:if="${board.allowComment == 'Y'}">
-			<textarea id="replyContent" placeholder="댓글을 입력하세요"></textarea>
+		<div class="reply-form" th:if="${board.allowComment == 'Y' and loginMemberNo != null}">
+			<textarea id="replyContent" placeholder="댓글을 입력하세요"
+			          th:attr="maxlength=${replyMaxLen}" th:data-max-length="${replyMaxLen}"></textarea>
 			<button type="button" id="replySubmitBtn" th:data-board-no="${board.boardNo}">등록</button>
 		</div>
+		<div class="char-count" th:if="${board.allowComment == 'Y' and loginMemberNo != null}">
+			<span id="replyContentCount">0</span> / <span th:text="${replyMaxLen}">300</span>자
+		</div>
+		<p th:if="${board.allowComment == 'Y' and loginMemberNo == null}">
+			로그인 후 댓글을 작성할 수 있습니다. <a th:href="@{/member/logIn}">로그인</a>
+		</p>
 		<p th:if="${board.allowComment != 'Y'}">댓글이 허용되지 않은 게시글입니다.</p>
 
 		<ul id="replyList" class="reply-list"
 		    th:data-board-no="${board.boardNo}"
-		    th:data-login-member-no="${loginMemberNo}">
+		    th:data-login-member-no="${loginMemberNo}"
+		    th:data-is-admin="${isAdmin}"
+		    th:data-total-count="${replyTotalCount != null ? replyTotalCount : 0}"
+		    th:data-current-page="${replyCurrentPage != null ? replyCurrentPage : 1}"
+		    th:data-max-page="${replyMaxPage != null ? replyMaxPage : 1}"
+		    th:data-start-page="${replyStartPage != null ? replyStartPage : 1}"
+		    th:data-end-page="${replyEndPage != null ? replyEndPage : 1}"
+		    th:data-reply-max-length="${replyMaxLen}">
 			<li class="reply-empty" th:if="${#lists.isEmpty(replyList)}">등록된 댓글이 없습니다.</li>
-			<li class="reply-item" th:each="r : ${replyList}" th:data-reply-no="${r.replyNo}">
+			<li class="reply-item" th:each="r : ${replyList}" th:id="'reply-' + ${r.replyNo}" th:data-reply-no="${r.replyNo}">
 				<div class="reply-meta">
-					<span class="reply-writer" th:text="${r.writerNickname}">작성자</span>
+					<span class="reply-writer">
+						<button type="button" class="writer-profile-btn" th:data-member-no="${r.memberNo}" th:data-nickname="${r.writerNickname}" onclick="openWriterModal(this)" th:text="${r.writerNickname}">작성자</button>
+						<th:block th:switch="${r.writerTier}">
+							<th:block th:case="'BANNED'"></th:block>
+							<button type="button" th:case="'MASTER'" class="tier-badge tier-MASTER tier-badge-btn" onclick="openTierModal('MASTER')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
+								에코 마스터
+							</button>
+							<button type="button" th:case="'FOREST'" class="tier-badge tier-FOREST tier-badge-btn" onclick="openTierModal('FOREST')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
+								숲
+							</button>
+							<button type="button" th:case="'TREE'" class="tier-badge tier-TREE tier-badge-btn" onclick="openTierModal('TREE')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
+								나무
+							</button>
+							<button type="button" th:case="'FLOWER'" class="tier-badge tier-FLOWER tier-badge-btn" onclick="openTierModal('FLOWER')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
+								꽃
+							</button>
+							<button type="button" th:case="'SPROUT'" class="tier-badge tier-SPROUT tier-badge-btn" onclick="openTierModal('SPROUT')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
+								새싹
+							</button>
+							<button type="button" th:case="'ADMIN'" class="tier-badge tier-ADMIN tier-badge-btn" onclick="openTierModal('ADMIN')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+								관리자
+							</button>
+							<button type="button" th:case="*" class="tier-badge tier-SEED tier-badge-btn" onclick="openTierModal('SEED')" title="에코 티어 등급 안내 보기">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
+								씨앗
+							</button>
+						</th:block>
+					</span>
 					<div class="reply-right">
 						<span th:text="${r.createdAt}">2026-12-03 11:00</span>
-						<th:block th:if="${loginMemberNo != null and loginMemberNo == r.memberNo}">
-							<button type="button" class="reply-btn reply-edit-btn">수정</button>
-							<button type="button" class="reply-btn reply-delete-btn">삭제</button>
-						</th:block>
+						<button type="button" class="reply-btn reply-edit-btn"
+						        th:if="${loginMemberNo != null and loginMemberNo == r.memberNo}">수정</button>
+						<button type="button" class="reply-btn reply-delete-btn"
+						        th:if="${(loginMemberNo != null and loginMemberNo == r.memberNo) or isAdmin}">삭제</button>
+						<button type="button" class="reply-btn reply-report-btn"
+						        th:if="${(loginMemberNo == null or loginMemberNo != r.memberNo) and !isAdmin}">
+							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path>
+								<path d="M5 18h14"></path>
+								<path d="M12 2v2"></path>
+								<path d="M4.93 4.93l1.41 1.41"></path>
+								<path d="M19.07 4.93l-1.41 1.41"></path>
+								<path d="M2 12h2"></path>
+								<path d="M20 12h2"></path>
+							</svg>
+							신고
+						</button>
 					</div>
 				</div>
 				<div class="reply-body" th:text="${r.replyContent}">댓글 내용</div>
 			</li>
 		</ul>
+		<div id="replyPagination" class="reply-pagination"></div>
 	</div>
 
 	<div class="detail-actions">
-		<a th:href="@{/board/list}">목록으로</a>
+		<a th:href="@{/board/list(page=${page}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}">목록으로</a>
+		<button type="button" id="boardReportBtn" class="btn-report"
+		        th:if="${loginMemberNo == null or loginMemberNo != board.memberNo}"
+		        th:data-board-no="${board.boardNo}">
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path>
+				<path d="M5 18h14"></path>
+				<path d="M12 2v2"></path>
+				<path d="M4.93 4.93l1.41 1.41"></path>
+				<path d="M19.07 4.93l-1.41 1.41"></path>
+				<path d="M2 12h2"></path>
+				<path d="M20 12h2"></path>
+			</svg>
+			신고
+		</button>
 		<a th:if="${canEdit}" th:href="@{/board/edit(boardNo=${board.boardNo})}">수정</a>
 		<form th:if="${canDelete}" th:action="@{/board/delete}" method="post" style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
 			<input type="hidden" name="boardNo" th:value="${board.boardNo}">
@@ -118,7 +301,142 @@
 		</form>
 	</div>
 
+	<div id="reportModalBackdrop" class="report-modal-backdrop">
+		<div class="report-modal">
+			<h3 id="reportModalTitle">신고하기</h3>
+			<label for="reportReason">신고 사유</label>
+			<select id="reportReason">
+				<option value="스팸 / 홍보성 게시물">스팸 / 홍보성 게시물</option>
+				<option value="욕설 / 비하 / 혐오 표현">욕설 / 비하 / 혐오 표현</option>
+				<option value="음란물 / 선정성">음란물 / 선정성</option>
+				<option value="도배 / 낚시성 내용">도배 / 낚시성 내용</option>
+				<option value="개인정보 노출">개인정보 노출</option>
+				<option value="기타">기타</option>
+			</select>
+			<label for="reportContent">상세 내용 (선택)</label>
+			<textarea id="reportContent" maxlength="500" placeholder="신고 내용을 자세히 적어 주세요 (기타 선택 시 필수, 500자까지)"></textarea>
+			<div class="report-modal-actions">
+				<button type="button" id="reportCancelBtn">취소</button>
+				<button type="button" id="reportSubmitBtn">신고하기</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="tierGuideModal" class="tier-modal-backdrop" onclick="if(event.target === this) closeTierModal()">
+		<div class="tier-modal" role="dialog" aria-modal="true" aria-labelledby="tierModalTitle">
+			<div class="tier-modal-header">
+				<h2 id="tierModalTitle">에코 티어 등급 안내</h2>
+				<button type="button" class="tier-modal-close" onclick="closeTierModal()" aria-label="닫기">&times;</button>
+			</div>
+			<p class="tier-modal-desc">
+				전체 회원의 누적 포인트(활동 + 챌린지) 백분위 순위에 따라 등급이 정해집니다.
+			</p>
+			<ul class="tier-guide-list">
+				<li data-tier="MASTER">
+					<span class="tier-badge tier-MASTER">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>
+						에코 마스터
+					</span>
+					<span>누적 포인트 상위 1% 이내</span>
+				</li>
+				<li data-tier="FOREST">
+					<span class="tier-badge tier-FOREST">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>
+						숲
+					</span>
+					<span>누적 포인트 상위 5% 이내</span>
+				</li>
+				<li data-tier="TREE">
+					<span class="tier-badge tier-TREE">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>
+						나무
+					</span>
+					<span>누적 포인트 상위 15% 이내</span>
+				</li>
+				<li data-tier="FLOWER">
+					<span class="tier-badge tier-FLOWER">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>
+						꽃
+					</span>
+					<span>누적 포인트 상위 30% 이내</span>
+				</li>
+				<li data-tier="SPROUT">
+					<span class="tier-badge tier-SPROUT">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>
+						새싹
+					</span>
+					<span>누적 포인트 상위 50% 이내</span>
+				</li>
+				<li data-tier="SEED">
+					<span class="tier-badge tier-SEED">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
+						씨앗
+					</span>
+					<span>기본 등급 (상위 50% 초과)</span>
+				</li>
+			</ul>
+			<div class="tier-modal-actions">
+				<button type="button" onclick="closeTierModal()">닫기</button>
+				<a th:href="@{/ranking/list}" class="primary">포인트 순위 보기</a>
+			</div>
+		</div>
+	</div>
+
+	<div id="writerProfileModal" class="tier-modal-backdrop" onclick="if(event.target === this) closeWriterModal()">
+		<div class="tier-modal" role="dialog" aria-modal="true" aria-labelledby="writerModalTitle">
+			<div class="tier-modal-header">
+				<h2 id="writerModalTitle">작성자 프로필</h2>
+				<button type="button" class="tier-modal-close" onclick="closeWriterModal()" aria-label="닫기">&times;</button>
+			</div>
+			<div class="writer-profile-head">
+				<img id="writerModalAvatar" class="writer-modal-avatar" src="/profile-img/common_img.png" alt="프로필 사진" onerror="this.onerror=null; this.src='/profile-img/common_img.png';">
+				<strong id="writerModalNickname">-</strong>
+				<span id="writerModalTier"></span>
+			</div>
+			<ul class="tier-guide-list">
+				<li><span>가입일</span><span id="writerModalEnrollDate">-</span></li>
+				<li><span>작성 게시글</span><span id="writerModalBoardCount">-</span></li>
+				<li><span>작성 댓글</span><span id="writerModalReplyCount">-</span></li>
+			</ul>
+			<div class="tier-modal-actions">
+				<button type="button" onclick="closeWriterModal()">닫기</button>
+				<a id="writerModalBoardLink" th:href="@{/board/list}" class="primary">작성한 글 보기</a>
+			</div>
+		</div>
+	</div>
+
 	<script>
+		const SIREN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 0 1 10 0v6"></path><path d="M5 18h14"></path><path d="M12 2v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>';
+
+		const TIER_MAP = {
+			MASTER: { cls: 'tier-MASTER', label: '에코 마스터', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>' },
+			FOREST: { cls: 'tier-FOREST', label: '숲', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>' },
+			TREE: { cls: 'tier-TREE', label: '나무', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>' },
+			FLOWER: { cls: 'tier-FLOWER', label: '꽃', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>' },
+			SPROUT: { cls: 'tier-SPROUT', label: '새싹', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>' },
+			ADMIN: { cls: 'tier-ADMIN', label: '관리자', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>' },
+			SEED: { cls: 'tier-SEED', label: '씨앗', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>' }
+		};
+
+		function createTierBadge(tier, clickable) {
+			if (!tier || tier === 'BANNED') return document.createDocumentFragment();
+			const info = TIER_MAP[tier] || TIER_MAP.SEED;
+			const el = document.createElement(clickable ? 'button' : 'span');
+			if (clickable) {
+				el.type = 'button';
+				el.title = '에코 티어 등급 안내 보기';
+			}
+			el.className = 'tier-badge ' + info.cls + (clickable ? ' tier-badge-btn' : '');
+			el.innerHTML = info.svg + ' ' + info.label;
+			if (clickable) {
+				const clickedTier = tier;
+				el.addEventListener('click', function () {
+					openTierModal(TIER_MAP[clickedTier] ? clickedTier : 'SEED');
+				});
+			}
+			return el;
+		}
+
 		document.getElementById('likeBtn').addEventListener('click', function () {
 			const boardNo = this.dataset.boardNo;
 			fetch('/board/like', {
@@ -133,9 +451,36 @@
 					location.href = '/member/logIn';
 					return;
 				}
+				if (data.success === false) {
+					alert(data.message || '제재 중인 회원은 이용할 수 없습니다.');
+					return;
+				}
 				document.getElementById('likeHeart').textContent = data.liked ? '♥' : '♡';
 				document.getElementById('likeCount').textContent = data.likeCount;
 				document.getElementById('metaLikeCount').textContent = '좋아요: ' + data.likeCount;
+			});
+		});
+
+		document.getElementById('scrapBtn').addEventListener('click', function () {
+			const boardNo = this.dataset.boardNo;
+			fetch('/board/scrap', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				if (data.success === false) {
+					alert(data.message || '제재 중인 회원은 이용할 수 없습니다.');
+					return;
+				}
+				document.getElementById('scrapSvg').setAttribute('fill', data.scrapped ? 'currentColor' : 'none');
+				document.getElementById('scrapText').textContent = data.scrapped ? '스크랩됨' : '스크랩';
 			});
 		});
 
@@ -177,14 +522,107 @@
 		const replyListEl = document.getElementById('replyList');
 		const currentBoardNo = replyListEl.dataset.boardNo;
 		const loginMemberNo = replyListEl.dataset.loginMemberNo ? Number(replyListEl.dataset.loginMemberNo) : null;
+		const isAdmin = replyListEl.dataset.isAdmin === 'true';
+
+		const replyMaxLength = Number(replyListEl.dataset.replyMaxLength || 300);
+		let replyPage = Number(replyListEl.dataset.currentPage || 1);
+		let replyMaxPage = Number(replyListEl.dataset.maxPage || 1);
+		let replyTotalCount = Number(replyListEl.dataset.totalCount || 0);
+
+		const reportBackdrop = document.getElementById('reportModalBackdrop');
+		const reportTitleEl = document.getElementById('reportModalTitle');
+		const reportReasonEl = document.getElementById('reportReason');
+		const reportContentEl = document.getElementById('reportContent');
+		let reportTargetType = '';
+		let reportTargetNo = 0;
+
+		function openReportModal(type, no) {
+			if (loginMemberNo === null) {
+				alert('로그인 후 이용할 수 있습니다.');
+				location.href = '/member/logIn';
+				return;
+			}
+			reportTargetType = type;
+			reportTargetNo = no;
+			reportTitleEl.textContent = type === 'BOARD' ? '게시글 신고' : '댓글 신고';
+			reportReasonEl.selectedIndex = 0;
+			reportContentEl.value = '';
+			reportBackdrop.classList.add('open');
+		}
+
+		const boardReportBtn = document.getElementById('boardReportBtn');
+		if (boardReportBtn) {
+			boardReportBtn.addEventListener('click', function () {
+				openReportModal('BOARD', this.dataset.boardNo);
+			});
+		}
+
+		document.getElementById('reportCancelBtn').addEventListener('click', function () {
+			reportBackdrop.classList.remove('open');
+		});
+
+		reportBackdrop.addEventListener('click', function (e) {
+			if (e.target === reportBackdrop) {
+				reportBackdrop.classList.remove('open');
+			}
+		});
+
+		document.getElementById('reportSubmitBtn').addEventListener('click', function () {
+			const reason = reportReasonEl.value;
+			const content = reportContentEl.value.trim();
+
+			if (reason === '기타' && !content) {
+				alert('기타 사유를 선택한 경우 상세 내용을 입력해 주세요.');
+				reportContentEl.focus();
+				return;
+			}
+
+			fetch('/board/report', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'targetType=' + encodeURIComponent(reportTargetType)
+					+ '&targetNo=' + encodeURIComponent(reportTargetNo)
+					+ '&reportReason=' + encodeURIComponent(reason)
+					+ '&reportContent=' + encodeURIComponent(content)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data.needLogin) {
+					alert('로그인 후 이용할 수 있습니다.');
+					location.href = '/member/logIn';
+					return;
+				}
+				if (!data.success) {
+					alert(data.message || '신고 접수에 실패했습니다.');
+					return;
+				}
+				alert('신고가 접수되었습니다.');
+				reportBackdrop.classList.remove('open');
+			});
+		});
 
 		const replySubmitBtn = document.getElementById('replySubmitBtn');
 		if (replySubmitBtn) {
+			const replyInputEl = document.getElementById('replyContent');
+			const replyCounterEl = document.getElementById('replyContentCount');
+			function updateReplyCounter() {
+				const len = replyInputEl.value.length;
+				replyCounterEl.textContent = len;
+				replyCounterEl.parentElement.classList.toggle('over', len > replyMaxLength);
+			}
+			replyInputEl.addEventListener('input', updateReplyCounter);
+			updateReplyCounter();
+
 			replySubmitBtn.addEventListener('click', function () {
 				const contentEl = document.getElementById('replyContent');
 				const replyContent = contentEl.value.trim();
 				if (!replyContent) {
 					alert('댓글 내용을 입력하세요.');
+					contentEl.focus();
+					return;
+				}
+				if (replyContent.length > replyMaxLength) {
+					alert('댓글은 ' + replyMaxLength + '자까지 작성할 수 있습니다. (현재 ' + replyContent.length + '자)');
 					contentEl.focus();
 					return;
 				}
@@ -206,7 +644,8 @@
 						return;
 					}
 					contentEl.value = '';
-					renderReplies(data.replyList);
+					updateReplyCounter();
+					renderReplyPage(data);
 				});
 			});
 		}
@@ -216,12 +655,18 @@
 			if (!item) return;
 			const replyNo = item.dataset.replyNo;
 
+			if (e.target.closest('.reply-report-btn')) {
+				openReportModal('REPLY', replyNo);
+				return;
+			}
+
 			if (e.target.classList.contains('reply-delete-btn')) {
 				if (!confirm('댓글을 삭제하시겠습니까?')) return;
 				fetch('/board/reply/delete', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 					body: 'replyNo=' + encodeURIComponent(replyNo) + '&boardNo=' + encodeURIComponent(currentBoardNo)
+						+ '&replyPage=' + encodeURIComponent(replyPage)
 				})
 				.then(res => res.json())
 				.then(data => {
@@ -234,7 +679,7 @@
 						alert(data.message || '댓글 삭제에 실패했습니다.');
 						return;
 					}
-					renderReplies(data.replyList);
+					renderReplyPage(data);
 				});
 			}
 
@@ -249,6 +694,25 @@
 
 				const textarea = document.createElement('textarea');
 				textarea.value = oldText;
+				textarea.maxLength = replyMaxLength;
+
+				const editCounter = document.createElement('div');
+				editCounter.className = 'char-count';
+				const editCountNum = document.createElement('span');
+				editCountNum.textContent = String(oldText.length);
+				editCounter.appendChild(editCountNum);
+				editCounter.appendChild(document.createTextNode(' / ' + replyMaxLength + '자'));
+				textarea.addEventListener('input', function () {
+					editCountNum.textContent = String(textarea.value.length);
+					editCounter.classList.toggle('over', textarea.value.length > replyMaxLength);
+				});
+
+				const editField = document.createElement('div');
+				editField.style.display = 'flex';
+				editField.style.flexDirection = 'column';
+				editField.style.flex = '1';
+				editField.appendChild(textarea);
+				editField.appendChild(editCounter);
 
 				const saveBtn = document.createElement('button');
 				saveBtn.type = 'button';
@@ -260,7 +724,7 @@
 				cancelBtn.className = 'reply-btn';
 				cancelBtn.textContent = '취소';
 
-				editBox.appendChild(textarea);
+				editBox.appendChild(editField);
 				editBox.appendChild(saveBtn);
 				editBox.appendChild(cancelBtn);
 				item.appendChild(editBox);
@@ -277,11 +741,17 @@
 						textarea.focus();
 						return;
 					}
+					if (newContent.length > replyMaxLength) {
+						alert('댓글은 ' + replyMaxLength + '자까지 작성할 수 있습니다. (현재 ' + newContent.length + '자)');
+						textarea.focus();
+						return;
+					}
 					fetch('/board/reply/update', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 						body: 'replyNo=' + encodeURIComponent(replyNo)
 							+ '&boardNo=' + encodeURIComponent(currentBoardNo)
+							+ '&replyPage=' + encodeURIComponent(replyPage)
 							+ '&replyContent=' + encodeURIComponent(newContent)
 					})
 					.then(res => res.json())
@@ -295,7 +765,7 @@
 							alert(data.message || '댓글 수정에 실패했습니다.');
 							return;
 						}
-						renderReplies(data.replyList);
+						renderReplyPage(data);
 					});
 				});
 			}
@@ -304,7 +774,7 @@
 		function renderReplies(list) {
 			const countEl = document.getElementById('replyCount');
 			replyListEl.innerHTML = '';
-			countEl.textContent = list.length;
+			countEl.textContent = replyTotalCount;
 
 			if (list.length === 0) {
 				const li = document.createElement('li');
@@ -317,6 +787,7 @@
 			list.forEach(function (r) {
 				const li = document.createElement('li');
 				li.className = 'reply-item';
+				li.id = 'reply-' + r.replyNo;
 				li.dataset.replyNo = r.replyNo;
 
 				const meta = document.createElement('div');
@@ -324,7 +795,17 @@
 
 				const writer = document.createElement('span');
 				writer.className = 'reply-writer';
-				writer.textContent = r.writerNickname || '';
+				const nameBtn = document.createElement('button');
+				nameBtn.type = 'button';
+				nameBtn.className = 'writer-profile-btn';
+				nameBtn.dataset.memberNo = (r.memberNo != null ? r.memberNo : '');
+				nameBtn.dataset.nickname = r.writerNickname || '';
+				nameBtn.textContent = r.writerNickname || '';
+				nameBtn.addEventListener('click', function () {
+					openWriterModal(nameBtn);
+				});
+				writer.appendChild(nameBtn);
+				writer.appendChild(createTierBadge(r.writerTier, true));
 
 				const right = document.createElement('div');
 				right.className = 'reply-right';
@@ -333,19 +814,30 @@
 				date.textContent = r.createdAt || '';
 				right.appendChild(date);
 
-				if (loginMemberNo !== null && loginMemberNo === r.memberNo) {
+				const isOwner = loginMemberNo !== null && loginMemberNo === r.memberNo;
+
+				if (isOwner) {
 					const editBtn = document.createElement('button');
 					editBtn.type = 'button';
 					editBtn.className = 'reply-btn reply-edit-btn';
 					editBtn.textContent = '수정';
+					right.appendChild(editBtn);
+				}
 
+				if (isOwner || isAdmin) {
 					const delBtn = document.createElement('button');
 					delBtn.type = 'button';
 					delBtn.className = 'reply-btn reply-delete-btn';
 					delBtn.textContent = '삭제';
-
-					right.appendChild(editBtn);
 					right.appendChild(delBtn);
+				}
+
+				if (!isOwner && !isAdmin) {
+					const reportBtn = document.createElement('button');
+					reportBtn.type = 'button';
+					reportBtn.className = 'reply-btn reply-report-btn';
+					reportBtn.innerHTML = SIREN_SVG + ' 신고';
+					right.appendChild(reportBtn);
 				}
 
 				meta.appendChild(writer);
@@ -360,6 +852,178 @@
 				replyListEl.appendChild(li);
 			});
 		}
+
+		function renderReplyPage(data) {
+			if (!data) return;
+			replyTotalCount = (data.totalCount != null) ? Number(data.totalCount) : 0;
+			replyMaxPage = (data.maxPage != null) ? Number(data.maxPage) : 1;
+			replyPage = (data.currentPage != null) ? Number(data.currentPage) : 1;
+			const startPage = (data.startPage != null) ? Number(data.startPage) : 1;
+			const endPage = (data.endPage != null) ? Number(data.endPage) : replyMaxPage;
+			renderReplies(data.replyList || []);
+			renderReplyPagination(startPage, endPage);
+		}
+
+		function renderReplyPagination(startPage, endPage) {
+			const box = document.getElementById('replyPagination');
+			if (!box) return;
+			box.innerHTML = '';
+			if (replyMaxPage <= 1) return;
+
+			const prevBtn = document.createElement('button');
+			prevBtn.type = 'button';
+			prevBtn.className = 'page-btn';
+			prevBtn.textContent = '이전';
+			prevBtn.disabled = startPage <= 1;
+			prevBtn.addEventListener('click', function () {
+				loadReplyPage(Math.max(1, startPage - 1));
+			});
+			box.appendChild(prevBtn);
+
+			for (let p = startPage; p <= endPage; p++) {
+				const pageBtn = document.createElement('button');
+				pageBtn.type = 'button';
+				pageBtn.className = 'page-btn' + (p === replyPage ? ' active' : '');
+				pageBtn.textContent = String(p);
+				pageBtn.addEventListener('click', (function (targetPage) {
+					return function () { loadReplyPage(targetPage); };
+				})(p));
+				box.appendChild(pageBtn);
+			}
+
+			const nextBtn = document.createElement('button');
+			nextBtn.type = 'button';
+			nextBtn.className = 'page-btn';
+			nextBtn.textContent = '다음';
+			nextBtn.disabled = endPage >= replyMaxPage;
+			nextBtn.addEventListener('click', function () {
+				loadReplyPage(Math.min(replyMaxPage, endPage + 1));
+			});
+			box.appendChild(nextBtn);
+		}
+
+		function loadReplyPage(page) {
+			let target = page;
+			if (!target || target < 1) target = 1;
+			if (replyMaxPage && target > replyMaxPage) target = replyMaxPage;
+			fetch('/board/reply/list?boardNo=' + encodeURIComponent(currentBoardNo) + '&replyPage=' + encodeURIComponent(target))
+				.then(res => res.json())
+				.then(data => { renderReplyPage(data); })
+				.catch(function () {
+					alert('댓글을 불러오지 못했습니다.');
+				});
+		}
+
+		function openTierModal(tier) {
+			var modal = document.getElementById('tierGuideModal');
+			if (!modal) return;
+			var items = modal.querySelectorAll('.tier-guide-list li');
+			for (var i = 0; i < items.length; i++) {
+				items[i].classList.remove('current-tier');
+			}
+			var target = tier || 'SEED';
+			var matched = modal.querySelector('.tier-guide-list li[data-tier="' + target + '"]');
+			if (!matched) {
+				matched = modal.querySelector('.tier-guide-list li[data-tier="SEED"]');
+			}
+			if (matched) {
+				matched.classList.add('current-tier');
+			}
+			modal.classList.add('open');
+		}
+
+		function closeTierModal() {
+			var modal = document.getElementById('tierGuideModal');
+			if (modal) {
+				modal.classList.remove('open');
+			}
+		}
+
+		function setWriterModalTier(tier) {
+			var box = document.getElementById('writerModalTier');
+			if (!box) return;
+			box.innerHTML = '';
+			box.appendChild(createTierBadge(tier));
+		}
+
+		var WRITER_DEFAULT_AVATAR = '/profile-img/common_img.png';
+
+		function writerAvatarSrc(profile) {
+			if (!profile || profile === 'null') return WRITER_DEFAULT_AVATAR;
+			if (profile.indexOf('http') === 0) return profile;
+			return '/profile-img/' + profile;
+		}
+
+		var writerRequestSeq = 0;
+
+		function openWriterModal(btn) {
+			var memberNo = btn ? btn.dataset.memberNo : '';
+			var nickname = btn ? (btn.dataset.nickname || '') : '';
+			var link = document.getElementById('writerModalBoardLink');
+			var avatar = document.getElementById('writerModalAvatar');
+			var seq = ++writerRequestSeq;
+
+			document.getElementById('writerModalNickname').textContent = nickname || '-';
+			document.getElementById('writerModalEnrollDate').textContent = '-';
+			document.getElementById('writerModalBoardCount').textContent = '-';
+			document.getElementById('writerModalReplyCount').textContent = '-';
+			setWriterModalTier(null);
+			if (avatar) avatar.src = WRITER_DEFAULT_AVATAR;
+			link.href = memberNo ? '/board/list?writerNo=' + encodeURIComponent(memberNo) : '/board/list';
+			document.getElementById('writerProfileModal').classList.add('open');
+
+			if (!memberNo) return;
+
+			fetch('/board/writer/profile?memberNo=' + encodeURIComponent(memberNo))
+				.then(function(res) { return res.json(); })
+				.then(function(data) {
+					if (seq !== writerRequestSeq) return;
+					if (!data || data.ok !== true) {
+						alert('탈퇴했거나 존재하지 않는 회원입니다.');
+						closeWriterModal();
+						return;
+					}
+					var name = data.nickname || nickname;
+					document.getElementById('writerModalNickname').textContent = name || '-';
+					setWriterModalTier(data.writerTier);
+					if (avatar) avatar.src = writerAvatarSrc(data.profile);
+					document.getElementById('writerModalEnrollDate').textContent = data.enrollDate || '-';
+					document.getElementById('writerModalBoardCount').textContent = (data.boardCount != null ? data.boardCount : 0) + '개';
+					document.getElementById('writerModalReplyCount').textContent = (data.replyCount != null ? data.replyCount : 0) + '개';
+					link.href = '/board/list?writerNo=' + encodeURIComponent(data.memberNo || memberNo);
+				})
+				.catch(function() {
+					if (seq !== writerRequestSeq) return;
+					alert('작성자 정보를 불러오지 못했습니다.');
+					closeWriterModal();
+				});
+		}
+
+		function closeWriterModal() {
+			writerRequestSeq++;
+			var modal = document.getElementById('writerProfileModal');
+			if (modal) {
+				modal.classList.remove('open');
+			}
+		}
+
+		renderReplyPagination(
+			Number(replyListEl.dataset.startPage || 1),
+			Number(replyListEl.dataset.endPage || replyMaxPage)
+		);
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				closeTierModal();
+				closeWriterModal();
+			}
+		});
+	</script>
+	<script th:if="${sanctionMsg}" th:inline="javascript">
+		alert(/*[[${sanctionMsg}]]*/ '');
+	</script>
+	<script th:if="${errorMsg}" th:inline="javascript">
+		alert(/*[[${errorMsg}]]*/ '');
 	</script>
 </body>
 </html>

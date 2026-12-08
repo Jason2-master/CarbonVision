@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 마이페이지</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #222;
+        }
+
+        #myPageWrap {
+            width: 1280px;
+            max-width: 95%;
+            margin: 24px auto;
+        }
+
+        /* 상단 헤더 */
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 20px;
+            border: 1px solid #ccc;
+        }
+
+        .header-menu,
+        .header-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .header-menu a,
+        .header-nav a {
+            color: inherit;
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .header-menu a:hover,
+        .header-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .header-menu a.brand-link {
+            font-weight: bold;
+            font-size: 15px;
+            margin-right: 8px;
+        }
+
+        /* 메인 로고 공간 */
+        .logo-area {
+            min-height: 60px;
+            margin: 24px 0;
+        }
+
+        /* 본문 2단 레이아웃 */
+        .mypage-layout {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* 왼쪽 사이드바 */
+        #mypageSidebar {
+            width: 240px;
+            flex-shrink: 0;
+            border: 1px solid #ccc;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .profile-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .profile-img-box {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f7f7f7;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .profile-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            padding: 2px 8px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .mypage-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid #ccc;
+        }
+
+        .mypage-menu a {
+            color: inherit;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .mypage-menu a:hover {
+            text-decoration: underline;
+        }
+
+        /* 오른쪽 대시보드 영역 */
+        #mypageContent {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #ccc;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 상단 그래프 영역 */
+        .chart-box {
+            border: 1px solid #ccc;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .chart-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .period-btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .period-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            color: #333;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .period-btn:hover {
+            background-color: #f2f2f2;
+        }
+
+        .period-btn.active {
+            background-color: #333;
+            color: #fff;
+            border-color: #333;
+            font-weight: bold;
+        }
+
+        #loginStatsChartBox {
+            position: relative;
+            height: 300px;
+            padding: 8px;
+        }
+
+        /* 그래프 하단: 미처리 고지서 + 미처리 신고 2단 배치 */
+        .bottom-widgets {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .widget-group {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .widget-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .widget-more-link {
+            font-size: 13px;
+            color: #555;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .widget-more-link:hover {
+            text-decoration: underline;
+        }
+
+        .status-box {
+            flex: 1;
+            border: 1px solid #ccc;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .count-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pending-count {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .go-manage-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            background-color: #fff;
+            color: #333;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .go-manage-btn:hover {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .recent-box {
+            flex: 1;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        .recent-box h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+        }
+
+        .pending-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pending-list a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .pending-list a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="myPageWrap">
+        <!-- 상단 헤더 (URL은 프로젝트 경로에 맞춰 입력) -->
+        <header id="header">
+            <nav class="header-menu">
+		        <a href="/home" class="brand-link">메인페이지</a>
+		        <a href="/about">서비스 소개</a>
+		        <a href="/bill-analysis">고지서 AI 분석</a>
+		        <a href="/usage-stats">사용량·통계</a>
+		        <a href="/info-board/list">정보계시판</a>
+		        <a href="/ranking/list">랭킹</a>
+		        <a href="/challenge/list">챌린지</a>
+		        <a href="/board/list">커뮤니티</a>
+		    </nav>
+
+            <nav class="header-nav">
+                <a href="/member/logout">로그아웃</a>
+            </nav>
+        </header>
+
+        <!-- 메인 로고 공간 -->
+        <div class="logo-area"></div>
+
+        <!-- 관리자 마이페이지 본문 -->
+        <main class="mypage-layout">
+            <!-- 왼쪽 사이드바 -->
+            <aside id="mypageSidebar">
+                <div class="profile-box" th:if="${session.loginUser != null}">
+                    <div class="profile-img-box" th:with="prof=${session.loginUser.profile}">
+                        <img id="sidebarProfile"
+                             th:if="${!#strings.isEmpty(prof)}"
+                             th:src="${#strings.startsWith(prof, 'http') ? prof : '/profile-img/' + prof}"
+                             alt="프로필 사진">
+                        <span th:if="${#strings.isEmpty(prof)}">프로필 없음</span>
+                    </div>
+                    <div class="profile-info">
+                        <div id="sidebarId" th:text="${session.loginUser.memberId}">admin</div>
+                        <div id="sidebarNickname" th:text="${session.loginUser.nickname}">관리자</div>
+                        <span class="admin-badge">관리자</span>
+                    </div>
+                </div>
+
+                <nav class="mypage-menu">
+                    <a href="/admin/members">전체 회원 조회 / 상태 변경</a>
+                    <a href="#">미처리 고지서 관리</a>
+                    <a href="/board/admin/report?tab=report&status=PENDING&targetType=ALL&condition=targetWriter&keyword=">신고·제재 관리</a>
+                    <a href="/member/info">내 정보 조회/수정</a>
+                </nav>
+            </aside>
+
+            <!-- 오른쪽 대시보드 영역 -->
+            <section id="mypageContent">
+                <!-- 상단: 기간별 로그인 현황 막대그래프 -->
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <h2>회원 로그인 현황</h2>
+                        <div class="period-btn-group">
+                            <button type="button" class="period-btn active" data-period="1w">최근 1주</button>
+                            <button type="button" class="period-btn" data-period="1m">최근 1달</button>
+                            <button type="button" class="period-btn" data-period="3m">분기</button>
+                            <button type="button" class="period-btn" data-period="6m">반기</button>
+                        </div>
+                    </div>
+                    <div id="loginStatsChartBox">
+                        <canvas id="loginStatsCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 하단: 미처리 고지서 + 미처리 신고 -->
+                <div class="bottom-widgets">
+                    <!-- 미처리 고지서 -->
+                    <div class="widget-group">
+                        <div class="widget-header">
+                            <h2>미처리 고지서</h2>
+                        </div>
+                        <div class="status-box">
+                            <div class="count-row">
+                                <div id="pendingBillCount" class="pending-count">0건</div>
+                                <a href="#" class="go-manage-btn">처리하러 가기</a>
+                            </div>
+                            <div class="recent-box">
+                                <h3>최근 미처리 고지서 5건</h3>
+                                <ul id="pendingBillList" class="pending-list">
+                                    <li>불러오는 중...</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 미처리 신고 -->
+                    <div class="widget-group">
+                        <div class="widget-header">
+                            <h2>미처리 신고</h2>
+                        </div>
+                        <div class="status-box">
+                            <div class="count-row">
+                                <div id="pendingReportCount" class="pending-count">0건</div>
+                                <a href="/board/admin/report?tab=report&status=PENDING&targetType=ALL&condition=targetWriter&keyword="
+                                   class="go-manage-btn">처리하러 가기</a>
+                            </div>
+                            <div class="recent-box">
+                                <h3>최근 미처리 신고 5건</h3>
+                                <ul id="pendingReportList" class="pending-list">
+                                    <li>불러오는 중...</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const REPORT_MANAGE_URL =
+            "/board/admin/report?tab=report&status=PENDING&targetType=ALL&condition=targetWriter&keyword=";
+        const BILL_MANAGE_URL = "#";
+
+        const periodBtns = document.querySelectorAll(".period-btn");
+        const loginStatsChartBox = document.getElementById("loginStatsChartBox");
+        const loginStatsCanvas = document.getElementById("loginStatsCanvas");
+        const pendingBillCountEl = document.getElementById("pendingBillCount");
+        const pendingBillListEl = document.getElementById("pendingBillList");
+        const pendingReportCountEl = document.getElementById("pendingReportCount");
+        const pendingReportListEl = document.getElementById("pendingReportList");
+
+        let loginChartInstance = null;
+
+        function handleAuthStatus(res) {
+            if (res.status === 401) {
+                alert("로그인이 필요합니다.");
+                location.href = "/member/logIn";
+                return true;
+            }
+            if (res.status === 403) {
+                alert("관리자만 접근할 수 있습니다.");
+                location.href = "/";
+                return true;
+            }
+            return false;
+        }
+
+        function renderLoginChart(loginStats) {
+            if (typeof Chart === "undefined") {
+                loginStatsChartBox.textContent = "차트 라이브러리를 불러오지 못했습니다.";
+                return;
+            }
+
+            if (loginChartInstance) {
+                loginChartInstance.destroy();
+            }
+
+            const labels = (loginStats || []).map((item) => item.label || "");
+            const values = (loginStats || []).map((item) => Number(item.count || 0));
+
+            loginChartInstance = new Chart(loginStatsCanvas, {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "로그인 횟수",
+                            data: values,
+                            borderColor: "#4b8b6f",
+                            backgroundColor: "rgba(75, 139, 111, 0.15)",
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#4b8b6f"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${Number(ctx.raw || 0).toLocaleString()}회`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                callback: (value) => `${Number(value).toLocaleString()}회`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPendingBills(count, list) {
+            pendingBillCountEl.textContent = `${Number(count || 0).toLocaleString()}건`;
+            pendingBillListEl.innerHTML = "";
+
+            if (!list || list.length === 0) {
+                const li = document.createElement("li");
+                li.textContent = "미처리 고지서가 없습니다.";
+                pendingBillListEl.appendChild(li);
+                return;
+            }
+
+            list.forEach((item) => {
+                const li = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = BILL_MANAGE_URL;
+                link.textContent =
+                    `[${item.regDate || "-"}] ${item.nickname || "-"} · ${item.energyName || "기타"} (${item.usageYm || "-"})`;
+                li.appendChild(link);
+                pendingBillListEl.appendChild(li);
+            });
+        }
+
+        function renderPendingReports(count, list) {
+            pendingReportCountEl.textContent = `${Number(count || 0).toLocaleString()}건`;
+            pendingReportListEl.innerHTML = "";
+
+            if (!list || list.length === 0) {
+                const li = document.createElement("li");
+                li.textContent = "미처리 신고가 없습니다.";
+                pendingReportListEl.appendChild(li);
+                return;
+            }
+
+            list.forEach((item) => {
+                const li = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = REPORT_MANAGE_URL;
+                link.textContent =
+                    `[${item.createdAt || "-"}] (${item.targetType || "-"} #${item.targetNo}) ${item.reportReason || "-"} - 신고자: ${item.reporterNickname || "-"}`;
+                li.appendChild(link);
+                pendingReportListEl.appendChild(li);
+            });
+        }
+
+        async function loadAdminDashboard(period = "1w") {
+            try {
+                const params = new URLSearchParams({ period });
+                const res = await fetch(`/rest/admin/myPage?${params.toString()}`);
+
+                if (handleAuthStatus(res)) return;
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || "관리자 대시보드 정보를 불러오지 못했습니다.");
+                    return;
+                }
+
+                renderLoginChart(data.loginStats);
+                renderPendingBills(data.pendingBillCount, data.pendingBillList);
+                renderPendingReports(data.pendingReportCount, data.pendingReportList);
+            } catch (err) {
+                console.error(err);
+                alert("서버 통신 중 오류가 발생했습니다.");
+            }
+        }
+
+        async function loadLoginStatsOnly(period) {
+            try {
+                const params = new URLSearchParams({ period });
+                const res = await fetch(`/rest/admin/login-stats?${params.toString()}`);
+
+                if (handleAuthStatus(res)) return;
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || "로그인 현황을 불러오지 못했습니다.");
+                    return;
+                }
+
+                renderLoginChart(data.loginStats);
+            } catch (err) {
+                console.error(err);
+                alert("서버 통신 중 오류가 발생했습니다.");
+            }
+        }
+
+        periodBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                periodBtns.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                loadLoginStatsOnly(btn.dataset.period);
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAdminDashboard("1w");
+        });
+    </script>
+</body>
+</html>

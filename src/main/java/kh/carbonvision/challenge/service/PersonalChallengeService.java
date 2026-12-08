@@ -3,6 +3,7 @@ package kh.carbonvision.challenge.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,13 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import kh.carbonvision.challenge.mapper.PersonalChallengeMapper;
+import kh.carbonvision.challenge.model.ChallengeDetail;
+import kh.carbonvision.challenge.model.ChallengeParticipation;
 import kh.carbonvision.challenge.model.EnergyType;
 import kh.carbonvision.challenge.model.PersonalChallenge;
 
 @Service
 public class PersonalChallengeService {
-
-    private static final int SUCCESS_POINT = 1000;
 
     private static final BigDecimal AMOUNT_LIMIT = new BigDecimal("999.99");
 
@@ -27,6 +28,8 @@ public class PersonalChallengeService {
     };
 
     private static final String[] ENERGY_NAME = {"전기", "수도", "가스"};
+
+    private static final int[] PRESET_TARGET = {5, 10, 20};
 
     @Autowired
     private PersonalChallengeMapper personalChallengeMapper;
@@ -60,26 +63,182 @@ public class PersonalChallengeService {
             return;
         }
 
-        BigDecimal average = BigDecimal.valueOf(MONTHLY_AVERAGE[type - 1][month.getMonthValue() - 1]);
-        BigDecimal saved = average.subtract(usage);
+        BigDecimal baseline = selectBaseline(challenge.getMemberNo(), type, month);
+        BigDecimal saved = baseline.subtract(usage);
         BigDecimal savedTimes100 = saved.multiply(BigDecimal.valueOf(100));
 
-        boolean success = savedTimes100.compareTo(challenge.getTargetValue().multiply(average)) >= 0;
+        boolean success = savedTimes100.compareTo(challenge.getTargetValue().multiply(baseline)) >= 0;
 
         challenge.setStatus(success ? "SUCCESS" : "FAIL");
-        challenge.setAchievedValue(savedTimes100.divide(average, 2, RoundingMode.FLOOR));
+        challenge.setAchievedValue(savedTimes100.divide(baseline, 2, RoundingMode.FLOOR)
+                .max(AMOUNT_LIMIT.negate()).min(AMOUNT_LIMIT));
         challenge.setAchievedAmount(saved.max(AMOUNT_LIMIT.negate()).min(AMOUNT_LIMIT));
 
         int updated = personalChallengeMapper.updateChallengeResult(challenge);
 
-        if (updated == 1 && success) {
-            String reason = "[개인챌린지 " + month + " " + ENERGY_NAME[type - 1] + "] 성공 보상";
+        if (updated == 1 && challenge.getEarnedPoint() > 0) {
+            String reason = "[개인챌린지 " + month + " " + ENERGY_NAME[type - 1] + "] 달성 보상";
 
-            if (personalChallengeMapper.countChallengePoint(challenge.getMemberNo(), reason) == 0) {
+            int point = challenge.getEarnedPoint()
+                    - personalChallengeMapper.selectChallengePointSum(challenge.getMemberNo(), reason);
+
+            if (point > 0) {
                 personalChallengeMapper.insertChallengePoint(
-                        challenge.getMemberNo(), SUCCESS_POINT, reason);
+                        challenge.getMemberNo(), point, reason);
             }
         }
+    }
+
+    private BigDecimal selectLastYearUsage(int memberNo, int type, YearMonth month) {
+        BigDecimal usage = personalChallengeMapper.selectBillUsage(
+                memberNo, type, month.minusYears(1).toString());
+
+        return usage != null && usage.signum() > 0 ? usage : null;
+    }
+
+    private BigDecimal selectBaseline(int memberNo, int type, YearMonth month) {
+        BigDecimal lastYearUsage = selectLastYearUsage(memberNo, type, month);
+
+        if (lastYearUsage != null) {
+            return lastYearUsage;
+        }
+
+        return BigDecimal.valueOf(MONTHLY_AVERAGE[type - 1][month.getMonthValue() - 1]);
+    }
+
+    public ChallengeDetail selectChallengeDetail(int personalChallengeNo, int memberNo) {
+        PersonalChallenge challenge =
+                personalChallengeMapper.selectPersonalChallenge(personalChallengeNo, memberNo);
+
+        if (challenge == null) {
+            return null;
+        }
+
+        ChallengeDetail detail = new ChallengeDetail();
+        detail.setChallenge(challenge);
+
+        int type = challenge.getEnergyTypeNo();
+        String unit = challenge.getTargetUnit() == null ? "" : challenge.getTargetUnit().trim();
+        YearMonth month = toYearMonth(challenge.getStartDate());
+
+        if (!"%".equals(unit) || type < 1 || type > MONTHLY_AVERAGE.length
+                || !month.equals(toYearMonth(challenge.getEndDate()))) {
+            return detail;
+        }
+
+        BigDecimal lastYearUsage = selectLastYearUsage(memberNo, type, month);
+        BigDecimal baseline = selectBaseline(memberNo, type, month);
+
+        detail.setBaselineName(lastYearUsage != null ? "작년 같은 달 사용량" : "월 평균 사용량");
+        detail.setBaseline(baseline);
+        detail.setTargetUsage(baseline
+                .multiply(BigDecimal.valueOf(100).subtract(challenge.getTargetValue()))
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.CEILING));
+
+        if (!"PROGRESS".equals(challenge.getStatus())) {
+            detail.setUsage(personalChallengeMapper.selectBillUsage(memberNo, type, month.toString()));
+
+            if (challenge.getAchievedValue() != null && challenge.getTargetValue().signum() > 0) {
+                int rate = challenge.getAchievedValue()
+                        .multiply(BigDecimal.valueOf(100))
+                        .divide(challenge.getTargetValue(), 0, RoundingMode.FLOOR)
+                        .intValue();
+                detail.setAchievementRate(Math.max(0, Math.min(100, rate)));
+            }
+        }
+
+        return detail;
+    }
+
+    public ArrayList<PersonalChallenge> selectPresetList() {
+        ArrayList<PersonalChallenge> presetList = new ArrayList<>();
+
+        for (int type = 1; type <= ENERGY_NAME.length; type++) {
+            for (int target : PRESET_TARGET) {
+                PersonalChallenge preset = new PersonalChallenge();
+                preset.setEnergyTypeNo(type);
+                preset.setTargetValue(BigDecimal.valueOf(target));
+                preset.setTargetUnit("%");
+                preset.setChallengeName(ENERGY_NAME[type - 1] + " " + target + "% 줄이기");
+                presetList.add(preset);
+            }
+        }
+
+        return presetList;
+    }
+
+    public ArrayList<PersonalChallenge> selectPresetList(String month) {
+        ArrayList<PersonalChallenge> presetList = selectPresetList();
+
+        String targetMonth;
+
+        try {
+            targetMonth = YearMonth.parse(month).toString();
+        } catch (DateTimeParseException e) {
+            targetMonth = YearMonth.now().toString();
+        }
+
+        ArrayList<ChallengeParticipation> participationList =
+                personalChallengeMapper.selectParticipationList(targetMonth);
+
+        for (PersonalChallenge preset : presetList) {
+            ChallengeParticipation found = new ChallengeParticipation();
+
+            for (ChallengeParticipation participation : participationList) {
+                if (participation.getEnergyTypeNo() == preset.getEnergyTypeNo()
+                        && participation.getTargetValue().compareTo(preset.getTargetValue()) == 0) {
+                    found = participation;
+                    break;
+                }
+            }
+
+            preset.setParticipation(found);
+        }
+
+        return presetList;
+    }
+
+    public PersonalChallenge createChallenge(String presetKey, String month) {
+        YearMonth yearMonth;
+
+        try {
+            yearMonth = YearMonth.parse(month);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+
+        for (PersonalChallenge preset : selectPresetList()) {
+            if ((preset.getEnergyTypeNo() + "_" + preset.getTargetValue()).equals(presetKey)) {
+                preset.setStartDate(java.sql.Date.valueOf(yearMonth.atDay(1)));
+                preset.setEndDate(java.sql.Date.valueOf(yearMonth.atEndOfMonth()));
+                return preset;
+            }
+        }
+
+        return null;
+    }
+
+    public String checkChallenge(PersonalChallenge challenge) {
+        YearMonth month = toYearMonth(challenge.getStartDate());
+
+        if (month.isBefore(YearMonth.now())) {
+            return "지난달 챌린지에는 참여할 수 없습니다.";
+        }
+
+        if (personalChallengeMapper.selectBillUsage(
+                challenge.getMemberNo(), challenge.getEnergyTypeNo(), month.toString()) != null) {
+            return "이미 고지서가 등록된 달은 참여할 수 없습니다.";
+        }
+
+        for (PersonalChallenge other : personalChallengeMapper.selectPersonalChallengeList(challenge.getMemberNo())) {
+            if (other.getPersonalChallengeNo() != challenge.getPersonalChallengeNo()
+                    && other.getEnergyTypeNo() == challenge.getEnergyTypeNo()
+                    && toYearMonth(other.getStartDate()).equals(month)) {
+                return "그 달에는 이미 " + ENERGY_NAME[challenge.getEnergyTypeNo() - 1] + " 챌린지에 참여 중입니다.";
+            }
+        }
+
+        return null;
     }
 
     private YearMonth toYearMonth(java.util.Date date) {

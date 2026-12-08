@@ -26,5 +26,9 @@ public class Board {
 	private int categoryNo;
 
 	private String writerNickname;
+	private String writerTier;
+	
 	private int likeCount;
+	
+	private int replyCount;
 }

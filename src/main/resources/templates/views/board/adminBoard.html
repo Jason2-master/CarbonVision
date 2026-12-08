@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>게시물 · 공지 통합 관리</title>
+<style>
+	body { max-width: 1180px; margin: 40px auto; padding: 0 20px; }
+	.admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid; padding-bottom: 12px; }
+	.admin-header-actions { display: flex; gap: 8px; }
+	.btn { display: inline-block; padding: 7px 13px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; font-size: 13px; white-space: nowrap; }
+	.btn-sm { padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+	.btn-danger { color: #b91c1c; border-color: #fca5a5; }
+	.btn-restore { color: #15803d; border-color: #86efac; }
+	.admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+	.admin-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	.admin-filters select, .admin-search select, .admin-search input { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.admin-search { display: flex; gap: 6px; }
+	.bulk-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+	.bulk-actions { display: flex; gap: 6px; }
+	.board-table { width: 100%; border-collapse: collapse; }
+	.board-table th, .board-table td { padding: 10px 8px; border-bottom: 1px solid; text-align: center; font-size: 13px; white-space: nowrap; }
+	.board-table th { border-top: 1px solid; }
+	.board-table td.title { text-align: left; white-space: normal; word-break: break-word; min-width: 240px; font-size: 14px; }
+	.board-table td.title a { text-decoration: none; }
+	.board-table tr.notice-row { background-color: #fff8e6; }
+	.board-table tr.deleted-row { opacity: 0.6; background-color: #f9fafb; }
+	.status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+	.status-Y { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+	.status-N { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+	.notice-pill { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+	.action-group { display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
+	.board-empty { padding: 40px 0; }
+	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
+	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination a.active { font-weight: bold; }
+	.title-preview-btn { padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+	.title-preview-btn:hover { text-decoration: underline; }
+	.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+	.modal-backdrop.open { display: flex; }
+	.modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 580px; padding: 22px 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); }
+	.modal-box h3 { margin: 0 0 14px; font-size: 17px; }
+	.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+	.preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #475569; }
+	.preview-title { margin: 14px 0 10px; font-size: 15px; }
+	.preview-content { max-height: 320px; overflow-y: auto; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+	<div class="admin-header">
+		<h1>게시물 · 공지 통합 관리</h1>
+		<div class="admin-header-actions">
+			<a th:href="@{/board/admin}" class="btn">게시물 관리</a>
+			<a th:href="@{/board/admin/reply}" class="btn">댓글 관리</a>
+			<a th:href="@{/board/admin/report}" class="btn">신고·제재 관리</a>
+			<a th:href="@{/board/list}" class="btn">커뮤니티</a>
+		</div>
+	</div>
+
+	<form class="admin-toolbar" th:action="@{/board/admin}" method="get" id="filterForm">
+		<div class="admin-filters">
+			<select name="status" onchange="this.form.submit()">
+				<option value="ALL" th:selected="${status == 'ALL'}">상태: 전체</option>
+				<option value="Y" th:selected="${status == 'Y'}">게시중</option>
+				<option value="N" th:selected="${status == 'N'}">삭제됨</option>
+			</select>
+			<select name="notice" onchange="this.form.submit()">
+				<option value="ALL" th:selected="${notice == 'ALL'}">구분: 전체</option>
+				<option value="Y" th:selected="${notice == 'Y'}">공지글만</option>
+				<option value="N" th:selected="${notice == 'N'}">일반글만</option>
+			</select>
+			<select name="categoryNo" onchange="this.form.submit()">
+				<option value="0" th:selected="${categoryNo == 0}">카테고리: 전체</option>
+				<option value="1" th:selected="${categoryNo == 1}">공지</option>
+				<option value="2" th:selected="${categoryNo == 2}">자유</option>
+				<option value="3" th:selected="${categoryNo == 3}">절약 꿀팁</option>
+				<option value="4" th:selected="${categoryNo == 4}">챌린지 인증</option>
+			</select>
+		</div>
+
+		<div class="admin-search">
+			<select name="condition">
+				<option value="title" th:selected="${condition == 'title'}">제목</option>
+				<option value="content" th:selected="${condition == 'content'}">내용</option>
+				<option value="writer" th:selected="${condition == 'writer'}">작성자</option>
+			</select>
+			<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+			<button type="submit" class="btn">검색</button>
+		</div>
+	</form>
+
+	<div class="bulk-bar">
+		<span>총 <strong th:text="${totalCount}">0</strong>건</span>
+		<div class="bulk-actions">
+			<button type="button" class="btn btn-sm btn-danger" onclick="bulkStatus('N')">선택 삭제</button>
+			<button type="button" class="btn btn-sm btn-restore" onclick="bulkStatus('Y')">선택 복구</button>
+		</div>
+	</div>
+
+	<table class="board-table">
+		<thead>
+			<tr>
+				<th style="width: 36px;"><input type="checkbox" id="checkAll"></th>
+				<th style="width: 52px;">번호</th>
+				<th style="width: 68px;">상태</th>
+				<th style="width: 56px;">구분</th>
+				<th style="width: 86px;">카테고리</th>
+				<th>제목</th>
+				<th style="width: 110px;">작성자</th>
+				<th style="width: 96px;">작성일</th>
+				<th style="width: 50px;">조회</th>
+				<th style="width: 130px;">관리</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:if="${#lists.isEmpty(list)}">
+				<td colspan="10" class="board-empty">조건에 맞는 게시글이 없습니다.</td>
+			</tr>
+			<tr th:each="b : ${list}"
+			    th:classappend="${b.boardStatus == 'N'} ? 'deleted-row' : (${b.isNotice == 'Y'} ? 'notice-row' : '')">
+				<td><input type="checkbox" class="row-check" th:value="${b.boardNo}"></td>
+				<td th:text="${b.boardNo}">1</td>
+				<td>
+					<span th:if="${b.boardStatus == 'Y'}" class="status-pill status-Y">게시중</span>
+					<span th:if="${b.boardStatus == 'N'}" class="status-pill status-N">삭제됨</span>
+				</td>
+				<td>
+					<span th:if="${b.isNotice == 'Y'}" class="status-pill notice-pill">공지</span>
+					<span th:if="${b.isNotice != 'Y'}">일반</span>
+				</td>
+				<td th:switch="${b.categoryNo}">
+					<span th:case="1">공지</span>
+					<span th:case="2">자유</span>
+					<span th:case="3">절약 꿀팁</span>
+					<span th:case="4">챌린지 인증</span>
+					<span th:case="*" th:text="${b.categoryNo}">기타</span>
+				</td>
+				<td class="title">
+					<button type="button" class="title-preview-btn"
+					        th:data-board-no="${b.boardNo}"
+					        th:data-title="${b.boardTitle}"
+					        th:data-writer="${b.writerNickname}"
+					        th:data-created="${b.createdAt}"
+					        th:data-status="${b.boardStatus}"
+					        th:data-notice="${b.isNotice}"
+					        th:data-content="${b.boardContent}"
+					        onclick="openBoardPreview(this)">
+						<span th:if="${b.boardStatus == 'N'}">[삭제됨] </span>
+						<th:block th:text="${b.boardTitle}">제목</th:block>
+					</button>
+				</td>
+				<td th:text="${b.writerNickname}">작성자</td>
+				<td th:text="${b.createdAt}">2026-12-04</td>
+				<td th:text="${b.viewCount}">0</td>
+				<td>
+					<div class="action-group">
+						<button type="button" class="btn btn-sm"
+						        th:data-board-no="${b.boardNo}"
+						        th:data-next-notice="${b.isNotice == 'Y' ? 'N' : 'Y'}"
+						        onclick="toggleNotice(this)"
+						        th:text="${b.isNotice == 'Y' ? '공지 해제' : '공지 지정'}">공지 지정</button>
+						<button type="button" class="btn btn-sm"
+						        th:classappend="${b.boardStatus == 'Y'} ? 'btn-danger' : 'btn-restore'"
+						        th:data-board-no="${b.boardNo}"
+						        th:data-next-status="${b.boardStatus == 'Y' ? 'N' : 'Y'}"
+						        onclick="singleStatus(this)"
+						        th:text="${b.boardStatus == 'Y' ? '삭제' : '복구'}">삭제</button>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="board-pagination" th:if="${maxPage > 0}">
+		<a th:if="${currentPage > 1}"
+		   th:href="@{/board/admin(page=${currentPage - 1}, status=${status}, notice=${notice}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">이전</a>
+
+		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
+		   th:href="@{/board/admin(page=${p}, status=${status}, notice=${notice}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
+
+		<a th:if="${currentPage < maxPage}"
+		   th:href="@{/board/admin(page=${currentPage + 1}, status=${status}, notice=${notice}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword})}">다음</a>
+	</div>
+
+	<div class="modal-backdrop" id="boardPreviewModal" onclick="if(event.target === this) closeBoardPreview()">
+		<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="boardPreviewTitle">
+			<h3 id="boardPreviewTitle">게시글 내용 미리보기</h3>
+			<div class="preview-meta">
+				<span id="pvStatus" class="status-pill status-Y">게시중</span>
+				<span id="pvNotice" class="status-pill notice-pill" style="display:none;">공지</span>
+				<span>번호: <span id="pvNo">-</span></span>
+				<span>작성자: <strong id="pvWriter">-</strong></span>
+				<span>작성일: <span id="pvCreated">-</span></span>
+			</div>
+			<h4 id="pvTitle" class="preview-title">-</h4>
+			<div id="pvContent" class="preview-content">-</div>
+			<div class="modal-actions">
+				<a id="pvDetailLink" class="btn" th:href="@{/board/list}" target="_blank" rel="noopener">상세 페이지</a>
+				<button type="button" class="btn" onclick="closeBoardPreview()">닫기</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const checkAll = document.getElementById('checkAll');
+		checkAll.addEventListener('change', function () {
+			document.querySelectorAll('.row-check').forEach(cb => cb.checked = checkAll.checked);
+		});
+
+		function toggleNotice(btn) {
+			const boardNo = btn.dataset.boardNo;
+			const isNotice = btn.dataset.nextNotice;
+			fetch('/board/admin/notice', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo) + '&isNotice=' + encodeURIComponent(isNotice)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (!data.success) {
+					alert(data.message || '처리에 실패했습니다.');
+					return;
+				}
+				location.reload();
+			});
+		}
+
+		function singleStatus(btn) {
+			const boardNo = btn.dataset.boardNo;
+			const nextStatus = btn.dataset.nextStatus;
+			const msg = nextStatus === 'N' ? '이 게시글을 삭제 처리할까요?' : '이 게시글을 복구할까요?';
+			if (!confirm(msg)) return;
+			sendStatusUpdate([boardNo], nextStatus);
+		}
+
+		function bulkStatus(nextStatus) {
+			const checked = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => cb.value);
+			if (checked.length === 0) {
+				alert('게시글을 먼저 선택해 주세요.');
+				return;
+			}
+			const msg = nextStatus === 'N'
+				? checked.length + '건의 게시글을 삭제 처리할까요?'
+				: checked.length + '건의 게시글을 복구할까요?';
+			if (!confirm(msg)) return;
+			sendStatusUpdate(checked, nextStatus);
+		}
+
+		function sendStatusUpdate(boardNos, boardStatus) {
+			const params = new URLSearchParams();
+			boardNos.forEach(no => params.append('boardNos', no));
+			params.append('boardStatus', boardStatus);
+
+			fetch('/board/admin/status', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: params.toString()
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (!data.success) {
+					alert(data.message || '처리에 실패했습니다.');
+					return;
+				}
+				location.reload();
+			});
+		}
+
+		function openBoardPreview(btn) {
+			const d = btn.dataset;
+			const deleted = d.status === 'N';
+			const statusEl = document.getElementById('pvStatus');
+			statusEl.textContent = deleted ? '삭제됨' : '게시중';
+			statusEl.className = 'status-pill ' + (deleted ? 'status-N' : 'status-Y');
+			document.getElementById('pvNotice').style.display = d.notice === 'Y' ? '' : 'none';
+			document.getElementById('pvNo').textContent = d.boardNo || '-';
+			document.getElementById('pvWriter').textContent = d.writer || '-';
+			document.getElementById('pvCreated').textContent = d.created || '-';
+			document.getElementById('pvTitle').textContent = d.title || '(제목 없음)';
+			document.getElementById('pvContent').textContent = d.content || '(내용 없음)';
+
+			const link = document.getElementById('pvDetailLink');
+			if (deleted) {
+				link.style.display = 'none';
+			} else {
+				link.style.display = '';
+				link.href = '/board/detail?boardNo=' + encodeURIComponent(d.boardNo);
+			}
+			document.getElementById('boardPreviewModal').classList.add('open');
+		}
+
+		function closeBoardPreview() {
+			document.getElementById('boardPreviewModal').classList.remove('open');
+		}
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				closeBoardPreview();
+			}
+		});
+	</script>
+</body>
+</html>

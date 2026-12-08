@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>CarbonVision - 이용 안내</title>
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
+	background: #f6faf7;
+	color: #333;
+}
+
+/* 상단 네비게이션 (home.html과 동일) */
+header {
+	background: white;
+	padding: 18px 6%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.logo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: bold;
+	font-size: 20px;
+	color: #218653;
+	text-decoration: none;
+}
+
+.logo span {
+	background: #218653;
+	color: white;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+}
+
+nav {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+nav a {
+	text-decoration: none;
+	color: #555;
+	font-weight: 500;
+	font-size: 14px;
+}
+
+nav a:hover {
+	color: #218653;
+}
+
+.login-btn {
+	background: #218653;
+	color: white !important;
+	padding: 8px 18px;
+	border-radius: 20px;
+}
+
+/* 이용 안내 본문 스타일 */
+.container {
+	max-width: 1100px;
+	margin: 50px auto 80px;
+	padding: 0 20px;
+}
+
+#guide {
+	background: white;
+	padding: 60px 30px;
+	border-radius: 16px;
+	border: 1px solid #e5eee8;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.section-title {
+	text-align: center;
+	color: #218653;
+	font-size: 26px;
+	margin-bottom: 12px;
+}
+
+.section-desc {
+	text-align: center;
+	color: #666;
+	font-size: 15px;
+	margin-bottom: 50px;
+}
+
+.guide-list {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 25px;
+}
+
+.guide-step {
+	background: #fcfdfc;
+	border: 1px solid #edf5f0;
+	padding: 35px 25px;
+	border-radius: 14px;
+	text-align: center;
+	transition: transform 0.2s;
+}
+
+.guide-step:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 8px 20px rgba(33, 134, 83, 0.08);
+}
+
+.guide-number {
+	background: #218653;
+	color: white;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	font-weight: bold;
+	margin: 0 auto 20px;
+}
+
+.guide-step h3 {
+	font-size: 17px;
+	color: #222;
+	margin-bottom: 12px;
+}
+
+.guide-step p {
+	font-size: 14px;
+	color: #666;
+	line-height: 1.6;
+}
+
+footer {
+	background: #e8f4ec;
+	text-align: center;
+	padding: 30px 20px;
+	color: #66816f;
+	font-size: 13px;
+	border-top: 1px solid #d8ebd0;
+}
+
+@media ( max-width : 900px) {
+	.guide-list {
+		grid-template-columns: 1fr;
+	}
+}
+</style>
+</head>
+<body>
+	<header>
+		<a th:href="@{/home}" class="logo"><span>C</span> CarbonVision</a>
+		<nav>
+			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}"
+				style="color: #218653; font-weight: bold;">이용 안내</a> 
+				<a th:href="@{/ranking/list}">랭킹</a> 
+				<a th:href="@{/challenge/list}">챌린지 참여하기</a> 
+				<a th:href="@{/notice/list}">공지사항</a>
+				<a th:href="@{/faq}">FAQ</a>
+				<a th:href="@{/support}">고객센터</a>
+			<!-- 비로그인 상태일 때: 로그인 버튼 -->
+			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
+				class="login-btn"> 로그인 &gt; </a>
+			<!-- 로그인 상태일 때: 마이페이지 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
+				class="login-btn"> 마이페이지 </a>
+			<!-- 로그인 상태일 때: 로그아웃 버튼 -->
+			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
+				class="login-btn" style="background: #d9534f !important;"> 로그아웃
+			</a>
+		</nav>
+	</header>
+
+	<div class="container">
+		<!-- 02. 서비스 이용 안내 -->
+		<section id="guide">
+			<h2 class="section-title">CarbonVision 이용 안내</h2>
+			<p class="section-desc">CarbonVision은 다음과 같은 순서로 이용할 수 있습니다.</p>
+
+			<div class="guide-list">
+				<div class="guide-step">
+					<div class="guide-number">1</div>
+					<h3>회원가입 및 로그인</h3>
+					<p>
+						회원가입 후 로그인하여<br>CarbonVision 서비스를 이용합니다.
+					</p>
+				</div>
+
+				<div class="guide-step">
+					<div class="guide-number">2</div>
+					<h3>고지서 업로드</h3>
+					<p>
+						전기요금 고지서 이미지<br>또는 PDF 파일을 등록합니다.
+					</p>
+				</div>
+
+				<div class="guide-step">
+					<div class="guide-number">3</div>
+					<h3>AI 이미지 분석</h3>
+					<p>
+						AI가 고지서에서 전력 사용량과<br>요금 정보를 추출합니다.
+					</p>
+				</div>
+
+				<div class="guide-step">
+					<div class="guide-number">4</div>
+					<h3>절감 여부 확인</h3>
+					<p>
+						이전 사용량과 비교하여<br>에너지 절감 결과를 확인합니다.
+					</p>
+				</div>
+
+				<div class="guide-step">
+					<div class="guide-number">5</div>
+					<h3>포인트 확인</h3>
+					<p>
+						포인트 지급 기준에 따라<br>절감 혜택을 확인합니다.
+					</p>
+				</div>
+
+				<div class="guide-step">
+					<div class="guide-number">6</div>
+					<h3>챌린지 참여</h3>
+					<p>
+						다양한 에너지 절약 챌린지에<br>참여하고 포인트를 획득합니다.
+					</p>
+				</div>
+			</div>
+		</section>
+	</div>
+	<footer>
+		<p>CarbonVision | 지속 가능한 세상을 위한 우리의 약속</p>
+		<p style="margin-top: 4px; font-size: 11px; opacity: 0.8;">&copy;
+			2026 CarbonVision. All rights reserved.</p>
+	</footer>
+
+</body>
+</html>

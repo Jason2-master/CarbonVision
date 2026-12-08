@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>관리자 · 댓글 조회 / 삭제 / 제한</title>
+<style>
+	body { max-width: 1150px; margin: 40px auto; padding: 0 20px; }
+	.admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid; padding-bottom: 12px; }
+	.admin-header-actions { display: flex; gap: 8px; }
+	.btn { display: inline-block; padding: 7px 13px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; font-size: 13px; }
+	.btn-sm { padding: 4px 9px; font-size: 12px; }
+	.btn-danger { color: #b91c1c; border-color: #fca5a5; }
+	.btn-restore { color: #15803d; border-color: #86efac; }
+	.btn-warn { color: #b45309; border-color: #fcd34d; }
+	.admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+	.admin-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	.admin-filters select, .admin-search select, .admin-search input { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
+	.admin-search { display: flex; gap: 6px; }
+	.bulk-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+	.bulk-actions { display: flex; gap: 6px; }
+	.board-table { width: 100%; border-collapse: collapse; }
+	.board-table th, .board-table td { padding: 10px 8px; border-bottom: 1px solid; text-align: center; font-size: 14px; }
+	.board-table th { border-top: 1px solid; }
+	.board-table td.left { text-align: left; }
+	.board-table td.left a { text-decoration: none; }
+	.board-table tr.deleted-row { opacity: 0.6; background-color: #f9fafb; }
+	.status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; }
+	.status-Y { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+	.status-N { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+	.limit-N { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+	.board-empty { padding: 40px 0; }
+	.board-pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 20px; }
+	.board-pagination a { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination a.active { font-weight: bold; }
+	.reply-content-btn { display: block; width: 100%; max-width: 420px; padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.reply-content-btn:hover { text-decoration: underline; }
+	.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+	.modal-backdrop.open { display: flex; }
+	.modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 580px; padding: 22px 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); }
+	.modal-box h3 { margin: 0 0 14px; font-size: 17px; }
+	.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+	.preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #475569; }
+	.preview-board { margin: 14px 0 10px; font-size: 14px; font-weight: 700; }
+	.preview-content { max-height: 320px; overflow-y: auto; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+	<div class="admin-header">
+		<h1>댓글 조회 · 삭제 · 제한</h1>
+		<div class="admin-header-actions">
+			<a th:href="@{/board/admin}" class="btn">게시물 관리</a>
+			<a th:href="@{/board/admin/reply}" class="btn">댓글 관리</a>
+			<a th:href="@{/board/admin/report}" class="btn">신고·제재 관리</a>
+			<a th:href="@{/board/list}" class="btn">커뮤니티</a>
+		</div>
+	</div>
+
+	<form class="admin-toolbar" th:action="@{/board/admin/reply}" method="get">
+		<div class="admin-filters">
+			<select name="status" onchange="this.form.submit()">
+				<option value="ALL" th:selected="${status == 'ALL'}">댓글 상태: 전체</option>
+				<option value="Y" th:selected="${status == 'Y'}">게시중</option>
+				<option value="N" th:selected="${status == 'N'}">삭제됨</option>
+			</select>
+			<select name="allowComment" onchange="this.form.submit()">
+				<option value="ALL" th:selected="${allowComment == 'ALL'}">댓글 제한: 전체</option>
+				<option value="Y" th:selected="${allowComment == 'Y'}">허용됨</option>
+				<option value="N" th:selected="${allowComment == 'N'}">제한됨</option>
+			</select>
+		</div>
+
+		<div class="admin-search">
+			<select name="condition">
+				<option value="content" th:selected="${condition == 'content'}">댓글 내용</option>
+				<option value="writer" th:selected="${condition == 'writer'}">작성자</option>
+				<option value="boardTitle" th:selected="${condition == 'boardTitle'}">게시글 제목</option>
+			</select>
+			<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+			<button type="submit" class="btn">검색</button>
+		</div>
+	</form>
+
+	<div class="bulk-bar">
+		<span>총 <strong th:text="${totalCount}">0</strong>건</span>
+		<div class="bulk-actions">
+			<button type="button" class="btn btn-sm btn-danger" onclick="bulkReplyStatus('N')">선택 삭제</button>
+			<button type="button" class="btn btn-sm btn-restore" onclick="bulkReplyStatus('Y')">선택 복구</button>
+		</div>
+	</div>
+
+	<table class="board-table">
+		<thead>
+			<tr>
+				<th style="width: 36px;"><input type="checkbox" id="checkAll"></th>
+				<th style="width: 60px;">번호</th>
+				<th style="width: 75px;">상태</th>
+				<th style="width: 85px;">댓글허용</th>
+				<th style="width: 210px;">게시글</th>
+				<th>댓글 내용</th>
+				<th style="width: 110px;">작성자</th>
+				<th style="width: 130px;">작성일</th>
+				<th style="width: 155px;">관리</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:if="${#lists.isEmpty(list)}">
+				<td colspan="9" class="board-empty">조건에 맞는 댓글이 없습니다.</td>
+			</tr>
+			<tr th:each="r : ${list}" th:classappend="${r.replyStatus == 'N'} ? 'deleted-row'">
+				<td><input type="checkbox" class="row-check" th:value="${r.replyNo}"></td>
+				<td th:text="${r.replyNo}">1</td>
+				<td>
+					<span th:if="${r.replyStatus == 'Y'}" class="status-pill status-Y">게시중</span>
+					<span th:if="${r.replyStatus == 'N'}" class="status-pill status-N">삭제됨</span>
+				</td>
+				<td>
+					<span th:if="${r.allowComment == 'Y'}" class="status-pill status-Y">허용</span>
+					<span th:if="${r.allowComment != 'Y'}" class="status-pill limit-N">제한됨</span>
+				</td>
+				<td class="left">
+					<a th:if="${r.boardStatus == 'Y'}" th:href="@{/board/detail(boardNo=${r.boardNo})}" th:text="${r.boardTitle}">게시글 제목</a>
+					<span th:if="${r.boardStatus != 'Y'}" th:text="|[삭제글] ${r.boardTitle}|">게시글 제목</span>
+				</td>
+				<td class="left">
+					<button type="button" class="reply-content-btn"
+					        th:data-reply-no="${r.replyNo}"
+					        th:data-writer="${r.writerNickname}"
+					        th:data-created="${r.createdAt}"
+					        th:data-status="${r.replyStatus}"
+					        th:data-board-title="${r.boardTitle}"
+					        th:data-content="${r.replyContent}"
+					        onclick="openReplyPreview(this)"
+					        th:text="${r.replyContent}">댓글 내용</button>
+				</td>
+				<td th:text="${r.writerNickname}">작성자</td>
+				<td th:text="${r.createdAt}">2026-12-04 11:20</td>
+				<td>
+					<button type="button" class="btn btn-sm btn-warn"
+					        th:data-board-no="${r.boardNo}"
+					        th:data-next-allow="${r.allowComment == 'Y' ? 'N' : 'Y'}"
+					        onclick="toggleAllowComment(this)"
+					        th:text="${r.allowComment == 'Y' ? '댓글 제한' : '제한 해제'}">댓글 제한</button>
+					<button type="button" class="btn btn-sm"
+					        th:classappend="${r.replyStatus == 'Y'} ? 'btn-danger' : 'btn-restore'"
+					        th:data-reply-no="${r.replyNo}"
+					        th:data-next-status="${r.replyStatus == 'Y' ? 'N' : 'Y'}"
+					        onclick="singleReplyStatus(this)"
+					        th:text="${r.replyStatus == 'Y' ? '삭제' : '복구'}">삭제</button>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="board-pagination" th:if="${maxPage > 0}">
+		<a th:if="${currentPage > 1}"
+		   th:href="@{/board/admin/reply(page=${currentPage - 1}, status=${status}, allowComment=${allowComment}, condition=${condition}, keyword=${keyword})}">이전</a>
+
+		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
+		   th:href="@{/board/admin/reply(page=${p}, status=${status}, allowComment=${allowComment}, condition=${condition}, keyword=${keyword})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
+
+		<a th:if="${currentPage < maxPage}"
+		   th:href="@{/board/admin/reply(page=${currentPage + 1}, status=${status}, allowComment=${allowComment}, condition=${condition}, keyword=${keyword})}">다음</a>
+	</div>
+
+	<div class="modal-backdrop" id="replyPreviewModal" onclick="if(event.target === this) closeReplyPreview()">
+		<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="replyPreviewTitle">
+			<h3 id="replyPreviewTitle">댓글 전체 내용</h3>
+			<div class="preview-meta">
+				<span id="rvStatus" class="status-pill status-Y">게시중</span>
+				<span>번호: <span id="rvNo">-</span></span>
+				<span>작성자: <strong id="rvWriter">-</strong></span>
+				<span>작성일: <span id="rvCreated">-</span></span>
+			</div>
+			<div id="rvBoard" class="preview-board">-</div>
+			<div id="rvContent" class="preview-content">-</div>
+			<div class="modal-actions">
+				<button type="button" class="btn" onclick="closeReplyPreview()">닫기</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const checkAll = document.getElementById('checkAll');
+		checkAll.addEventListener('change', function () {
+			document.querySelectorAll('.row-check').forEach(cb => cb.checked = checkAll.checked);
+		});
+
+		function toggleAllowComment(btn) {
+			const boardNo = btn.dataset.boardNo;
+			const allowComment = btn.dataset.nextAllow;
+			const msg = allowComment === 'N'
+				? '이 게시글의 신규 댓글 작성을 제한할까요?'
+				: '이 게시글의 댓글 제한을 해제할까요?';
+			if (!confirm(msg)) return;
+
+			fetch('/board/admin/allow-comment', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'boardNo=' + encodeURIComponent(boardNo) + '&allowComment=' + encodeURIComponent(allowComment)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (!data.success) {
+					alert(data.message || '처리에 실패했습니다.');
+					return;
+				}
+				location.reload();
+			});
+		}
+
+		function singleReplyStatus(btn) {
+			const replyNo = btn.dataset.replyNo;
+			const nextStatus = btn.dataset.nextStatus;
+			const msg = nextStatus === 'N' ? '이 댓글을 삭제 처리할까요?' : '이 댓글을 복구할까요?';
+			if (!confirm(msg)) return;
+			sendReplyStatus([replyNo], nextStatus);
+		}
+
+		function bulkReplyStatus(nextStatus) {
+			const checked = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => cb.value);
+			if (checked.length === 0) {
+				alert('댓글을 먼저 선택해 주세요.');
+				return;
+			}
+			const msg = nextStatus === 'N'
+				? checked.length + '건의 댓글을 삭제 처리할까요?'
+				: checked.length + '건의 댓글을 복구할까요?';
+			if (!confirm(msg)) return;
+			sendReplyStatus(checked, nextStatus);
+		}
+
+		function sendReplyStatus(replyNos, replyStatus) {
+			const params = new URLSearchParams();
+			replyNos.forEach(no => params.append('replyNos', no));
+			params.append('replyStatus', replyStatus);
+
+			fetch('/board/admin/reply/status', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: params.toString()
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (!data.success) {
+					alert(data.message || '처리에 실패했습니다.');
+					return;
+				}
+				location.reload();
+			});
+		}
+
+		function openReplyPreview(btn) {
+			const d = btn.dataset;
+			const deleted = d.status === 'N';
+			const statusEl = document.getElementById('rvStatus');
+			statusEl.textContent = deleted ? '삭제됨' : '게시중';
+			statusEl.className = 'status-pill ' + (deleted ? 'status-N' : 'status-Y');
+			document.getElementById('rvNo').textContent = d.replyNo || '-';
+			document.getElementById('rvWriter').textContent = d.writer || '-';
+			document.getElementById('rvCreated').textContent = d.created || '-';
+			document.getElementById('rvBoard').textContent = d.boardTitle || '';
+			document.getElementById('rvContent').textContent = d.content || '(내용 없음)';
+			document.getElementById('replyPreviewModal').classList.add('open');
+		}
+
+		function closeReplyPreview() {
+			document.getElementById('replyPreviewModal').classList.remove('open');
+		}
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				closeReplyPreview();
+			}
+		});
+	</script>
+</body>
+</html>

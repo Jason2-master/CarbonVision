@@ -17,6 +17,7 @@ import lombok.ToString;
 public class Member {
 	
 	private int memberNo;
+	private String joinPath;
 	private String memberId;
 	private String memberPwd;
 	private String name;
@@ -28,5 +29,5 @@ public class Member {
 	private String profile;
 	private Date suspendEndDate;
 	private String memberRole;
-	
+	private int point;
 }

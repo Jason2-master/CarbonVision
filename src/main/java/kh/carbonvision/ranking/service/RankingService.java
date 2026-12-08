@@ -19,5 +19,7 @@ public class RankingService {
         return rankingMapper.selectRankingList(period);
 
     }
-
+    public long getTotalIssuedPoint() {
+        return rankingMapper.selectTotalIssuedPoint();
+    }
 }

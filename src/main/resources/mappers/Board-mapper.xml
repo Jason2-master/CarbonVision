@@ -2,6 +2,36 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.carbonvision.board.mapper.BoardMapper">
 
+	<sql id="memberTierJoin">
+		LEFT JOIN (
+			SELECT M2.MEMBER_NO,
+			       CASE
+			           WHEN EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M2.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL) THEN 'BANNED'
+			           WHEN M2.MEMBER_ROLE = 'ADMIN' THEN 'ADMIN'
+			           WHEN NVL(P2.TOTAL_POINT, 0) &lt;= 0 THEN 'SEED'
+			           WHEN P2.PCT &lt;= 1 THEN 'MASTER'
+			           WHEN P2.PCT &lt;= 5 THEN 'FOREST'
+			           WHEN P2.PCT &lt;= 15 THEN 'TREE'
+			           WHEN P2.PCT &lt;= 30 THEN 'FLOWER'
+			           WHEN P2.PCT &lt;= 50 THEN 'SPROUT'
+			           ELSE 'SEED'
+			       END AS WRITER_TIER
+			  FROM MEMBER M2
+			  LEFT JOIN (
+			      SELECT M3.MEMBER_NO,
+			             SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) AS TOTAL_POINT,
+			             PERCENT_RANK() OVER (ORDER BY SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) DESC) * 100 AS PCT
+			        FROM MEMBER M3
+			        JOIN POINT_HISTORY PH ON M3.MEMBER_NO = PH.MEMBER_NO
+			       WHERE M3.MEMBER_STATUS = 'Y'
+			         AND M3.MEMBER_ROLE = 'USER'
+			         AND NOT EXISTS (SELECT 1 FROM SANCTION S WHERE S.MEMBER_NO = M3.MEMBER_NO AND S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL)
+			       GROUP BY M3.MEMBER_NO
+			      HAVING SUM(NVL(PH.POINT_AMOUNT, 0) + NVL(PH.CHALLENGE_POINT, 0)) &gt; 0
+			  ) P2 ON M2.MEMBER_NO = P2.MEMBER_NO
+		) T ON (M.MEMBER_NO = T.MEMBER_NO)
+	</sql>
+
 	<select id="selectBoardCount" resultType="_int">
 		SELECT COUNT(*)
 		  FROM BOARD B
@@ -9,6 +39,9 @@
 		 WHERE B.BOARD_STATUS = 'Y'
 		<if test="categoryNo != null and categoryNo != 0">
 		   AND B.CATEGORY_NO = #{categoryNo}
+		</if>
+		<if test="writerNo != null">
+		   AND B.MEMBER_NO = #{writerNo}
 		</if>
 		<if test="keyword != null and keyword != ''">
 			<choose>
@@ -39,12 +72,18 @@
 				       B.ALLOW_COMMENT,
 				       B.CATEGORY_NO,
 				       M.NICKNAME AS WRITER_NICKNAME,
-				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+				       T.WRITER_TIER,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
+				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+				  <include refid="memberTierJoin"/>
 				 WHERE B.BOARD_STATUS = 'Y'
 				<if test="categoryNo != null and categoryNo != 0">
 				   AND B.CATEGORY_NO = #{categoryNo}
+				</if>
+				<if test="writerNo != null">
+				   AND B.MEMBER_NO = #{writerNo}
 				</if>
 				<if test="keyword != null and keyword != ''">
 					<choose>
@@ -89,9 +128,12 @@
 			       B.ALLOW_COMMENT,
 			       B.CATEGORY_NO,
 			       M.NICKNAME AS WRITER_NICKNAME,
-			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+			       T.WRITER_TIER,
+			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
+			       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
 			  FROM BOARD B
 			  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+			  <include refid="memberTierJoin"/>
 			 WHERE B.BOARD_STATUS = 'Y'
 			   AND B.IS_NOTICE = 'N'
 			   AND B.CREATED_AT &gt;= SYSDATE - 7
@@ -134,9 +176,11 @@
 		       B.ALLOW_COMMENT,
 		       B.CATEGORY_NO,
 		       M.NICKNAME AS WRITER_NICKNAME,
+		       T.WRITER_TIER,
 		       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
 		  FROM BOARD B
 		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+		  <include refid="memberTierJoin"/>
 		 WHERE B.BOARD_NO = #{boardNo}
 		   AND B.BOARD_STATUS = 'Y'
 	</select>
@@ -173,12 +217,50 @@
 		       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
 		       R.UPDATE_AT,
 		       R.REPLY_STATUS,
-		       M.NICKNAME AS WRITER_NICKNAME
+		       M.NICKNAME AS WRITER_NICKNAME,
+		       T.WRITER_TIER
 		  FROM REPLY R
 		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+		  <include refid="memberTierJoin"/>
 		 WHERE R.BOARD_NO = #{boardNo}
 		   AND R.REPLY_STATUS = 'Y'
+		   AND B.BOARD_STATUS = 'Y'
 		 ORDER BY R.REPLY_NO ASC
+	</select>
+
+	<select id="selectReplyCount" parameterType="long" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPLY R
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+		 WHERE R.BOARD_NO = #{boardNo}
+		   AND R.REPLY_STATUS = 'Y'
+		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<select id="selectReplyPageList" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT R.REPLY_NO,
+				       R.BOARD_NO,
+				       R.MEMBER_NO,
+				       R.REPLY_CONTENT,
+				       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       R.UPDATE_AT,
+				       R.REPLY_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER
+				  FROM REPLY R
+				  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+				  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+				  <include refid="memberTierJoin"/>
+				 WHERE R.BOARD_NO = #{boardNo}
+				   AND R.REPLY_STATUS = 'Y'
+				   AND B.BOARD_STATUS = 'Y'
+				 ORDER BY R.REPLY_NO ASC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
 	</select>
 
 	<insert id="insertReply" parameterType="kh.carbonvision.board.vo.Reply">
@@ -210,6 +292,14 @@
 		   AND REPLY_STATUS = 'Y'
 	</update>
 
+	<update id="deleteReplyByAdmin" parameterType="long">
+		UPDATE REPLY
+		   SET REPLY_STATUS = 'N',
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+		   AND REPLY_STATUS = 'Y'
+	</update>
+
 	<select id="selectAttachmentList" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
 		SELECT FILE_NO,
 		       REF_CATEGORY,
@@ -227,17 +317,19 @@
 	</select>
 
 	<select id="selectAttachment" parameterType="long" resultType="kh.carbonvision.board.vo.Attachment">
-		SELECT FILE_NO,
-		       REF_CATEGORY,
-		       REF_NO,
-		       ORIGINAL_NAME,
-		       CHANGE_NAME,
-		       FILE_PATH,
-		       UPLOAD_DATE,
-		       FILE_STATUS
-		  FROM ATTACHMENT
-		 WHERE FILE_NO = #{fileNo}
-		   AND FILE_STATUS = 'Y'
+		SELECT A.FILE_NO,
+		       A.REF_CATEGORY,
+		       A.REF_NO,
+		       A.ORIGINAL_NAME,
+		       A.CHANGE_NAME,
+		       A.FILE_PATH,
+		       A.UPLOAD_DATE,
+		       A.FILE_STATUS
+		  FROM ATTACHMENT A
+		 WHERE A.FILE_NO = #{fileNo}
+		   AND A.FILE_STATUS = 'Y'
+		   AND (A.REF_CATEGORY != 'BOARD'
+		        OR EXISTS (SELECT 1 FROM BOARD B WHERE B.BOARD_NO = A.REF_NO AND B.BOARD_STATUS = 'Y'))
 	</select>
 
 	<insert id="insertBoard" parameterType="kh.carbonvision.board.vo.Board">
@@ -303,5 +395,629 @@
 		   AND REF_NO = #{boardNo}
 		   AND FILE_STATUS = 'Y'
 	</update>
+
+	<select id="checkBoardScrap" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</select>
+
+	<insert id="insertBoardScrap">
+		INSERT INTO SCRAP (
+			SCRAP_NO, BOARD_NO, MEMBER_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(SCRAP_NO), 0) + 1 FROM SCRAP), #{boardNo}, #{memberNo}, SYSDATE
+		)
+	</insert>
+
+	<delete id="deleteBoardScrap">
+		DELETE FROM SCRAP
+		 WHERE BOARD_NO = #{boardNo}
+		   AND MEMBER_NO = #{memberNo}
+	</delete>
+
+	<select id="selectScrapBoardList" parameterType="_int" resultType="kh.carbonvision.board.vo.Board">
+		SELECT
+			B.BOARD_NO, B.CATEGORY_NO, B.MEMBER_NO, B.BOARD_TITLE, B.BOARD_CONTENT,
+			B.VIEW_COUNT, B.IS_NOTICE, B.ALLOW_COMMENT,
+			TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+			TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
+			B.BOARD_STATUS,
+			M.NICKNAME AS WRITER_NICKNAME,
+			T.WRITER_TIER,
+			(SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+		  FROM SCRAP S
+		  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
+		  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+		  <include refid="memberTierJoin"/>
+		 WHERE S.MEMBER_NO = #{memberNo}
+		   AND B.BOARD_STATUS = 'Y'
+		 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
+	</select>
+
+	<select id="selectScrapCount" parameterType="_int" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SCRAP S
+		  JOIN BOARD B ON (S.BOARD_NO = B.BOARD_NO)
+		 WHERE S.MEMBER_NO = #{memberNo}
+		   AND B.BOARD_STATUS = 'Y'
+	</select>
+
+	<select id="selectScrapList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT B.BOARD_NO,
+				       B.CATEGORY_NO,
+				       B.MEMBER_NO,
+				       B.BOARD_TITLE,
+				       B.BOARD_CONTENT,
+				       B.VIEW_COUNT,
+				       B.IS_NOTICE,
+				       B.ALLOW_COMMENT,
+				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+				       TO_CHAR(B.UPDATE_AT, 'YYYY-MM-DD') AS UPDATE_AT,
+				       B.BOARD_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT
+				  FROM SCRAP S
+				  JOIN BOARD B ON S.BOARD_NO = B.BOARD_NO
+				  JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+				  <include refid="memberTierJoin"/>
+				 WHERE S.MEMBER_NO = #{memberNo}
+				   AND B.BOARD_STATUS = 'Y'
+				 ORDER BY S.CREATED_AT DESC, S.SCRAP_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<select id="checkReport" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPORT
+		 WHERE MEMBER_NO = #{memberNo}
+		   AND TARGET_TYPE = #{targetType}
+		   AND TARGET_NO = #{targetNo}
+	</select>
+
+	<select id="selectReportTarget" resultType="kh.carbonvision.board.vo.Report">
+		<choose>
+			<when test="targetType == 'BOARD'">
+				SELECT B.MEMBER_NO AS TARGET_MEMBER_NO,
+				       B.BOARD_STATUS AS TARGET_STATUS
+				  FROM BOARD B
+				 WHERE B.BOARD_NO = #{targetNo}
+			</when>
+			<otherwise>
+				SELECT R.MEMBER_NO AS TARGET_MEMBER_NO,
+				       R.REPLY_STATUS AS TARGET_STATUS
+				  FROM REPLY R
+				 WHERE R.REPLY_NO = #{targetNo}
+			</otherwise>
+		</choose>
+	</select>
+
+	<insert id="insertReport" parameterType="kh.carbonvision.board.vo.Report">
+		INSERT INTO REPORT (
+			REPORT_NO, MEMBER_NO, REPORT_REASON, REPORT_CONTENT,
+			REPORT_STATUS, TARGET_TYPE, TARGET_NO, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(REPORT_NO), 0) + 1 FROM REPORT),
+			#{memberNo}, #{reportReason}, #{reportContent},
+			'PENDING', #{targetType}, #{targetNo}, SYSDATE
+		)
+	</insert>
+	
+			<sql id="adminBoardWhere">
+		<where>
+			<if test='status == "Y" or status == "N"'>
+				AND B.BOARD_STATUS = #{status}
+			</if>
+			<if test='notice == "Y" or notice == "N"'>
+				AND B.IS_NOTICE = #{notice}
+			</if>
+			<if test="categoryNo != null and categoryNo != 0">
+				AND B.CATEGORY_NO = #{categoryNo}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				<choose>
+					<when test="condition == 'title'">
+						AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'content'">
+						AND B.BOARD_CONTENT LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'writer'">
+						AND M.NICKNAME LIKE '%' || #{keyword} || '%'
+					</when>
+				</choose>
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminBoardCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM BOARD B
+		  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+		<include refid="adminBoardWhere"/>
+	</select>
+
+	<select id="selectAdminBoardList" resultType="kh.carbonvision.board.vo.Board">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT B.BOARD_NO,
+				       B.MEMBER_NO,
+				       B.BOARD_TITLE,
+				       B.BOARD_CONTENT,
+				       B.VIEW_COUNT,
+				       B.IS_NOTICE,
+				       TO_CHAR(B.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+				       B.UPDATE_AT,
+				       B.BOARD_STATUS,
+				       B.ALLOW_COMMENT,
+				       B.CATEGORY_NO,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
+				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
+				  FROM BOARD B
+				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
+				  <include refid="memberTierJoin"/>
+				<include refid="adminBoardWhere"/>
+				 ORDER BY B.IS_NOTICE DESC, B.BOARD_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="updateBoardNotice">
+		UPDATE BOARD
+		   SET IS_NOTICE = #{isNotice},
+		       CATEGORY_NO = CASE
+		           WHEN #{isNotice} = 'Y' THEN 1
+		           WHEN CATEGORY_NO = 1 THEN 2
+		           ELSE CATEGORY_NO
+		       END,
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+
+	<update id="updateBoardStatus">
+		UPDATE BOARD
+		   SET BOARD_STATUS = #{boardStatus},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+
+	<update id="updateBoardAttachmentsStatus">
+		UPDATE ATTACHMENT
+		   SET FILE_STATUS = #{fileStatus}
+		 WHERE REF_CATEGORY = 'BOARD'
+		   AND REF_NO = #{boardNo}
+	</update>
+	
+		<sql id="adminReplyWhere">
+		<where>
+			<if test='status == "Y" or status == "N"'>
+				AND R.REPLY_STATUS = #{status}
+			</if>
+			<if test='allowComment == "Y" or allowComment == "N"'>
+				AND B.ALLOW_COMMENT = #{allowComment}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				<choose>
+					<when test="condition == 'content'">
+						AND R.REPLY_CONTENT LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'writer'">
+						AND M.NICKNAME LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'boardTitle'">
+						AND B.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+					</when>
+				</choose>
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminReplyCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPLY R
+		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+		  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+		<include refid="adminReplyWhere"/>
+	</select>
+
+	<select id="selectAdminReplyList" resultType="kh.carbonvision.board.vo.Reply">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT R.REPLY_NO,
+				       R.BOARD_NO,
+				       R.MEMBER_NO,
+				       R.REPLY_CONTENT,
+				       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       R.UPDATE_AT,
+				       R.REPLY_STATUS,
+				       M.NICKNAME AS WRITER_NICKNAME,
+				       T.WRITER_TIER,
+				       B.BOARD_TITLE,
+				       B.BOARD_STATUS,
+				       B.ALLOW_COMMENT
+				  FROM REPLY R
+				  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
+				  JOIN MEMBER M ON (R.MEMBER_NO = M.MEMBER_NO)
+				  <include refid="memberTierJoin"/>
+				<include refid="adminReplyWhere"/>
+				 ORDER BY R.REPLY_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="updateReplyStatus">
+		UPDATE REPLY
+		   SET REPLY_STATUS = #{replyStatus},
+		       UPDATE_AT = SYSDATE
+		 WHERE REPLY_NO = #{replyNo}
+	</update>
+
+	<update id="updateBoardAllowComment">
+		UPDATE BOARD
+		   SET ALLOW_COMMENT = #{allowComment},
+		       UPDATE_AT = SYSDATE
+		 WHERE BOARD_NO = #{boardNo}
+	</update>
+
+	<select id="selectActiveSanction" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT * FROM (
+			SELECT SANCTION_NO,
+			       REPORT_NO,
+			       MEMBER_NO,
+			       SANCTION_TYPE,
+			       SANCTION_REASON,
+			       TO_CHAR(START_AT, 'YYYY-MM-DD HH24:MI') AS START_AT,
+			       TO_CHAR(END_AT, 'YYYY-MM-DD HH24:MI') AS END_AT
+			  FROM SANCTION
+			 WHERE MEMBER_NO = #{memberNo}
+			   AND (
+			       (SANCTION_TYPE = '영구 차단' AND END_AT IS NULL)
+			       OR (SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+			           AND (END_AT IS NULL OR END_AT &gt; SYSDATE))
+			   )
+			 ORDER BY SANCTION_NO DESC
+		)
+		 WHERE ROWNUM = 1
+	</select>
+
+	<sql id="adminReportWhere">
+		<where>
+			<if test='status == "PENDING" or status == "RESOLVED" or status == "REJECTED"'>
+				AND RP.REPORT_STATUS = #{status}
+			</if>
+			<if test='targetType == "BOARD" or targetType == "REPLY"'>
+				AND RP.TARGET_TYPE = #{targetType}
+			</if>
+			<if test="keyword != null and keyword != ''">
+				<choose>
+					<when test="condition == 'reporter'">
+						AND RM.NICKNAME LIKE '%' || #{keyword} || '%'
+					</when>
+					<when test="condition == 'targetWriter'">
+						AND (BM.NICKNAME LIKE '%' || #{keyword} || '%' OR RPM.NICKNAME LIKE '%' || #{keyword} || '%')
+					</when>
+					<when test="condition == 'reason'">
+						AND RP.REPORT_REASON LIKE '%' || #{keyword} || '%'
+					</when>
+				</choose>
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminReportCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM REPORT RP
+		  JOIN MEMBER RM ON (RP.MEMBER_NO = RM.MEMBER_NO)
+		  LEFT JOIN BOARD B ON (RP.TARGET_TYPE = 'BOARD' AND RP.TARGET_NO = B.BOARD_NO)
+		  LEFT JOIN MEMBER BM ON (B.MEMBER_NO = BM.MEMBER_NO)
+		  LEFT JOIN REPLY R ON (RP.TARGET_TYPE = 'REPLY' AND RP.TARGET_NO = R.REPLY_NO)
+		  LEFT JOIN MEMBER RPM ON (R.MEMBER_NO = RPM.MEMBER_NO)
+		<include refid="adminReportWhere"/>
+	</select>
+
+	<select id="selectAdminReportList" resultType="kh.carbonvision.board.vo.Report">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT RP.REPORT_NO,
+				       RP.MEMBER_NO,
+				       RP.REPORT_REASON,
+				       RP.REPORT_CONTENT,
+				       RP.REPORT_STATUS,
+				       RP.TARGET_TYPE,
+				       RP.TARGET_NO,
+				       TO_CHAR(RP.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       RM.NICKNAME AS REPORTER_NICKNAME,
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.MEMBER_NO ELSE R.MEMBER_NO END AS TARGET_MEMBER_NO,
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN BM.NICKNAME ELSE RPM.NICKNAME END AS TARGET_NICKNAME,
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_TITLE ELSE R.REPLY_CONTENT END AS TARGET_CONTENT,
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_STATUS ELSE R.REPLY_STATUS END AS TARGET_STATUS,
+				       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.BOARD_NO ELSE R.BOARD_NO END AS BOARD_NO_FOR_LINK,
+				       CASE WHEN RP.TARGET_TYPE = 'REPLY' THEN
+				           CEIL((SELECT COUNT(*)
+				                   FROM REPLY R2
+				                  WHERE R2.BOARD_NO = R.BOARD_NO
+				                    AND R2.REPLY_STATUS = 'Y'
+				                    AND R2.REPLY_NO &lt;= R.REPLY_NO) / 10)
+				       ELSE 1 END AS REPLY_PAGE
+				  FROM REPORT RP
+				  JOIN MEMBER RM ON (RP.MEMBER_NO = RM.MEMBER_NO)
+				  LEFT JOIN BOARD B ON (RP.TARGET_TYPE = 'BOARD' AND RP.TARGET_NO = B.BOARD_NO)
+				  LEFT JOIN MEMBER BM ON (B.MEMBER_NO = BM.MEMBER_NO)
+				  LEFT JOIN REPLY R ON (RP.TARGET_TYPE = 'REPLY' AND RP.TARGET_NO = R.REPLY_NO)
+				  LEFT JOIN MEMBER RPM ON (R.MEMBER_NO = RPM.MEMBER_NO)
+				<include refid="adminReportWhere"/>
+				 ORDER BY CASE WHEN RP.REPORT_STATUS = 'PENDING' THEN 0 ELSE 1 END, RP.REPORT_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<select id="selectReportDetail" resultType="kh.carbonvision.board.vo.Report">
+		SELECT RP.REPORT_NO,
+		       RP.MEMBER_NO,
+		       RP.REPORT_REASON,
+		       RP.REPORT_CONTENT,
+		       RP.REPORT_STATUS,
+		       RP.TARGET_TYPE,
+		       RP.TARGET_NO,
+		       CASE WHEN RP.TARGET_TYPE = 'BOARD' THEN B.MEMBER_NO ELSE R.MEMBER_NO END AS TARGET_MEMBER_NO
+		  FROM REPORT RP
+		  LEFT JOIN BOARD B ON (RP.TARGET_TYPE = 'BOARD' AND RP.TARGET_NO = B.BOARD_NO)
+		  LEFT JOIN REPLY R ON (RP.TARGET_TYPE = 'REPLY' AND RP.TARGET_NO = R.REPLY_NO)
+		 WHERE RP.REPORT_NO = #{reportNo}
+	</select>
+
+	<update id="updateReportStatus">
+		UPDATE REPORT
+		   SET REPORT_STATUS = #{reportStatus}
+		 WHERE REPORT_NO = #{reportNo}
+	</update>
+
+	<insert id="insertSanction">
+		INSERT INTO SANCTION (
+			SANCTION_NO, REPORT_NO, MEMBER_NO, SANCTION_TYPE, SANCTION_REASON, START_AT, END_AT, CREATED_AT
+		) VALUES (
+			(SELECT NVL(MAX(SANCTION_NO), 0) + 1 FROM SANCTION),
+			<choose>
+				<when test="reportNo > 0">#{reportNo}</when>
+				<otherwise>NULL</otherwise>
+			</choose>,
+			#{memberNo},
+			#{sanctionType},
+			#{sanctionReason},
+			SYSDATE,
+			<choose>
+				<when test="days != null">SYSDATE + #{days}</when>
+				<otherwise>NULL</otherwise>
+			</choose>,
+			SYSDATE
+		)
+	</insert>
+
+	<update id="updateMemberSuspendEndDate">
+		UPDATE MEMBER
+		   SET SUSPEND_END_DATE =
+		<choose>
+			<when test="permanent">TO_DATE('9999-12-31', 'YYYY-MM-DD')</when>
+			<otherwise>GREATEST(NVL(SUSPEND_END_DATE, SYSDATE), SYSDATE + #{days})</otherwise>
+		</choose>
+		 WHERE MEMBER_NO = #{memberNo}
+	</update>
+
+	<select id="selectAdminSanctionCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SANCTION S
+		  JOIN MEMBER M ON (S.MEMBER_NO = M.MEMBER_NO)
+		<where>
+			<if test="sanctionType != null and sanctionType != 'ALL'">
+				<choose>
+					<when test='sanctionType == "해제"'>
+						AND S.END_AT IS NOT NULL
+						AND S.END_AT &lt;= SYSDATE
+					</when>
+					<when test='sanctionType == "정지"'>
+						AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+					</when>
+					<otherwise>
+						AND S.SANCTION_TYPE = #{sanctionType}
+					</otherwise>
+				</choose>
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (M.NICKNAME LIKE '%' || #{keyword} || '%' OR M.MEMBER_ID LIKE '%' || #{keyword} || '%')
+			</if>
+		</where>
+	</select>
+
+	<select id="selectAdminSanctionList" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT S.SANCTION_NO,
+				       S.REPORT_NO,
+				       S.MEMBER_NO,
+				       S.SANCTION_TYPE,
+				       S.SANCTION_REASON,
+				       TO_CHAR(S.START_AT, 'YYYY-MM-DD HH24:MI') AS START_AT,
+				       TO_CHAR(S.END_AT, 'YYYY-MM-DD HH24:MI') AS END_AT,
+				       TO_CHAR(S.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
+				       M.NICKNAME AS MEMBER_NICKNAME,
+				       M.MEMBER_ID,
+				       CASE
+				           WHEN S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL THEN 1
+				           WHEN S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+				                AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE) THEN 1
+				           ELSE 0
+				       END AS ACTIVE
+				  FROM SANCTION S
+				  JOIN MEMBER M ON (S.MEMBER_NO = M.MEMBER_NO)
+				<where>
+					<if test="sanctionType != null and sanctionType != 'ALL'">
+						<choose>
+							<when test='sanctionType == "해제"'>
+								AND S.END_AT IS NOT NULL
+								AND S.END_AT &lt;= SYSDATE
+							</when>
+							<when test='sanctionType == "정지"'>
+								AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+							</when>
+							<otherwise>
+								AND S.SANCTION_TYPE = #{sanctionType}
+							</otherwise>
+						</choose>
+					</if>
+					<if test="keyword != null and keyword != ''">
+						AND (M.NICKNAME LIKE '%' || #{keyword} || '%' OR M.MEMBER_ID LIKE '%' || #{keyword} || '%')
+					</if>
+				</where>
+				 ORDER BY S.SANCTION_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<update id="releaseSanction">
+		UPDATE SANCTION
+		   SET END_AT = SYSDATE
+		 WHERE SANCTION_NO = #{sanctionNo}
+		   AND (END_AT IS NULL OR END_AT &gt; SYSDATE)
+	</update>
+
+	<select id="countActiveSanctions" resultType="_int">
+		SELECT COUNT(*)
+		  FROM SANCTION
+		 WHERE MEMBER_NO = #{memberNo}
+		   AND (
+		       (SANCTION_TYPE = '영구 차단' AND END_AT IS NULL)
+		       OR (SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
+		           AND (END_AT IS NULL OR END_AT &gt; SYSDATE))
+		   )
+	</select>
+
+	<update id="clearMemberSuspendEndDate">
+		UPDATE MEMBER
+		   SET SUSPEND_END_DATE = NULL
+		 WHERE MEMBER_NO = #{memberNo}
+	</update>
+
+	<sql id="adminMemberWhere">
+		<where>
+			<if test='status == "ACTIVE"'>
+				AND M.MEMBER_STATUS = 'Y'
+				AND NOT EXISTS (
+					SELECT 1 FROM SANCTION S
+					 WHERE S.MEMBER_NO = M.MEMBER_NO
+					   AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+					   AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				)
+			</if>
+			<if test='status == "SANCTIONED"'>
+				AND M.MEMBER_STATUS = 'Y'
+				AND EXISTS (
+					SELECT 1 FROM SANCTION S
+					 WHERE S.MEMBER_NO = M.MEMBER_NO
+					   AND S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+					   AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				)
+			</if>
+			<if test='status == "WITHDRAWN"'>
+				AND M.MEMBER_STATUS = 'N'
+			</if>
+			<if test="keyword != null and keyword != ''">
+				AND (M.MEMBER_ID LIKE '%' || #{keyword} || '%'
+				     OR M.NICKNAME LIKE '%' || #{keyword} || '%'
+				     OR M.EMAIL LIKE '%' || #{keyword} || '%')
+			</if>
+		</where>
+	</sql>
+
+	<select id="selectAdminMemberCount" resultType="_int">
+		SELECT COUNT(*)
+		  FROM MEMBER M
+		<include refid="adminMemberWhere"/>
+	</select>
+
+	<select id="selectAdminMemberList" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT * FROM (
+			SELECT ROWNUM AS RNUM, A.* FROM (
+				SELECT M.MEMBER_NO,
+				       M.MEMBER_ID,
+				       M.NICKNAME AS MEMBER_NICKNAME,
+				       M.EMAIL,
+				       M.MEMBER_STATUS,
+				       M.MEMBER_ROLE,
+				       TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS ENROLL_DATE,
+				       TO_CHAR(M.SUSPEND_END_DATE, 'YYYY-MM-DD') AS SUSPEND_END_DATE,
+				       NVL((SELECT COUNT(*) FROM SANCTION W
+				             WHERE W.MEMBER_NO = M.MEMBER_NO
+				               AND W.SANCTION_TYPE = '경고'), 0) AS WARNING_COUNT,
+				       NVL(SAN.SANCTION_NO, 0) AS SANCTION_NO,
+				       SAN.SANCTION_TYPE,
+				       SAN.END_AT
+				  FROM MEMBER M
+				  LEFT JOIN (
+				      SELECT * FROM (
+				          SELECT S.MEMBER_NO,
+				                 S.SANCTION_NO,
+				                 S.SANCTION_TYPE,
+				                 TO_CHAR(S.END_AT, 'YYYY-MM-DD HH24:MI') AS END_AT,
+				                 ROW_NUMBER() OVER (PARTITION BY S.MEMBER_NO
+				                                    ORDER BY CASE WHEN S.SANCTION_TYPE = '영구 차단' THEN 0 ELSE 1 END,
+				                                             S.SANCTION_NO DESC) AS RN
+				            FROM SANCTION S
+				           WHERE S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지', '영구 차단')
+				             AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE)
+				      )
+				     WHERE RN = 1
+				  ) SAN ON (M.MEMBER_NO = SAN.MEMBER_NO)
+				<include refid="adminMemberWhere"/>
+				 ORDER BY M.MEMBER_NO DESC
+			) A
+		)
+		 WHERE RNUM BETWEEN #{startRow} AND #{endRow}
+	</select>
+
+	<select id="selectMemberForSanction" resultType="kh.carbonvision.board.vo.Sanction">
+		SELECT MEMBER_NO,
+		       MEMBER_ID,
+		       NICKNAME AS MEMBER_NICKNAME,
+		       EMAIL,
+		       MEMBER_STATUS,
+		       MEMBER_ROLE,
+		       TO_CHAR(ENROLL_DATE, 'YYYY-MM-DD') AS ENROLL_DATE,
+		       TO_CHAR(SUSPEND_END_DATE, 'YYYY-MM-DD') AS SUSPEND_END_DATE
+		  FROM MEMBER
+		 WHERE MEMBER_NO = #{memberNo}
+	</select>
+
+	<select id="selectWriterProfile" resultType="map">
+		SELECT M.MEMBER_NO AS "memberNo",
+		       M.NICKNAME AS "nickname",
+		       M.PROFILE AS "profile",
+		       NVL(T.WRITER_TIER, 'SEED') AS "writerTier",
+		       TO_CHAR(M.ENROLL_DATE, 'YYYY-MM-DD') AS "enrollDate",
+		       (SELECT COUNT(*) FROM BOARD B WHERE B.MEMBER_NO = M.MEMBER_NO AND B.BOARD_STATUS = 'Y') AS "boardCount",
+		       (SELECT COUNT(*) FROM REPLY R WHERE R.MEMBER_NO = M.MEMBER_NO AND R.REPLY_STATUS = 'Y') AS "replyCount"
+		  FROM MEMBER M
+		  <include refid="memberTierJoin"/>
+		 WHERE M.MEMBER_NO = #{memberNo}
+		   AND M.MEMBER_STATUS = 'Y'
+	</select>
+
+	<select id="selectMemberTier" resultType="string">
+		SELECT T.WRITER_TIER
+		  FROM MEMBER M
+		<include refid="memberTierJoin"/>
+		 WHERE M.MEMBER_NO = #{memberNo}
+	</select>
 
 </mapper>

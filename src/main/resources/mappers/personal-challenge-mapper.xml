@@ -86,6 +86,7 @@
             ENERGY_TYPE_NO = #{energyTypeNo}
         WHERE PERSONAL_CHALLENGE_NO = #{personalChallengeNo}
           AND MEMBER_NO = #{memberNo}
+          AND STATUS = 'PROGRESS'
     </update>
 		
     <!-- 개인 챌린지 삭제 -->
@@ -115,11 +116,31 @@
           AND STATUS = 'PROGRESS'
     </update>
 
-    <select id="countChallengePoint" resultType="int">
-        SELECT COUNT(*)
+    <select id="selectChallengePointSum" resultType="int">
+        SELECT NVL(SUM(CHALLENGE_POINT), 0)
         FROM POINT_HISTORY
         WHERE MEMBER_NO = #{memberNo}
           AND POINT_REASON = #{reason}
+    </select>
+
+    <resultMap id="participationResultMap"
+               type="kh.carbonvision.challenge.model.ChallengeParticipation">
+        <result property="energyTypeNo" column="ENERGY_TYPE_NO"/>
+        <result property="targetValue" column="TARGET_VALUE"/>
+        <result property="joinCount" column="JOIN_COUNT"/>
+        <result property="successCount" column="SUCCESS_COUNT"/>
+        <result property="failCount" column="FAIL_COUNT"/>
+    </resultMap>
+
+    <select id="selectParticipationList" resultMap="participationResultMap">
+        SELECT ENERGY_TYPE_NO, TARGET_VALUE,
+               COUNT(*) AS JOIN_COUNT,
+               SUM(CASE WHEN STATUS = 'SUCCESS' THEN 1 ELSE 0 END) AS SUCCESS_COUNT,
+               SUM(CASE WHEN STATUS = 'FAIL' THEN 1 ELSE 0 END) AS FAIL_COUNT
+        FROM PERSONAL_CHALLENGE
+        WHERE TO_CHAR(START_DATE, 'YYYY-MM') = #{month}
+          AND TO_CHAR(END_DATE, 'YYYY-MM') = #{month}
+        GROUP BY ENERGY_TYPE_NO, TARGET_VALUE
     </select>
 
     <insert id="insertChallengePoint">
