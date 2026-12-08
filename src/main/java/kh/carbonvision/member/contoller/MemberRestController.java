@@ -9,6 +9,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -40,6 +42,7 @@ public class MemberRestController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
 	private final BCryptPasswordEncoder bcrypt;
+	private static final Logger loginLogger = LoggerFactory.getLogger("LOGIN_LOGGER");
 	
 	@PostMapping("logIn")
 	public String logIn(@ModelAttribute Member m,HttpSession session) {
@@ -47,6 +50,8 @@ public class MemberRestController {
 		if(loginUser != null && bcrypt.matches(m.getMemberPwd(), loginUser.getMemberPwd())) {
 			loginUser.setMemberPwd(null);
 			session.setAttribute("loginUser", loginUser);
+			loginLogger.info("LOGIN_SUCCESS|memberNo={}|memberId={}|joinPath={}",
+			        loginUser.getMemberNo(), loginUser.getMemberId(), loginUser.getJoinPath());
 			session.setMaxInactiveInterval(60*60);
 			System.out.println(loginUser);
 			return "success";
