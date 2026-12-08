@@ -891,19 +891,60 @@ footer {
 		</div>
 		<!-- 오늘의 날씨 & 탄소 절감 현황 -->
 		<div class="grid-weather-chart">
+			<!-- 오늘의 날씨 -->
 			<div class="card weather-card">
 				<h3 style="color: #218653; font-size: 15px;">☀️ 오늘의 날씨</h3>
-				<p style="color: #777; font-size: 12px; margin-top: 3px;">📍
-					서울특별시</p>
+				<p id="weatherLocation"
+					style="color: #777; font-size: 12px; margin-top: 5px;">📍 위치 확인
+					중...</p>
+				<!-- 현재 기온 및 날씨 상태 -->
 				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
-					<div style="font-size: 34px; font-weight: bold; color: #218653;">26°C</div>
-					<div style="font-size: 30px;">⛅</div>
+					style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0;">
+					<div id="weatherTemp"
+						style="font-size: 36px; font-weight: bold; color: #218653;">--°C</div>
+					<div style="text-align: center;">
+						<div id="weatherIcon" style="font-size: 38px;">🌤️</div>
+						<p id="weatherDescription" style="font-size: 12px; color: #777;">확인
+							중</p>
+					</div>
 				</div>
-				<p style="font-size: 12px; color: #555;">최저 18° | 최고 27°</p>
+				<!-- 최저 및 최고 기온 -->
+				<p id="weatherMinMax" style="font-size: 13px; color: #555;">최저
+					--° | 최고 --°</p>
+				<!-- 상세 날씨 정보 -->
 				<div
-					style="margin-top: 15px; background: white; padding: 10px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
+					style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #cde3d3;">
+					<div style="text-align: center;">
+						<div style="font-size: 23px;">💧</div>
+						<p style="font-size: 12px; color: #777; margin: 6px 0;">습도</p>
+						<strong id="weatherHumidity"
+							style="font-size: 16px; color: #218653;">--%</strong>
+					</div>
+					<div style="text-align: center;">
+						<div style="font-size: 23px;">💨</div>
+						<p style="font-size: 12px; color: #777; margin: 6px 0;">풍속</p>
+						<strong id="weatherWind" style="font-size: 16px; color: #218653;">--m/s</strong>
+					</div>
+					<div style="text-align: center;">
+						<div style="font-size: 23px;">🌡️</div>
+						<p style="font-size: 12px; color: #777; margin: 6px 0;">체감온도</p>
+						<strong id="weatherFeelsLike"
+							style="font-size: 16px; color: #218653;">--°C</strong>
+					</div>
+				</div>
+				<!-- 친환경 안내 문구 -->
+				<div
+					style="margin-top: 20px; background: white; padding: 12px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
 					🌱 오늘도 탄소 중립을 위해 함께해요!</div>
+				<!-- 날씨 데이터 출처 -->
+				<p style="font-size: 10px; color: #888; text-align: right; margin-top: 10px;">
+					날씨 데이터 제공: <a href="https://open-meteo.com/" target="_blank"
+						rel="noopener noreferrer" style="color: #888;">Open-Meteo</a>
+				</p>
+				<!-- 위치정보 이용 안내 -->
+				<p style="font-size: 10px; color: #777; line-height: 1.5; margin-top: 6px;">
+					위치 허용 시 좌표를 카카오 및 Open-Meteo에 전달하여 지역명과 날씨를 조회합니다. 위치 미허용 시 서울 기준
+					날씨를 제공합니다.</p>
 			</div>
 			<div class="card carbon-chart-card">
 				<div class="carbon-chart-header">
@@ -929,8 +970,7 @@ footer {
 		<div class="grid-ranking-challenge">
 			<!-- 왼쪽: 포인트 랭킹 -->
 			<div class="card">
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
 					<a th:href="@{/ranking/list}"
 						style="font-size: 12px; color: #666; text-decoration: none;">
@@ -939,12 +979,10 @@ footer {
 				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
 					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
 				<!-- 실제 DB 랭킹 데이터 -->
-				<div
-					style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
+				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
 					<div th:each="item : ${rankingList}">
 						<div th:if="${item.ranking == 1}"
 							style="font-size: 14px; margin-bottom: 5px;">👑</div>
-
 						<div th:text="${item.ranking} + '위'"
 							th:style="${item.ranking == 1} ?
                      'font-weight:bold; font-size:14px; color:#218653;' :
@@ -952,8 +990,7 @@ footer {
 						</div>
 						<div th:text="${item.nickname}"
 							style="font-weight: bold; font-size: 13px;"></div>
-						<div
-							th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
+						<div th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
 							style="font-size: 11px; color: #218653;"></div>
 					</div>
 					<div th:if="${#lists.isEmpty(rankingList)}"
@@ -1138,7 +1175,6 @@ footer {
         Object.keys(monthlyCarbon).length
             ? formatCarbon(totalCarbon)
             : "-";
-
     let carbonChart = null;
     function renderCarbonChart(months) {
         const labels = [];
@@ -1242,6 +1278,100 @@ footer {
             });
         });
     renderCarbonChart(6);
+</script>
+<!-- 사용자 위치 및 실시간 날씨 연동 -->
+<script>
+    function getWeatherInfo(code, isDay) {
+        if (code === 0) return [isDay ? '☀️' : '🌙', '맑음'];
+        if (code === 1) return [isDay ? '🌤️' : '🌙', '대체로 맑음'];
+        if (code === 2) return ['⛅', '구름 조금'];
+        if (code === 3) return ['☁️', '흐림'];
+        if ([45, 48].includes(code)) return ['🌫️', '안개'];
+        if ([51, 53, 55].includes(code)) return ['🌧️', '이슬비'];
+        if ([56, 57].includes(code)) return ['🌧️', '어는 이슬비'];
+        if ([61, 63, 65].includes(code)) return ['🌧️', '비'];
+        if ([66, 67].includes(code)) return ['🌧️', '어는 비'];
+        if ([71, 73, 75, 77].includes(code)) return ['❄️', '눈'];
+        if ([80, 81, 82].includes(code)) return ['🌦️', '소나기'];
+        if ([85, 86].includes(code)) return ['🌨️', '눈 소나기'];
+        if ([95, 96, 99].includes(code)) return ['⛈️', '뇌우'];
+        return ['🌡️', '날씨 정보 없음'];
+    }
+    function formatWeatherValue(value, digits, unit) {
+        return Number.isFinite(value)
+            ? value.toFixed(digits) + unit
+            : '--' + unit;
+    }
+    async function loadWeatherRegion(latitude, longitude) {
+        try {
+            const response = await fetch(
+                `/weather/region?latitude=${latitude}&longitude=${longitude}`
+            );
+            if (!response.ok) throw new Error('지역 조회 실패');
+            const data = await response.json();
+            document.getElementById('weatherLocation').textContent =
+                '📍 ' + (data.region || '지역 확인 불가');
+        } catch (error) {
+            document.getElementById('weatherLocation').textContent =
+                '📍 지역 확인 불가';
+        }
+    }
+    async function loadCurrentWeather(latitude, longitude) {
+        try {
+            const response = await fetch(
+                `/weather/current?latitude=${latitude}&longitude=${longitude}`
+            );
+            if (!response.ok) throw new Error('날씨 조회 실패');
+            const data = await response.json();
+            const current = data.current;
+            const daily = data.daily;
+            const weather = getWeatherInfo(
+                current.weather_code, current.is_day
+            );
+            document.getElementById('weatherTemp').textContent =
+                formatWeatherValue(current.temperature_2m, 1, '°C');
+            document.getElementById('weatherIcon').textContent = weather[0];
+            document.getElementById('weatherDescription').textContent = weather[1];
+            document.getElementById('weatherMinMax').textContent =
+                '최저 ' + formatWeatherValue(daily.temperature_2m_min[0], 1, '°')
+                + ' | 최고 ' + formatWeatherValue(daily.temperature_2m_max[0], 1, '°');
+            document.getElementById('weatherHumidity').textContent =
+                formatWeatherValue(current.relative_humidity_2m, 0, '%');
+            document.getElementById('weatherWind').textContent =
+                formatWeatherValue(current.wind_speed_10m, 2, 'm/s');
+            document.getElementById('weatherFeelsLike').textContent =
+                formatWeatherValue(current.apparent_temperature, 1, '°C');
+        } catch (error) {
+            document.getElementById('weatherIcon').textContent = '🌡️';
+            document.getElementById('weatherDescription').textContent =
+                '날씨 조회 실패';
+        }
+    }
+    function loadDefaultWeather() {
+        document.getElementById('weatherLocation').textContent =
+            '📍 서울특별시 (기본 지역)';
+        loadCurrentWeather(37.5665, 126.9780);
+    }
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                loadWeatherRegion(latitude, longitude);
+                loadCurrentWeather(latitude, longitude);
+            },
+            function(error) {
+                loadDefaultWeather();
+            },
+            {
+                enableHighAccuracy: false,
+                timeout: 10000,
+                maximumAge: 300000
+            }
+        );
+    } else {
+        loadDefaultWeather();
+    }
 </script>
 </body>
 <script>
