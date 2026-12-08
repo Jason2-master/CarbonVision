@@ -344,7 +344,7 @@ footer {
 				+ FAQ 등록 </a>
 		</div>
 		<!-- 실제 DB FAQ 목록 -->
-		<details class="faq-item" th:each="faq : ${faqList}">
+			<details class="faq-item" th:each="faq : ${faqList}" th:id="|faq-${faq.faqNo}|">
 			<summary class="faq-question">
 				<span class="q-icon">Q.</span> <span class="question-text"
 					th:text="${faq.question}"> 질문 내용 </span> <span class="arrow">⌄</span>
@@ -374,5 +374,19 @@ footer {
 	<footer>
 		<p>© 2026 CarbonVision. All rights reserved.</p>
 	</footer>
+	<!-- 메인페이지에서 선택한 FAQ 자동 펼치기 -->
+	<script>
+		document.addEventListener("DOMContentLoaded", function() {
+			const faqId = window.location.hash.substring(1);
+			const faqItem = document.getElementById(faqId);
+			if (faqItem && faqItem.tagName === "DETAILS") {
+				faqItem.open = true;
+				faqItem.scrollIntoView({
+					behavior : "smooth",
+					block : "center"
+				});
+			}
+		});
+	</script>
 </body>
 </html>

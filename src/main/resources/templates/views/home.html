@@ -1075,9 +1075,14 @@ footer {
 						&gt;</a>
 				</div>
 				<ul class="board-list">
-					<li><span>포인트는 어떻게 적립하나요?</span><span>2026-05-10</span></li>
-					<li><span>탄소 절감량 측정은 어떻게 되나요?</span><span>2026-05-01</span></li>
-					<li><span>회원 탈퇴 후 재가입 규정이 있나요?</span><span>2026-04-15</span></li>
+					<li th:each="faq : ${faqList}"><a
+						th:href="@{/faq} + '#faq-' + ${faq.faqNo}"
+						th:text="${faq.question}"
+						style="color: #555; text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px;">질문
+							제목</a>
+						<span th:text="${faq.regDate != null ? #dates.format(faq.regDate, 'yyyy-MM-dd') : '-'}"
+						style="flex-shrink: 0;">등록일</span></li>
+					<li th:if="${#lists.isEmpty(faqList)}"><span>등록된 FAQ가 없습니다.</span></li>
 				</ul>
 			</div>
 			<!-- 고객지원 배너 카드 -->

@@ -16,6 +16,8 @@ import kh.carbonvision.carbonstats.CarbonStatsService;
 import kh.carbonvision.challenge.service.PersonalChallengeService;
 import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.board.service.BoardService;
+import kh.carbonvision.faq.Faq;
+import kh.carbonvision.faq.FaqService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -28,7 +30,8 @@ public class HomeController {
 	private final CarbonStatsService carbonStatsService;
 	private final PersonalChallengeService personalChallengeService;
 	private final BoardService boardService;
-
+	private final FaqService faqService;
+	
 	@GetMapping("/bill-analysis")
 	public String billAnalysisPage() {
 		return "views/billanalysis/BillAnalysis";
@@ -54,6 +57,11 @@ public class HomeController {
 		model.addAttribute("challengeList", personalChallengeService.selectPresetList());
 		List<Board> communityList = boardService.selectBoardList(0, null, null, "latest", 1, 3);
 		model.addAttribute("communityList", communityList);
+		List<Faq> faqList = faqService.selectFaqList(null);
+		if (faqList.size() > 3) {
+		    faqList = new ArrayList<>(faqList.subList(0, 3));
+		}
+		model.addAttribute("faqList", faqList);
 		return "views/home";
 	}
 }
