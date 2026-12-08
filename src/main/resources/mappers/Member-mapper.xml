@@ -144,4 +144,104 @@
 	    GROUP BY TO_CHAR(P.POINT_DATE, 'YYYY-MM')
 	    ORDER BY YEAR_MONTH ASC
 	</select>
+	
+	<!-- ==================== 나의 커뮤니티 활동 조회 ==================== -->
+
+    <!-- 1. 내가 쓴 게시글 총 건수 -->
+    <select id="selectMyBoardCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM BOARD
+        WHERE MEMBER_NO = #{memberNo}
+          AND BOARD_STATUS = 'Y'
+    </select>
+
+    <!-- 1-2. 내가 쓴 게시글 목록 (페이징) -->
+    <select id="selectMyBoardList" resultType="kh.carbonvision.member.model.dto.MyCommunityDto">
+        SELECT *
+        FROM (
+            SELECT ROWNUM AS RNUM, A.*
+            FROM (
+                SELECT
+                    B.BOARD_NO,
+                    B.BOARD_TITLE,
+                    B.VIEW_COUNT,
+                    (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
+                    (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT,
+                    TO_CHAR(B.CREATED_AT, 'YYYY.MM.DD') AS CREATED_AT
+                FROM BOARD B
+                WHERE B.MEMBER_NO = #{memberNo}
+                  AND B.BOARD_STATUS = 'Y'
+                ORDER BY B.CREATED_AT DESC, B.BOARD_NO DESC
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+        )
+        WHERE RNUM &gt;= #{startRow}
+    </select>
+
+    <!-- 2. 내가 쓴 댓글 총 건수 (삭제된 원글 제외) -->
+    <select id="selectMyReplyCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM REPLY R
+        JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+        WHERE R.MEMBER_NO = #{memberNo}
+          AND R.REPLY_STATUS = 'Y'
+          AND B.BOARD_STATUS = 'Y'
+    </select>
+
+    <!-- 2-2. 내가 쓴 댓글 목록 (페이징) -->
+    <select id="selectMyReplyList" resultType="kh.carbonvision.member.model.dto.MyCommunityDto">
+        SELECT *
+        FROM (
+            SELECT ROWNUM AS RNUM, A.*
+            FROM (
+                SELECT
+                    R.REPLY_NO,
+                    R.BOARD_NO,
+                    B.BOARD_TITLE,
+                    R.REPLY_CONTENT,
+                    TO_CHAR(R.CREATED_AT, 'YYYY.MM.DD') AS CREATED_AT
+                FROM REPLY R
+                JOIN BOARD B ON R.BOARD_NO = B.BOARD_NO
+                WHERE R.MEMBER_NO = #{memberNo}
+                  AND R.REPLY_STATUS = 'Y'
+                  AND B.BOARD_STATUS = 'Y'
+                ORDER BY R.CREATED_AT DESC, R.REPLY_NO DESC
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+        )
+        WHERE RNUM &gt;= #{startRow}
+    </select>
+
+    <!-- 3. 내 좋아요 총 건수 (삭제된 원글 제외) -->
+    <select id="selectMyLikeCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM BOARD_LIKE L
+        JOIN BOARD B ON L.BOARD_NO = B.BOARD_NO
+        WHERE L.MEMBER_NO = #{memberNo}
+          AND B.BOARD_STATUS = 'Y'
+    </select>
+
+    <!-- 3-2. 내 좋아요 목록 (페이징) -->
+    <select id="selectMyLikeList" resultType="kh.carbonvision.member.model.dto.MyCommunityDto">
+        SELECT *
+        FROM (
+            SELECT ROWNUM AS RNUM, A.*
+            FROM (
+                SELECT
+                    B.BOARD_NO,
+                    B.BOARD_TITLE,
+                    NVL(M.NICKNAME, '알 수 없음') AS WRITER_NICKNAME,
+                    B.VIEW_COUNT,
+                    TO_CHAR(L.CREATED_AT, 'YYYY.MM.DD') AS CREATED_AT
+                FROM BOARD_LIKE L
+                JOIN BOARD B ON L.BOARD_NO = B.BOARD_NO
+                LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+                WHERE L.MEMBER_NO = #{memberNo}
+                  AND B.BOARD_STATUS = 'Y'
+                ORDER BY L.CREATED_AT DESC, B.BOARD_NO DESC
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+        )
+        WHERE RNUM &gt;= #{startRow}
+    </select>
 </mapper>

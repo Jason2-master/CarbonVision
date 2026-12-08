@@ -88,8 +88,12 @@ public class MemberViewController {
 	}
 	
 	@GetMapping("community")
-	public String community() {
-		return "community";
+	public String community(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return "redirect:/member/logIn";
+	    }
+	    return "community";
 	}
 	
 	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {

@@ -474,4 +474,21 @@ public class MemberRestController {
 	    data.put("success", true);
 	    return ResponseEntity.ok(data);
 	}
+	
+	@GetMapping("community")
+	public ResponseEntity<Map<String, Object>> getMyCommunity(
+	        @RequestParam(value = "tab", defaultValue = "board") String tab,
+	        @RequestParam(value = "page", defaultValue = "1") int page,
+	        HttpSession session) {
+
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    Map<String, Object> data = mService.selectMyCommunity(loginUser.getMemberNo(), tab, page);
+	    data.put("success", true);
+	    return ResponseEntity.ok(data);
+	}
 }
