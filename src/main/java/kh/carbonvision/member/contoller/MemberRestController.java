@@ -9,6 +9,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -40,6 +42,7 @@ public class MemberRestController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
 	private final BCryptPasswordEncoder bcrypt;
+	private static final Logger loginLogger = LoggerFactory.getLogger("LOGIN_LOGGER");
 	
 	@PostMapping("logIn")
 	public String logIn(@ModelAttribute Member m,HttpSession session) {
@@ -47,6 +50,9 @@ public class MemberRestController {
 		if(loginUser != null && bcrypt.matches(m.getMemberPwd(), loginUser.getMemberPwd())) {
 			loginUser.setMemberPwd(null);
 			session.setAttribute("loginUser", loginUser);
+			loginLogger.info("LOGIN_SUCCESS|memberNo={}|memberId={}|role={}|joinPath={}",
+			        loginUser.getMemberNo(), loginUser.getMemberId(),
+			        loginUser.getMemberRole(), loginUser.getJoinPath());
 			session.setMaxInactiveInterval(60*60);
 			System.out.println(loginUser);
 			return "success";
@@ -456,6 +462,19 @@ public class MemberRestController {
 	            loginUser.getMemberNo(), cleanStart, cleanEnd, page);
 	    data.put("success", true);
 
+	    return ResponseEntity.ok(data);
+	}
+	
+	@GetMapping("myPage")
+	public ResponseEntity<Map<String,Object>> getMyPageDashboard(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    Map<String, Object> data = mService.selectMyPageDashboard(loginUser.getMemberNo());
+	    data.put("success", true);
 	    return ResponseEntity.ok(data);
 	}
 }

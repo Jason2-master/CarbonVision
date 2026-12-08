@@ -21,6 +21,8 @@ public class TemplateResolverConfig {
 		return mResolver;
 	}
 	
+	
+	
 	@Bean
 	public ClassLoaderTemplateResolver boardResolver() {
 		ClassLoaderTemplateResolver bResolver = new ClassLoaderTemplateResolver();

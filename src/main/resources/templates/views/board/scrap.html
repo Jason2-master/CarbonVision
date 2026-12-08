@@ -13,6 +13,9 @@
 	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
 	.board-table td.writer-cell { white-space: nowrap; }
 	.board-empty { padding: 40px 0; }
+	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
+	.board-pagination a { padding: 6px 11px; border: 1px solid; border-radius: 4px; text-decoration: none; }
+	.board-pagination a.active { font-weight: bold; }
 	.board-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
 	.btn-back { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 	.tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; margin-left: 5px; vertical-align: middle; }
@@ -66,7 +69,7 @@
 				<td colspan="7" class="board-empty">스크랩한 게시글이 없습니다.</td>
 			</tr>
 			<tr th:each="b, stat : ${list}">
-				<td th:text="${#lists.size(list) - stat.index}">1</td>
+				<td th:text="${totalCount - (currentPage - 1) * 10 - stat.index}">1</td>
 				<td th:switch="${b.categoryNo}">
 					<span th:case="1">공지</span>
 					<span th:case="2">자유</span>
@@ -107,6 +110,7 @@
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
 							관리자
 						</span>
+						<th:block th:case="'BANNED'"></th:block>
 						<span th:case="*" class="tier-badge tier-SEED">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>
 							씨앗
@@ -119,6 +123,15 @@
 			</tr>
 		</tbody>
 	</table>
+
+	<div class="board-pagination" th:if="${maxPage > 0}">
+		<a th:if="${currentPage > 1}" th:href="@{/board/scrap(page=${currentPage - 1})}">이전</a>
+		<a th:each="p : ${#numbers.sequence(startPage, endPage)}"
+		   th:href="@{/board/scrap(page=${p})}"
+		   th:text="${p}"
+		   th:classappend="${p == currentPage} ? 'active'">1</a>
+		<a th:if="${currentPage < maxPage}" th:href="@{/board/scrap(page=${currentPage + 1})}">다음</a>
+	</div>
 
 	<div class="board-footer">
 		<a th:href="@{/board/list}" class="btn-back">목록으로</a>

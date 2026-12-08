@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import kh.carbonvision.member.model.vo.Member;
 
 @Controller
 @RequestMapping("/member")
@@ -53,8 +54,12 @@ public class MemberViewController {
 	}
 	
 	@GetMapping("myPage")
-	public String myPage() {
-		return "myPage";
+	public String myPage(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser != null && "ADMIN".equals(loginUser.getMemberRole())) {
+	        return "redirect:/admin/myPage";
+	    }
+	    return "myPage";
 	}
 	
 	@GetMapping("withdraw")

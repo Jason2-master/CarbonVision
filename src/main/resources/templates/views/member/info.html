@@ -147,8 +147,7 @@
 			<div id="changePwd" style="display:none">
 				
 				<div class="field">
-	                <label for="emailId">이메일 인증</label>
-	                <h5>계정 보호를 위해 가입된 이메일로 본인 확인이 필요합니다.</h5>
+	                <label for="emailId">계정 보호를 위해 가입된 이메일로 본인 확인이 필요합니다.</label>
 	                <div class="email-row">
 	                    <input type="text" disabled id="emailId" th:value="${(session.loginUser.email).split('@')[0].trim()}" required>
 	                    <span>@</span>
@@ -172,7 +171,7 @@
 	            </div>
 	            
 	            <div class="field">
-	                <label for="memberPwd">비밀번호</label>
+	                <label for="memberPwd">새 비밀번호</label>
 	                <input type="password" placeholder="영문·숫자·특수문자 중 3가지 이상 조합 (6자 이상)" id="memberPwd" name="memberPwd" maxlength="30"  required>
 	                <span id="pwdMsg"></span>
 	            </div>
