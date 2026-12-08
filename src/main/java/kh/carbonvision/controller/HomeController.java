@@ -46,7 +46,7 @@ public class HomeController {
 		return "views/billanalysis/BillAnalysis";
 	}
 
-	@GetMapping({ "/home" })
+	@GetMapping({ "/","/home" })
 	public String home(Model model) {
 		int totalMemberCount = memberService.getTotalMemberCount();
 		model.addAttribute("totalMemberCount", totalMemberCount);
