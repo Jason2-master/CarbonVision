@@ -22,4 +22,29 @@
             BA.MEMBER_NO ASC,
             BA.ENERGY_TYPE_NO ASC
     </select>
+	<select id="selectAllDailyUsage"
+		resultType="kh.carbonvision.carbonstats.CarbonStats">
+		SELECT
+		BA.MEMBER_NO AS memberNo,
+		BA.USAGE_YM AS usageYm,
+		BA.ENERGY_TYPE_NO AS energyTypeNo,
+		TO_CHAR(TRUNC(BA.REG_DATE), 'YYYY-MM-DD') AS regDate,
+		SUM(BA.USAGE_AMOUNT) AS usageAmount
+		FROM BILL_ANALYSIS BA
+		JOIN ENERGY_TYPE ET
+		ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
+		WHERE BA.ANALYSIS_STATUS = 'Y'
+		AND BA.USAGE_AMOUNT IS NOT NULL
+		AND BA.REG_DATE IS NOT NULL
+		GROUP BY
+		BA.MEMBER_NO,
+		BA.USAGE_YM,
+		BA.ENERGY_TYPE_NO,
+		TRUNC(BA.REG_DATE)
+		ORDER BY
+		TRUNC(BA.REG_DATE) ASC,
+		BA.MEMBER_NO ASC,
+		BA.USAGE_YM ASC,
+		BA.ENERGY_TYPE_NO ASC
+	</select>
 </mapper>

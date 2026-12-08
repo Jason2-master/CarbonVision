@@ -63,6 +63,7 @@ public class HomeController {
 		}
 		model.addAttribute("noticeList", noticeList);
 		model.addAttribute("carbonStats", carbonStatsService.getMonthlySummary());
+		model.addAttribute("dailyCarbonStats", carbonStatsService.getDailySummary());
 		model.addAttribute("challengeList", personalChallengeService.selectPresetList());
 		List<Board> communityList = boardService.selectBoardList(0, null, null, "latest", 1, 3);
 		model.addAttribute("communityList", communityList);

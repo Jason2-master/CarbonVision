@@ -952,7 +952,7 @@ footer {
 						<button type="button" data-months="12">1년</button>
 					</div>
 				</div>
-				<p class="carbon-chart-description">전체 회원의 월별 탄소 절감 추이를 확인하세요.</p>
+				<p class="carbon-chart-description">전체 회원의 탄소 절감 추이를 확인하세요.</p>
 				<div class="carbon-chart-total">
 					<span id="periodCarbonSaved">-</span> <small>kgCO₂eq</small>
 				</div>
@@ -1140,6 +1140,7 @@ footer {
 	<script th:src="@{/js/energy-standards.js}"></script>
 	<script th:inline="javascript">
     const carbonStats = /*[[${carbonStats}]]*/ [];
+    const dailyCarbonStats = /*[[${dailyCarbonStats}]]*/ [];
     const energyTypeMap = {
         1: "electric",
         2: "water",
@@ -1159,6 +1160,20 @@ footer {
         monthlyCarbon[row.usageYm] =
             (monthlyCarbon[row.usageYm] || 0) + reduction;
     });
+    const dailyCarbon = {};
+    dailyCarbonStats.forEach(row => {
+        const energyKey = energyTypeMap[row.energyTypeNo];
+        if (!energyKey || !row.usageYm || !row.regDate) return;
+        const month = Number(row.usageYm.substring(5, 7));
+        const standard = ENERGY_STANDARDS[energyKey];
+        const baseline = standard.baselineByMonth[month];
+        if (baseline == null) return;
+        const reduction =
+            (baseline * row.memberCount - row.totalUsage)
+            * standard.emissionFactor;
+        dailyCarbon[row.regDate] =
+            (dailyCarbon[row.regDate] || 0) + reduction;
+    });
     function formatCarbon(value) {
         return value.toLocaleString("ko-KR", {
             minimumFractionDigits: 2,
@@ -1176,33 +1191,62 @@ footer {
         const labels = [];
         const values = [];
         const now = new Date();
-        for (let i = months - 1; i >= 0; i--) {
-            const date = new Date(
-                now.getFullYear(),
-                now.getMonth() - i,
-                1
+        let periodTotal = 0;
+        let hasData = false;
+        if (months === 1) {
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const lastDay = new Date(year, month, 0).getDate();
+            const monthText = String(month).padStart(2, "0");
+            let cumulative = 0;
+            for (let day = 1; day <= lastDay; day++) {
+                const dayText = String(day).padStart(2, "0");
+                const key = year + "-" + monthText + "-" + dayText;
+                labels.push(month + "/" + day);
+                if (day > now.getDate()) {
+                    values.push(null);
+                    continue;
+                }
+                if (dailyCarbon[key] !== undefined) {
+                    cumulative += dailyCarbon[key];
+                    hasData = true;
+                }
+                values.push(
+                    hasData ? Number(cumulative.toFixed(2)) : null
+                );
+            }
+            periodTotal = cumulative;
+        } else {
+            for (let i = months - 1; i >= 0; i--) {
+                const date = new Date(
+                    now.getFullYear(),
+                    now.getMonth() - i,
+                    1
+                );
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1)
+                    .padStart(2, "0");
+                const key = year + "-" + month;
+                labels.push(year + "." + month);
+                values.push(
+                    monthlyCarbon[key] !== undefined
+                        ? Number(monthlyCarbon[key].toFixed(2))
+                        : null
+                );
+            }
+            periodTotal = values.reduce(
+                (sum, value) => sum + (value ?? 0), 0
             );
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1)
-                .padStart(2, "0");
-            const key = year + "-" + month;
-            labels.push(year + "." + month);
-            values.push(
-                monthlyCarbon[key] !== undefined
-                    ? Number(monthlyCarbon[key].toFixed(2))
-                    : null
-            );
+            hasData = values.some(value => value !== null);
         }
-        const periodTotal = values.reduce(
-            (sum, value) => sum + (value ?? 0), 0
-        );
-        const hasData = values.some(value => value !== null);
         document.getElementById("periodCarbonSaved").textContent =
             hasData ? formatCarbon(periodTotal) : "-";
-        document.getElementById("carbonChartMessage").textContent =
-            hasData
-                ? "고지서 분석 완료 데이터를 기준으로 계산됩니다."
-                : "해당 기간에 등록된 데이터가 없습니다.";
+            document.getElementById("carbonChartMessage").textContent =
+                hasData
+                    ? (months === 1
+                        ? "고지서 등록일 기준 누적 추정 탄소 절감량입니다."
+                        : "고지서 사용 연월 기준 추정 탄소 절감량입니다.")
+                    : "해당 기간에 등록된 데이터가 없습니다.";
         if (carbonChart) {
             carbonChart.destroy();
         }
