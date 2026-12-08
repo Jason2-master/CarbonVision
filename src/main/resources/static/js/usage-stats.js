@@ -6,22 +6,11 @@ function getBaselineArray(key) {
   return Array.from({ length: 12 }, (_, idx) => map[idx + 1]);
 }
 
-function calcAutoUsagePoints(key, actuals) {
-  const baseArr = getBaselineArray(key);
-  let sum = 0;
-  const monthly = actuals.map((val, idx) => {
-    if (val === null || val === undefined || val === "") return null;
-    const { points } = calcReductionAndPoints(baseArr[idx], Number(val));
-    sum += points;
-    return points;
-  });
-  return { monthly, sum };
-}
-
 async function loadStats(year) {
   let isLoggedIn = false;
   let dbBillPoint = 0;
   let dbChallengePoint = 0;
+  let pointsByEnergy = {};
   let data = {
     electric: Array(12).fill(null),
     water: Array(12).fill(null),
@@ -34,6 +23,7 @@ async function loadStats(year) {
       const json = await res.json();
       isLoggedIn = Boolean(json.loggedIn);
       if (isLoggedIn) {
+        pointsByEnergy = json.monthlyPoints || {};
         dbBillPoint = Number(json.billPoint || 0);
         dbChallengePoint = Number(json.challengePoint || 0);
         data = {
@@ -50,14 +40,12 @@ async function loadStats(year) {
   document.getElementById("guestBanner").style.display = isLoggedIn ? "none" : "block";
 
   let totalCarbon = 0;
-  let autoCalculatedUsagePoint = 0;
+
 
   ["electric", "water", "gas"].forEach((key) => {
     const actuals = data[key] || Array(12).fill(null);
-    if (isLoggedIn) {
-      autoCalculatedUsagePoint += calcAutoUsagePoints(key, actuals).sum;
-    }
-    const computed = renderEnergySection(key, actuals, isLoggedIn);
+
+    const computed = renderEnergySection(key, actuals, isLoggedIn, pointsByEnergy[key] || Array(12).fill(null));
     totalCarbon += computed.carbonSaved;
   });
 
@@ -70,7 +58,7 @@ async function loadStats(year) {
   document.getElementById("totalCarbonSaved").textContent = `${totalCarbon.toFixed(2)} kgCO₂eq`;
 }
 
-function renderEnergySection(key, actuals, isLoggedIn) {
+function renderEnergySection(key, actuals, isLoggedIn, monthlyPoints) {
   const cfg = ENERGY_STANDARDS[key];
   const baseArr = getBaselineArray(key);
   const canvasId = key === "electric" ? "chartElectric" : key === "water" ? "chartWater" : "chartGas";
@@ -80,9 +68,6 @@ function renderEnergySection(key, actuals, isLoggedIn) {
     return Number((baseArr[idx] - Number(val)).toFixed(2));
   });
 
-  const { monthly: monthlyPoints } = isLoggedIn
-    ? calcAutoUsagePoints(key, actuals)
-    : { monthly: Array(12).fill(null) };
 
   const cumulativeSaved = monthlySaved.reduce((acc, s) => (s !== null ? Number((acc + s).toFixed(2)) : acc), 0);
   const hasAnyData = actuals.some((v) => v !== null && v !== undefined && v !== "");
@@ -176,7 +161,7 @@ function renderMonthlyTable(cfg, baseArr, actuals, monthlySaved, monthlyPoints, 
         <tr><th>기준 사용량(전국 평균)</th>${isLoggedIn ? baseArr.map((b) => `<td>${b}</td>`).join("") : Array(12).fill(`<td class="no-data">-</td>`).join("")}</tr>
         <tr><th>실제 사용량</th>${actuals.map((a) => fmtCell(a)).join("")}</tr>
         <tr><th>월별 절감량</th>${monthlySaved.map((s) => fmtCell(s, true)).join("")}</tr>
-        <tr><th>적립 포인트 (1%당 100P)</th>${monthlyPoints.map((p) => fmtPointCell(p)).join("")}</tr>
+        <tr><th>적립 포인트</th>${monthlyPoints.map((p) => fmtPointCell(p)).join("")}</tr>
       </tbody>
     </table>
   `;

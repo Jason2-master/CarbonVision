@@ -3,18 +3,29 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.carbonvision.usagestats.model.mapper.UsageStatsMapper">
 
+    <select id="lockMember" resultType="int">
+        SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_NO = #{memberNo} FOR UPDATE
+    </select>
+
     <select id="selectMonthlyUsageByYear" resultType="kh.carbonvision.usagestats.model.vo.UsageStatsVO">
         SELECT
             BA.MEMBER_NO         AS memberNo,
             BA.USAGE_YM          AS usageYm,
             BA.ENERGY_TYPE_NO    AS energyTypeNo,
             ET.ENERGY_NAME       AS energyName,
-            SUM(BA.USAGE_AMOUNT) AS usageAmount
+            SUM(BA.USAGE_AMOUNT) AS usageAmount,
+            SUM(NVL(P.BILL_POINTS, 0)) AS pointAmount
         FROM BILL_ANALYSIS BA
         JOIN ENERGY_TYPE ET
           ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
+        LEFT JOIN (
+            SELECT MEMBER_NO, SUBSTR(POINT_REASON, 1, INSTR(POINT_REASON, ']')) AS TAG,
+                   SUM(POINT_AMOUNT) AS BILL_POINTS
+            FROM POINT_HISTORY WHERE MEMBER_NO = #{memberNo} AND NVL(CHALLENGE_POINT, 0) = 0
+            GROUP BY MEMBER_NO, SUBSTR(POINT_REASON, 1, INSTR(POINT_REASON, ']'))
+        ) P ON P.MEMBER_NO = BA.MEMBER_NO AND P.TAG = '[고지서#' || BA.ANALYSIS_NO || ']'
         WHERE BA.MEMBER_NO = #{memberNo}
-          AND BA.ANALYSIS_STATUS = 'Y'
+          AND BA.ANALYSIS_STATUS = 'Y' AND BA.USAGE_AMOUNT IS NOT NULL
           AND SUBSTR(BA.USAGE_YM, 1, 4) = #{year}
         GROUP BY
             BA.MEMBER_NO,
@@ -36,7 +47,7 @@
         JOIN ENERGY_TYPE ET
           ON BA.ENERGY_TYPE_NO = ET.ENERGY_TYPE_NO
         WHERE BA.MEMBER_NO = #{memberNo}
-          AND BA.ANALYSIS_STATUS = 'Y'
+          AND BA.ANALYSIS_STATUS = 'Y' AND BA.USAGE_AMOUNT IS NOT NULL
         ORDER BY BA.USAGE_YM ASC, BA.ENERGY_TYPE_NO ASC
     </select>
 
@@ -44,7 +55,7 @@
         SELECT COUNT(*)
           FROM POINT_HISTORY
          WHERE MEMBER_NO = #{memberNo}
-           AND POINT_REASON = #{pointReason}
+           AND INSTR(POINT_REASON, #{pointReason}) = 1 AND NVL(CHALLENGE_POINT, 0) = 0
            AND POINT_AMOUNT IS NOT NULL
     </select>
 

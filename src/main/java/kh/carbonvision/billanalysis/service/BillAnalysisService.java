@@ -28,6 +28,7 @@ public class BillAnalysisService {
             throw new IllegalArgumentException("필수 분석 항목(에너지 유형, 사용년월, 사용량)이 누락되었습니다.");
         }
 
+        billAnalysisMapper.lockMember(dto.getMemberNo());
         int inserted = billAnalysisMapper.insertBillAnalysis(dto);
         if (inserted <= 0) {
             throw new RuntimeException("BILL_ANALYSIS 테이블 저장에 실패했습니다.");
@@ -68,7 +69,7 @@ public class BillAnalysisService {
         for (Map<String, Object> row : list) {
             Object changeName = row.get("changeName");
             if (changeName != null && !changeName.toString().isBlank()) {
-                row.put("imageUrl", "/bill-analysis/" + changeName.toString());
+                row.put("imageUrl", "/api/bill-analysis/admin/image/" + changeName.toString());
             } else {
                 row.put("imageUrl", "");
             }
@@ -81,7 +82,9 @@ public class BillAnalysisService {
                                        Integer memberNo,
                                        Integer energyTypeNo,
                                        String usageYm,
-                                       Long usageAmount) {
+                                       Long usageAmount,
+                                       Integer pointAmount,
+                                       String pointReason) {
         if (analysisNo == null || memberNo == null || energyTypeNo == null || usageYm == null || usageAmount == null) {
             throw new IllegalArgumentException("관리자 직접 입력 필수 항목이 누락되었습니다.");
         }
@@ -93,9 +96,41 @@ public class BillAnalysisService {
         paramMap.put("usageYm", usageYm);
         paramMap.put("usageAmount", usageAmount);
 
+        billAnalysisMapper.lockMember(memberNo);
         int updated = billAnalysisMapper.updateManualBillAnalysis(paramMap);
         if (updated <= 0) {
             throw new RuntimeException("관리자 고지서 내역 업데이트에 실패했습니다.");
+        }
+
+        billAnalysisMapper.clearPreviousAwards(paramMap);
+        billAnalysisMapper.supersedePreviousBills(paramMap);
+
+        if (pointAmount != null) {
+            String tag = "[고지서#" + analysisNo + "]";
+            String finalReason = (pointReason != null && !pointReason.isBlank())
+                    ? (pointReason.startsWith(tag) ? pointReason : tag + " " + pointReason)
+                    : tag + " " + usageYm + " 고지서 관리자 직접 입력 포인트 적립";
+
+            Map<String, Object> pointParam = new HashMap<>();
+            pointParam.put("analysisNo", analysisNo);
+            pointParam.put("memberNo", memberNo);
+            pointParam.put("pointAmount", pointAmount);
+            pointParam.put("pointReason", finalReason);
+            pointParam.put("reasonTag", tag);
+
+            Long existingPointNo = billAnalysisMapper.selectPointHistoryNoByAnalysis(pointParam);
+            if (existingPointNo != null) {
+                pointParam.put("pointNo", existingPointNo);
+                int pointUpdated = billAnalysisMapper.updatePointHistoryAmount(pointParam);
+                if (pointUpdated <= 0) {
+                    throw new RuntimeException("기존 포인트 내역 수정에 실패했습니다.");
+                }
+            } else {
+                int pointInserted = billAnalysisMapper.insertPointHistory(pointParam);
+                if (pointInserted <= 0) {
+                    throw new RuntimeException("포인트 적립 내역 저장에 실패했습니다.");
+                }
+            }
         }
     }
 }
