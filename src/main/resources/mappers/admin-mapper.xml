@@ -8,7 +8,7 @@
     <select id="selectPendingBillCount" resultType="_int">
         SELECT COUNT(*)
         FROM BILL_ANALYSIS
-        WHERE ANALYSIS_STATUS = 'N'
+        WHERE ANALYSIS_STATUS = 'F'
     </select>
 
     <!-- 미처리 고지서 최근 5건 -->
@@ -25,7 +25,7 @@
             FROM BILL_ANALYSIS B
             LEFT JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
             LEFT JOIN ENERGY_TYPE E ON B.ENERGY_TYPE_NO = E.ENERGY_TYPE_NO
-            WHERE B.ANALYSIS_STATUS = 'N'
+            WHERE B.ANALYSIS_STATUS = 'F'
             ORDER BY B.REG_DATE DESC NULLS LAST, B.ANALYSIS_NO DESC
         )
         WHERE ROWNUM &lt;= 5
