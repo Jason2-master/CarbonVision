@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.inquiry.InquiryMapper">
+    <select id="selectMyInquiryList" resultType="kh.carbonvision.inquiry.Inquiry">
+        SELECT INQUIRY_NO, TITLE, CONTENT, REG_DATE, STATUS, MEMBER_NO
+        FROM INQUIRY
+        WHERE MEMBER_NO = #{memberNo}
+        ORDER BY INQUIRY_NO DESC
+    </select>
+    <select id="selectAllInquiryList" resultType="kh.carbonvision.inquiry.Inquiry">
+        SELECT INQUIRY_NO, TITLE, CONTENT, REG_DATE, STATUS, MEMBER_NO
+        FROM INQUIRY
+        ORDER BY INQUIRY_NO DESC
+    </select>
+    <select id="selectInquiryOne" resultType="kh.carbonvision.inquiry.Inquiry">
+        SELECT INQUIRY_NO, TITLE, CONTENT, REG_DATE, STATUS, MEMBER_NO
+        FROM INQUIRY
+        WHERE INQUIRY_NO = #{inquiryNo}
+    </select>
+    <insert id="insertInquiry" parameterType="kh.carbonvision.inquiry.Inquiry">
+        INSERT INTO INQUIRY
+        (INQUIRY_NO, TITLE, CONTENT, REG_DATE, STATUS, MEMBER_NO)
+        VALUES
+        (SEQ_INQUIRY_NO.NEXTVAL, #{title}, #{content}, SYSDATE, 'N', #{memberNo})
+    </insert>
+    <select id="selectReplyList" resultType="kh.carbonvision.inquiry.InquiryReply">
+        SELECT REPLY_NO, CONTENT, REG_DATE, MEMBER_NO, INQUIRY_NO
+        FROM INQUIRY_REPLY
+        WHERE INQUIRY_NO = #{inquiryNo}
+        ORDER BY REPLY_NO ASC
+    </select>
+    <insert id="insertReply" parameterType="kh.carbonvision.inquiry.InquiryReply">
+        INSERT INTO INQUIRY_REPLY
+        (REPLY_NO, CONTENT, REG_DATE, MEMBER_NO, INQUIRY_NO)
+        VALUES
+        (SEQ_INQUIRY_REPLY_NO.NEXTVAL, #{content}, SYSDATE, #{memberNo}, #{inquiryNo})
+    </insert>
+    <update id="updateInquiryStatus">
+        UPDATE INQUIRY
+        SET STATUS = 'Y'
+        WHERE INQUIRY_NO = #{inquiryNo}
+    </update>
+</mapper>
