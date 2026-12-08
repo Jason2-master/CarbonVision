@@ -28,6 +28,7 @@ const billHistoryBody = document.getElementById("billHistoryBody");
 const historySummaryText = document.getElementById("historySummaryText");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const saveBillBtn = document.getElementById("saveBillBtn");
+const requestAdminReviewBtn = document.getElementById("requestAdminReviewBtn");
 const resetBtn = document.getElementById("resetBtn");
 
 let isAiAnalyzed = false;
@@ -50,6 +51,13 @@ function setEnergyKey(key) {
   const std = ENERGY_STANDARDS[safeKey];
   energyTypeHidden.value = std.code;
   energyTypeDisplay.value = std.label;
+}
+
+function mapEnergyTypeNo(rawVal) {
+  const normalized = String(rawVal || "").trim().toLowerCase();
+  if (normalized === "2" || normalized.includes("water") || normalized.includes("수도")) return 2;
+  if (normalized === "3" || normalized.includes("gas") || normalized.includes("가스")) return 3;
+  return 1;
 }
 
 function syncBaselineDisplay() {
@@ -411,6 +419,42 @@ if (saveBillBtn) {
       alert(err.message || "DB 저장 중 오류가 발생했습니다.");
     } finally {
       saveBillBtn.disabled = false;
+    }
+  });
+}
+
+if (requestAdminReviewBtn) {
+  requestAdminReviewBtn.addEventListener("click", async () => {
+    if (!selectedFiles || selectedFiles.length === 0) {
+      alert("관리자 검토를 요청할 고지서 이미지를 먼저 선택해 주세요.");
+      return;
+    }
+
+    const formData = new FormData();
+    selectedFiles.forEach((file) => {
+      formData.append("files", file);
+    });
+    formData.append("energyTypeNo", String(mapEnergyTypeNo(energyTypeHidden ? energyTypeHidden.value : "")));
+    if (billingMonthInput && billingMonthInput.value) {
+      formData.append("usageYm", billingMonthInput.value);
+    }
+
+    try {
+      requestAdminReviewBtn.disabled = true;
+      const response = await fetch("/api/bill-analysis/request-review", {
+        method: "POST",
+        body: formData
+      });
+      const msg = await response.text();
+      if (!response.ok) {
+        alert(msg || "관리자 검토 요청에 실패했습니다.");
+        return;
+      }
+      alert("관리자 검토 요청이 접수되었습니다. 관리자 페이지에서 확인 후 처리됩니다.");
+    } catch (err) {
+      alert("관리자 검토 요청 중 오류가 발생했습니다: " + err.message);
+    } finally {
+      requestAdminReviewBtn.disabled = false;
     }
   });
 }

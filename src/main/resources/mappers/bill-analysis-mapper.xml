@@ -24,4 +24,83 @@
         )
     </insert>
 
+    <insert id="insertFailedBillAnalysis" parameterType="map">
+        <selectKey keyProperty="analysisNo" resultType="long" order="BEFORE">
+            SELECT NVL(MAX(ANALYSIS_NO), 0) + 1 FROM BILL_ANALYSIS
+        </selectKey>
+        INSERT INTO BILL_ANALYSIS (
+            ANALYSIS_NO,
+            MEMBER_NO,
+            ENERGY_TYPE_NO,
+            USAGE_YM,
+            USAGE_AMOUNT,
+            ANALYSIS_STATUS,
+            REG_DATE
+        ) VALUES (
+            #{analysisNo},
+            #{memberNo},
+            #{energyTypeNo},
+            #{usageYm},
+            NULL,
+            'F',
+            SYSDATE
+        )
+    </insert>
+
+    <insert id="insertBillAttachment" parameterType="map">
+        INSERT INTO ATTACHMENT (
+            FILE_NO,
+            REF_CATEGORY,
+            REF_NO,
+            ORIGINAL_NAME,
+            CHANGE_NAME,
+            FILE_PATH,
+            UPLOAD_DATE,
+            FILE_STATUS
+        ) VALUES (
+            (SELECT NVL(MAX(FILE_NO), 0) + 1 FROM ATTACHMENT),
+            'BILL_ANALYSIS',
+            #{refNo},
+            #{originalName},
+            #{changeName},
+            #{filePath},
+            SYSDATE,
+            'Y'
+        )
+    </insert>
+
+    <select id="selectFailedBillSubmissions" resultType="map">
+        SELECT
+            BA.ANALYSIS_NO      AS "analysisNo",
+            BA.MEMBER_NO        AS "memberNo",
+            M.MEMBER_ID         AS "memberId",
+            M.NAME              AS "memberName",
+            BA.ANALYSIS_STATUS  AS "analysisStatus",
+            BA.USAGE_YM         AS "usageYm",
+            BA.USAGE_AMOUNT     AS "usageAmount",
+            BA.ENERGY_TYPE_NO   AS "energyTypeNo",
+            AT.CHANGE_NAME      AS "changeName",
+            AT.FILE_PATH        AS "filePath"
+        FROM BILL_ANALYSIS BA
+        JOIN MEMBER M
+          ON BA.MEMBER_NO = M.MEMBER_NO
+        LEFT JOIN ATTACHMENT AT
+          ON AT.REF_CATEGORY = 'BILL_ANALYSIS'
+         AND AT.REF_NO = BA.ANALYSIS_NO
+         AND NVL(AT.FILE_STATUS, 'Y') = 'Y'
+        WHERE BA.ANALYSIS_STATUS = 'F'
+        ORDER BY BA.ANALYSIS_NO DESC
+    </select>
+
+    <update id="updateManualBillAnalysis" parameterType="map">
+        UPDATE BILL_ANALYSIS
+        SET
+            ENERGY_TYPE_NO  = #{energyTypeNo},
+            USAGE_YM        = #{usageYm},
+            USAGE_AMOUNT    = #{usageAmount},
+            ANALYSIS_STATUS = 'Y'
+        WHERE ANALYSIS_NO = #{analysisNo}
+          AND MEMBER_NO   = #{memberNo}
+    </update>
+
 </mapper>
