@@ -7,17 +7,20 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import kh.carbonvision.member.model.Service.MemberService;
-import kh.carbonvision.ranking.model.Ranking;
-import kh.carbonvision.ranking.service.RankingService;
-import kh.carbonvision.notice.Notice;
-import kh.carbonvision.notice.NoticeService;
+import jakarta.servlet.http.HttpSession;
+import kh.carbonvision.billanalysis.service.BillAnalysisService;
+import kh.carbonvision.board.service.BoardService;
+import kh.carbonvision.board.vo.Board;
 import kh.carbonvision.carbonstats.CarbonStatsService;
 import kh.carbonvision.challenge.service.PersonalChallengeService;
-import kh.carbonvision.board.vo.Board;
-import kh.carbonvision.board.service.BoardService;
 import kh.carbonvision.faq.Faq;
 import kh.carbonvision.faq.FaqService;
+import kh.carbonvision.member.model.Service.MemberService;
+import kh.carbonvision.member.model.vo.Member;
+import kh.carbonvision.notice.Notice;
+import kh.carbonvision.notice.NoticeService;
+import kh.carbonvision.ranking.model.Ranking;
+import kh.carbonvision.ranking.service.RankingService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -31,9 +34,15 @@ public class HomeController {
 	private final PersonalChallengeService personalChallengeService;
 	private final BoardService boardService;
 	private final FaqService faqService;
-	
+	private final BillAnalysisService billAnalysisService;
+
 	@GetMapping("/bill-analysis")
-	public String billAnalysisPage() {
+	public String billAnalysisPage(HttpSession session, Model model) {
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser != null && "ADMIN".equalsIgnoreCase(loginUser.getMemberRole())) {
+			model.addAttribute("submissions", billAnalysisService.getFailedBillSubmissions());
+			return "views/billanalysis/admin-manual";
+		}
 		return "views/billanalysis/BillAnalysis";
 	}
 
@@ -59,7 +68,7 @@ public class HomeController {
 		model.addAttribute("communityList", communityList);
 		List<Faq> faqList = faqService.selectFaqList(null);
 		if (faqList.size() > 3) {
-		    faqList = new ArrayList<>(faqList.subList(0, 3));
+			faqList = new ArrayList<>(faqList.subList(0, 3));
 		}
 		model.addAttribute("faqList", faqList);
 		return "views/home";

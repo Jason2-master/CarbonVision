@@ -402,10 +402,10 @@
                         <div class="status-box">
                             <div class="count-row">
                                 <div id="pendingBillCount" class="pending-count">0건</div>
-                                <a href="#" class="go-manage-btn">처리하러 가기</a>
+                                <a href="/bill-analysis" class="go-manage-btn">처리하러 가기</a>
                             </div>
                             <div class="recent-box">
-                                <h3>최근 미처리 고지서 5건</h3>
+                                <h3>최근 미처리 고지서</h3>
                                 <ul id="pendingBillList" class="pending-list">
                                     <li>불러오는 중...</li>
                                 </ul>
@@ -425,7 +425,7 @@
                                    class="go-manage-btn">처리하러 가기</a>
                             </div>
                             <div class="recent-box">
-                                <h3>최근 미처리 신고 5건</h3>
+                                <h3>최근 미처리 신고</h3>
                                 <ul id="pendingReportList" class="pending-list">
                                     <li>불러오는 중...</li>
                                 </ul>
@@ -440,7 +440,7 @@
     <script>
         const REPORT_MANAGE_URL =
             "/board/admin/report?tab=report&status=PENDING&targetType=ALL&condition=targetWriter&keyword=";
-        const BILL_MANAGE_URL = "#";
+        const BILL_MANAGE_URL = "/bill-analysis";
 
         const periodBtns = document.querySelectorAll(".period-btn");
         const loginStatsChartBox = document.getElementById("loginStatsChartBox");
