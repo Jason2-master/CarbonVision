@@ -114,8 +114,9 @@ public class KakaoController {
 		if(loginUser != null) {
 		    loginUser.setMemberPwd(null);
 		    session.setAttribute("loginUser", loginUser);
-		    loginLogger.info("LOGIN_SUCCESS|memberNo={}|memberId={}|joinPath={}",
-		            loginUser.getMemberNo(), loginUser.getMemberId(), loginUser.getJoinPath());
+		    loginLogger.info("LOGIN_SUCCESS|memberNo={}|memberId={}|role={}|joinPath={}",
+		            loginUser.getMemberNo(), loginUser.getMemberId(),
+		            loginUser.getMemberRole(), loginUser.getJoinPath());
 		    session.setMaxInactiveInterval(60 * 60);
 		    System.out.println(loginUser);
 		    String beforeURL = (String) session.getAttribute("beforeURL");

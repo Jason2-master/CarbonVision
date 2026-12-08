@@ -275,7 +275,6 @@
 		    </nav>
 		
 		    <nav class="header-nav">
-		        <a th:if="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}" href="#">관리자페이지</a>
 		        <a href="/member/logout">로그아웃</a>
 		    </nav>
 		</header>
@@ -306,7 +305,7 @@
                     <a href="/member/info">내 정보 조회/수정</a>
                     <a href="/member/point">포인트 적립 내역 조회</a>
                     <a href="/member/community">나의 커뮤니티 활동</a>
-                    <a th:unless="${session.loginUser != null and session.loginUser.memberRole == 'ADMIN'}" href="/member/withdraw">회원 탈퇴</a>
+                    <a href="/member/withdraw">회원 탈퇴</a>
                 </nav>
             </aside>
 
