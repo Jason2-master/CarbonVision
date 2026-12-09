@@ -219,7 +219,12 @@ public class BoardService {
 	}
 
 	public int updateBoardNotice(long boardNo, String isNotice) {
-		return bMapper.updateBoardNotice(boardNo, isNotice);
+		return updateBoardNotice(boardNo, isNotice, 2);
+	}
+
+	public int updateBoardNotice(long boardNo, String isNotice, int restoreCategoryNo) {
+		int targetCategory = (restoreCategoryNo == 3 || restoreCategoryNo == 4) ? restoreCategoryNo : 2;
+		return bMapper.updateBoardNotice(boardNo, isNotice, targetCategory);
 	}
 
 	@Transactional
