@@ -115,9 +115,10 @@
 					<td th:text="${rp.targetType == 'BOARD' ? '게시글' : '댓글'}">게시글</td>
 					<td th:text="${rp.targetNickname}">피신고자</td>
 					<td class="left">
-						<a th:if="${rp.targetType == 'BOARD' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink})}" th:text="${rp.targetContent}">대상 내용</a>
-						<a th:if="${rp.targetType == 'REPLY' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink}, replyPage=${rp.replyPage})} + '#reply-' + ${rp.targetNo}" th:text="${rp.targetContent}">대상 내용</a>
-						<span th:if="${rp.boardNoForLink == 0}" th:text="${rp.targetContent}">대상 내용</span>
+						<a th:if="${rp.targetStatus == 'Y' and rp.targetType == 'BOARD' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink})}" th:text="${rp.targetContent}">대상 내용</a>
+						<a th:if="${rp.targetStatus == 'Y' and rp.targetType == 'REPLY' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink}, replyPage=${rp.replyPage})} + '#reply-' + ${rp.targetNo}" th:text="${rp.targetContent}">대상 내용</a>
+						<span th:if="${rp.targetStatus != 'Y' or rp.boardNoForLink == 0}" th:text="${rp.targetContent != null ? rp.targetContent : '대상이 존재하지 않습니다'}">대상 내용</span>
+						<span th:if="${rp.targetStatus != 'Y'}" class="status-pill st-REJECTED" th:text="${rp.targetStatus == 'P' ? '영구삭제' : (rp.targetStatus == 'N' ? '삭제됨' : '대상 없음')}">삭제됨</span>
 					</td>
 					<td th:text="${rp.reportReason}" th:title="${rp.reportContent}">사유</td>
 					<td th:text="${rp.reporterNickname}">신고자</td>
@@ -315,7 +316,7 @@
 			</div>
 			<div class="modal-row">
 				<label>상세 사유</label>
-				<textarea id="mReason" rows="3" placeholder="제재 사유를 입력하세요"></textarea>
+				<textarea id="mReason" rows="3" maxlength="300" placeholder="제재 사유를 입력하세요 (300자까지)"></textarea>
 			</div>
 			<div class="modal-actions">
 				<button type="button" class="btn" onclick="closeProcessModal()">취소</button>
@@ -341,7 +342,7 @@
 			</div>
 			<div class="modal-row">
 				<label>제재 사유</label>
-				<textarea id="msReason" rows="3" placeholder="제재 사유를 입력하세요"></textarea>
+				<textarea id="msReason" rows="3" maxlength="300" placeholder="제재 사유를 입력하세요 (300자까지)"></textarea>
 			</div>
 			<div class="modal-actions">
 				<button type="button" class="btn" onclick="closeMemberSanctionModal()">취소</button>

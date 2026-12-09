@@ -43,6 +43,10 @@
 	.preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #475569; }
 	.preview-title { margin: 14px 0 10px; font-size: 15px; }
 	.preview-content { max-height: 320px; overflow-y: auto; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+	.modal-field { margin: 14px 0; font-size: 14px; }
+	.modal-field label { display: block; font-weight: 600; margin-bottom: 6px; }
+	.modal-field select { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+	.modal-hint { margin-top: 6px; font-size: 12px; color: #64748b; }
 </style>
 </head>
 <body>
@@ -208,6 +212,27 @@
 		</div>
 	</div>
 
+	<div class="modal-backdrop" id="noticeRestoreModal" onclick="if(event.target === this) closeNoticeRestoreModal()">
+		<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="noticeRestoreTitle">
+			<h3 id="noticeRestoreTitle">공지 해제</h3>
+			<input type="hidden" id="nrBoardNo">
+			<div class="preview-meta">게시글 번호: <strong id="nrBoardNoLabel">-</strong></div>
+			<div class="modal-field">
+				<label for="nrCategoryNo">해제 후 카테고리</label>
+				<select id="nrCategoryNo">
+					<option value="2">자유</option>
+					<option value="3">절약 꿀팁</option>
+					<option value="4">챌린지 인증</option>
+				</select>
+				<div class="modal-hint">공지로 지정되면 기존 카테고리 정보가 남지 않습니다. 해제할 카테고리를 선택해 주세요.</div>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn" onclick="closeNoticeRestoreModal()">취소</button>
+				<button type="button" class="btn btn-danger" onclick="submitNoticeRelease()">공지 해제</button>
+			</div>
+		</div>
+	</div>
+
 	<script>
 		const checkAll = document.getElementById('checkAll');
 		checkAll.addEventListener('change', function () {
@@ -216,11 +241,46 @@
 
 		function toggleNotice(btn) {
 			const boardNo = btn.dataset.boardNo;
-			const isNotice = btn.dataset.nextNotice;
+			if (btn.dataset.nextNotice === 'Y') {
+				sendNoticeUpdate(boardNo, 'Y', '');
+				return;
+			}
+			openNoticeRestoreModal(boardNo);
+		}
+
+		function openNoticeRestoreModal(boardNo) {
+			document.getElementById('nrBoardNo').value = boardNo || '';
+			document.getElementById('nrBoardNoLabel').textContent = boardNo || '-';
+			document.getElementById('nrCategoryNo').value = '2';
+			document.getElementById('noticeRestoreModal').classList.add('open');
+		}
+
+		function closeNoticeRestoreModal() {
+			document.getElementById('noticeRestoreModal').classList.remove('open');
+		}
+
+		function submitNoticeRelease() {
+			const boardNo = document.getElementById('nrBoardNo').value;
+			const categoryNo = document.getElementById('nrCategoryNo').value;
+			if (!boardNo) {
+				alert('게시글 번호를 찾을 수 없습니다.');
+				return;
+			}
+			closeNoticeRestoreModal();
+			sendNoticeUpdate(boardNo, 'N', categoryNo);
+		}
+
+		function sendNoticeUpdate(boardNo, isNotice, categoryNo) {
+			const params = new URLSearchParams();
+			params.append('boardNo', boardNo);
+			params.append('isNotice', isNotice);
+			if (categoryNo) {
+				params.append('restoreCategoryNo', categoryNo);
+			}
 			fetch('/board/admin/notice', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: 'boardNo=' + encodeURIComponent(boardNo) + '&isNotice=' + encodeURIComponent(isNotice)
+				body: params.toString()
 			})
 			.then(res => res.json())
 			.then(data => {
@@ -307,6 +367,7 @@
 		document.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape') {
 				closeBoardPreview();
+				closeNoticeRestoreModal();
 			}
 		});
 	</script>

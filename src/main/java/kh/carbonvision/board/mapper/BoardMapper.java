@@ -96,7 +96,7 @@ public interface BoardMapper {
 		@Param("endRow") int endRow
 	);
 
-	int updateBoardNotice(@Param("boardNo") long boardNo, @Param("isNotice") String isNotice);
+	int updateBoardNotice(@Param("boardNo") long boardNo, @Param("isNotice") String isNotice, @Param("restoreCategoryNo") int restoreCategoryNo);
 	int updateBoardStatus(@Param("boardNo") long boardNo, @Param("boardStatus") String boardStatus);
 	int updateBoardAttachmentsStatus(@Param("boardNo") long boardNo, @Param("fileStatus") String fileStatus);
 	

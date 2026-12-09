@@ -60,6 +60,9 @@ public class BoardController {
 	private static final int BOARD_TITLE_MAX_LENGTH = 100;
 	private static final int BOARD_CONTENT_MAX_LENGTH = 1000;
 	private static final int REPLY_MAX_LENGTH = 300;
+	private static final int REPORT_REASON_MAX_LENGTH = 300;
+	private static final int REPORT_CONTENT_MAX_LENGTH = 300;
+	private static final int SANCTION_REASON_MAX_LENGTH = 300;
 
 	private static final int REPLY_PAGE_SIZE = 10;
 	private static final int REPLY_PAGE_BLOCK = 5;
@@ -323,11 +326,16 @@ public class BoardController {
 			res.put("message", "신고 사유를 선택해 주세요.");
 			return res;
 		}
+		if (reportReason.trim().length() > REPORT_REASON_MAX_LENGTH) {
+			res.put("success", false);
+			res.put("message", "신고 사유는 " + REPORT_REASON_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + reportReason.trim().length() + "자)");
+			return res;
+		}
 
 		String reportDetail = reportContent != null ? reportContent.trim() : "";
-		if (reportDetail.length() > 500) {
+		if (reportDetail.length() > REPORT_CONTENT_MAX_LENGTH) {
 			res.put("success", false);
-			res.put("message", "신고 상세 내용은 500자까지 입력할 수 있습니다.");
+			res.put("message", "신고 상세 내용은 " + REPORT_CONTENT_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + reportDetail.length() + "자)");
 			return res;
 		}
 
@@ -866,6 +874,7 @@ public class BoardController {
 	public Map<String, Object> toggleNotice(
 			@RequestParam("boardNo") long boardNo,
 			@RequestParam("isNotice") String isNotice,
+			@RequestParam(value = "restoreCategoryNo", required = false) Integer restoreCategoryNo,
 			HttpSession session) {
 
 		Map<String, Object> res = new HashMap<>();
@@ -877,9 +886,11 @@ public class BoardController {
 		}
 
 		String targetNotice = "Y".equalsIgnoreCase(isNotice) ? "Y" : "N";
-		int result = bService.updateBoardNotice(boardNo, targetNotice);
+		int targetCategory = normalizeRestoreCategoryNo(restoreCategoryNo);
+		int result = bService.updateBoardNotice(boardNo, targetNotice, targetCategory);
 		res.put("success", result > 0);
 		res.put("isNotice", targetNotice);
+		res.put("restoreCategoryNo", targetCategory);
 		return res;
 	}
 
@@ -1075,6 +1086,12 @@ public class BoardController {
 			return res;
 		}
 
+		if (sanctionReason != null && sanctionReason.trim().length() > SANCTION_REASON_MAX_LENGTH) {
+			res.put("success", false);
+			res.put("message", "제재 사유는 " + SANCTION_REASON_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + sanctionReason.trim().length() + "자)");
+			return res;
+		}
+
 		String targetStatus = "REJECTED".equalsIgnoreCase(reportStatus) ? "REJECTED" : "RESOLVED";
 		Report report = bService.selectReportDetail(reportNo);
 		if (report == null) {
@@ -1153,6 +1170,11 @@ public class BoardController {
 			res.put("message", "제재 종류가 올바르지 않습니다.");
 			return res;
 		}
+		if (sanctionReason != null && sanctionReason.trim().length() > SANCTION_REASON_MAX_LENGTH) {
+			res.put("success", false);
+			res.put("message", "제재 사유는 " + SANCTION_REASON_MAX_LENGTH + "자까지 입력할 수 있습니다. (현재 " + sanctionReason.trim().length() + "자)");
+			return res;
+		}
 
 		Sanction target = bService.selectMemberForSanction(memberNo);
 		if (target == null) {
@@ -1201,6 +1223,14 @@ public class BoardController {
 
 	private int normalizeCategoryNo(int categoryNo) {
 		return BOARD_CATEGORIES.contains(categoryNo) ? categoryNo : 2;
+	}
+
+	private int normalizeRestoreCategoryNo(Integer restoreCategoryNo) {
+		if (restoreCategoryNo == null) {
+			return 2;
+		}
+		int categoryNo = restoreCategoryNo;
+		return (categoryNo == 2 || categoryNo == 3 || categoryNo == 4) ? categoryNo : 2;
 	}
 
 	private static boolean isProcessSanctionType(String sanctionType, Integer days) {
