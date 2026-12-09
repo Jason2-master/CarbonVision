@@ -581,7 +581,7 @@
 		   SET IS_NOTICE = #{isNotice},
 		       CATEGORY_NO = CASE
 		           WHEN #{isNotice} = 'Y' THEN 1
-		           WHEN CATEGORY_NO = 1 THEN 2
+		           WHEN CATEGORY_NO = 1 THEN #{restoreCategoryNo}
 		           ELSE CATEGORY_NO
 		       END,
 		       UPDATE_AT = SYSDATE
@@ -859,6 +859,7 @@
 				       M.MEMBER_ID,
 				       CASE
 				           WHEN S.SANCTION_TYPE = '영구 차단' AND S.END_AT IS NULL THEN 1
+				           WHEN S.SANCTION_TYPE = '경고' AND S.END_AT IS NULL THEN 1
 				           WHEN S.SANCTION_TYPE IN ('정지', '3일 정지', '7일 정지', '30일 정지')
 				                AND (S.END_AT IS NULL OR S.END_AT &gt; SYSDATE) THEN 1
 				           ELSE 0
