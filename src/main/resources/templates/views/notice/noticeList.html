@@ -173,31 +173,14 @@ nav a:hover {
 	}
 }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
 
-<body>
-	<header>
-				<a th:href="@{/home}" class="logo">
-				    <img th:src="@{/images/logo.png}" alt="CarbonVision 로고">
-				</a>
-			<nav>
-				<a th:href="@{/about}">서비스 소개</a> 
-				<a th:href="@{/guide}">이용 안내</a> 
-				<a th:href="@{/ranking/list}">랭킹</a>
-				<a th:href="@{/challenge/list}">챌린지 참여하기</a>
-				<a th:href="@{/notice/list}"
-				style="color: #218653; font-weight: bold;"> 공지사항 </a> <a
-				th:href="@{/faq}">FAQ</a> 
-				<a th:href="@{/support}">고객센터</a>
-				<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
-				class="login-btn"> 로그인 &gt; </a> 
-				<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
-				class="login-btn"> 마이페이지 </a> 
-				<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
-				class="login-btn" style="background: #d9534f !important;"> 로그아웃
-			</a>
-		</nav>
-	</header>
+<body class="gv gv-notice-page">
+	<header th:replace="~{fragments/green :: header('more')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('help', 'notice')}"></aside>
+<div class="gv-main">
 	<div class="container">
 		<div class="page-title">
 			<h1>📢 공지사항</h1>
@@ -235,5 +218,7 @@ nav a:hover {
 		</div>
 	</div>
 
+</div>
+</div>
 </body>
 </html>

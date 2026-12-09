@@ -2,949 +2,349 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CarbonVision - 메인</title>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 <style>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --hero: url('/images/hero-energy.png'); }
+.hero { --k: .86; --hh: clamp(230px, 17.4vw, 290px); position: relative; height: var(--hh); width: 100vw; margin: 0 0 14px calc(50% - 50vw); overflow: hidden; display: flex; align-items: center; background: #fff; }
+.hero { --top: 26px; isolation: isolate; }
+html, body.gv { overflow-x: clip; }
+.hero .gb { position: absolute; display: block; border-radius: 3px 3px 1px 1px; filter: saturate(1.35) contrast(1.1); }
+.hero .boost { position: absolute; inset: 0; display: block; --r: calc(var(--hh) * var(--k) * 12 / 284); background: var(--hero) 0 0 / 100% 100% no-repeat; filter: saturate(1.55) contrast(1.15); }
+.hero::before { content: ''; z-index: -2; position: absolute; top: 0; right: 0; height: calc(var(--top) + 30px); width: calc(var(--hh) * var(--k) * 4.12); background: linear-gradient(90deg, rgb(236,250,255) 0%, rgb(222,243,255) 13%, rgb(216,241,255) 26%, rgb(208,238,255) 44%, rgb(192,232,251) 60%, rgb(180,228,255) 73%, rgb(171,221,254) 85%, rgb(172,224,255) 100%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%); mask-image: linear-gradient(to right, transparent 0, #000 16%); }
+.hero::after { content: ''; position: absolute; --cap: calc(var(--hh) * var(--k) * .0493); top: calc(var(--top) - var(--cap)); height: calc(var(--cap) + 2px); right: calc(var(--hh) * var(--k) * 4.12 * .4171); width: calc(var(--hh) * var(--k) * 4.12 * .1427); border-radius: 12px 12px 0 0; background: var(--hero) calc(var(--hh) * var(--k) * -4.12 * .4402) 0 / calc(var(--hh) * var(--k) * 4.12) calc(284 * var(--cap)) no-repeat; filter: saturate(1.55) contrast(1.15); z-index: -1; }
+.hero .art { position: absolute; right: 0; top: var(--top); height: calc(var(--hh) * var(--k)); width: calc(var(--hh) * var(--k) * 4.12); background: var(--hero) right center / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%), linear-gradient(to top, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 26px), linear-gradient(to right, transparent 43.2%, #000 44.2%, #000 58%, transparent 59%); -webkit-mask-composite: source-in, source-in, source-over; mask-image: linear-gradient(to right, transparent 0, #000 16%), linear-gradient(to top, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 26px), linear-gradient(to right, transparent 43.2%, #000 44.2%, #000 58%, transparent 59%); mask-composite: intersect, intersect, add; }
+.hero .txt { position: relative; margin-left: max(48px, calc((100vw - 1500px) / 2 + 48px)); z-index: 1; }
+.hero h1, .hero p { white-space: nowrap; }
+.hero small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4a5a50; letter-spacing: 1.4px; font-weight: 600; }
+.hero small::before { content: ''; width: 18px; height: 3px; border-radius: 2px; background: #35b36b; }
+.hero h1 { font-size: clamp(22px, 1.75vw, 29px); line-height: 1.3; margin: 10px 0 10px; font-weight: 800; color: #1a1a1a; letter-spacing: -.6px; }
+.hero h1 em { color: #1f9a58; font-style: normal; }
+.hero p { font-size: clamp(12px, .78vw, 13px); line-height: 1.6; color: #3b4a41; margin-bottom: 16px; }
+.hero .txt { margin-left: max(48px, calc((100vw - 1240px) / 2 + 28px)); }
+.hbtn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: 26px; font-weight: bold; font-size: 13px; border: 1.5px solid #1f6b43; text-decoration: none; }
+.hbtn.fill { background: #1f6b43; color: #fff; box-shadow: 0 4px 12px rgba(31,107,67,.25); }
+.hbtn.line { background: rgba(255,255,255,.8); color: #1f6b43; margin-left: 10px; }
+.summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 1px solid #edf4ef; border-radius: 16px; box-shadow: 0 4px 18px rgba(33,134,83,.06); padding: 10px; margin-bottom: 16px; }
+.summary-item { text-align: center; border-right: 1px solid #eef3ef; }
+.summary-item:last-child { border-right: none; }
+.summary-item .label { font-size: 13px; color: #777; }
+.summary-item .num { font-size: 18px; font-weight: bold; color: #218653; margin-top: 3px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.card { min-width: 0; background: #fff; border-radius: 16px; border: 1px solid #edf4ef; box-shadow: 0 4px 18px rgba(33,134,83,.06); padding: 16px 18px; display: flex; flex-direction: column; }
+.card h3 { font-size: 16px; color: #1a1a1a; display: flex; align-items: center; gap: 7px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.more { font-size: 12px; color: #666; text-decoration: none; }
+.sub { font-size: 12.5px; color: #666; margin: 4px 0 10px; }
 
-body {
-	font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif;
-	background: #f6faf7;
-	color: #333;
-}
+.podium { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 8px; min-height: 160px; padding: 10px 12px 0; border-radius: 12px; background: #f6faf7; overflow: hidden; text-align: center; }
+.pd { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; --medal: #d9a26b; --soft: #f7eadd; --h: 44px; }
+.pd.r1 { --medal: #e9be55; --soft: #fbf0cd; --h: 72px; }
+.pd.r2 { --medal: #b4bec7; --soft: #e9edf0; --h: 58px; }
+.pd.s1 { order: 2; } .pd.s2 { order: 1; } .pd.s3 { order: 3; }
+.pd .crown { width: 24px; height: 16px; margin-bottom: 4px; fill: var(--medal); }
+.pd .nm { width: 100%; font-size: 13px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd .pt { margin: 2px 0 7px; color: #1b7a45; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pd .step { width: 100%; height: var(--h); border-radius: 10px 10px 0 0; background: var(--soft); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; color: #555; font-size: 11px; font-weight: 600; }
+.pd .step b { font-size: 17px; line-height: 1; margin-right: 1px; }
+.podium-empty { align-self: center; color: #777; font-size: 12px; }
 
-/* 상단 네비게이션 */
-header {
-	background: white;
-	padding: 18px 6%;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-	position: sticky;
-	top: 0;
-	z-index: 100;
-}
+.eco-slider { display: flex; align-items: center; gap: 8px; flex: 1; }
+.eco-slides { flex: 1; min-width: 0; overflow: hidden; align-self: stretch; display: flex; }
+.eco-slide { display: none; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 12px; text-align: center; border-radius: 12px; background: #f6faf7; }
+.eco-slide.active { display: flex; }
+.eco-ic { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; box-shadow: 0 3px 10px rgba(31,107,67,.1); }
+.eco-point { display: inline-block; background: #e6f3ea; color: #1f6b43; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+.eco-info h4 { font-size: 15px; margin-top: 6px; }
+.eco-info p { font-size: 12px; color: #666; margin-top: 2px; }
+.eco-join-btn { background: #1f6b43; color: #fff; padding: 7px 28px; border-radius: 20px; text-decoration: none; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.eco-arrow { width: 24px; height: 30px; flex-shrink: 0; border: none; border-radius: 8px; background: #eef7f1; color: #218653; cursor: pointer; }
+.eco-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.eco-dot { width: 7px; height: 7px; border: none; border-radius: 50%; background: #d5dfd8; cursor: pointer; }
+.eco-dot.active { background: #218653; }
 
-.logo {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-weight: bold;
-	font-size: 20px;
-	color: #218653;
-	text-decoration: none;
-}
+.weather-card #weatherTemp { font-size: 30px !important; }
+.weather-card #weatherIcon { font-size: 30px !important; }
+.weather-detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; padding-top: 8px; border-top: 1px solid #e3efe7; text-align: center; }
+.weather-detail p { font-size: 11.5px; color: #777; margin-bottom: 2px; }
+.weather-detail strong { font-size: 14px; color: #218653; }
+.weather-pill { background: #f6faf7; color: #218653; padding: 7px; border-radius: 12px; font-size: 12px; font-weight: bold; text-align: center; }
 
-.logo img {
-    width: 200px;
-    height: auto;
-    object-fit: contain;
-    display: block;
-}
+.carbon-period-buttons { display: flex; gap: 3px; }
+.carbon-period-buttons button { border: 1px solid #dceee2; background: #fff; color: #66816f; padding: 3px 8px; border-radius: 10px; font-size: 11px; cursor: pointer; }
+.carbon-period-buttons button.active { background: #1f6b43; color: #fff; border-color: #1f6b43; }
+.carbon-chart-total { color: #218653; font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+.carbon-chart-total small { font-size: 12px; font-weight: normal; color: #777; }
+.carbon-chart-area { position: relative; width: 100%; flex: 1; min-height: 150px; }
+.carbon-chart-message { color: #999; font-size: 11px; text-align: center; margin-top: 6px; }
 
-nav {
-	display: flex;
-	align-items: center;
-	gap: 20px;
-}
+.community-post-list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; margin-bottom: 10px; }
+.community-post { display: block; min-width: 0; padding: 9px 12px; background: #f6faf7; border: 1px solid #edf4ef; border-radius: 10px; text-decoration: none; color: inherit; }
+.community-post:hover { background: #fff; border-color: #218653; }
+.community-post-title { font-size: 13px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.community-post-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: #777; }
+.community-empty { padding: 30px 10px; text-align: center; font-size: 13px; color: #777; }
 
-nav a {
-	text-decoration: none;
-	color: #555;
-	font-weight: 500;
-	font-size: 14px;
-}
+.feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1; }
+.feat a { border: 1px solid #edf4ef; border-radius: 10px; padding: 8px; display: flex; align-items: center; gap: 8px; background: #fff; text-decoration: none; color: #222; min-width: 0; }
+.feat a:hover { background: #f1faf4; border-color: #c9e5d2; }
+.feat .ic { width: 30px; height: 30px; flex: none; border-radius: 8px; background: #f0f8f3; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.feat b { display: block; font-size: 12.5px; }
+.feat small { display: block; color: #888; font-size: 10.5px; line-height: 1.35; }
+.feat .ar { display: none; }
 
-nav a:hover {
-	color: #218653;
-}
+.board-list { list-style: none; margin-top: 8px; }
+.board-list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f4f1; font-size: 13px; }
+.board-list li a { color: #333; text-decoration: none; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.board-list li span { color: #999; font-size: 12px; flex-shrink: 0; }
+.banner-card { justify-content: space-between; gap: 10px; }
+.banner-card h3 { display: block; line-height: 1.5; }
+.banner-card p { font-size: 12.5px; color: #666; margin-top: 8px; }
+.banner-btn { align-self: flex-start; background: #fff; color: #1f6b43; border: 1.5px solid #1f6b43; padding: 7px 18px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 12.5px; }
 
-.login-btn {
-	background: #218653;
-	color: white !important;
-	padding: 8px 18px;
-	border-radius: 20px;
-}
-
-/* 메인 히어로 영역 */
-.hero {
-	position: relative;
-	min-height: 360px;
-	padding: 55px 6% 115px;
-	background: linear-gradient(90deg, rgba(255, 255, 255, 0.88),
-		rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08)),
-		url('/images/hero-bg.jpg.png') center/cover no-repeat;
-	color: #26354c;
-	text-align: left;
-}
-
-/* 영문 타이틀 */
-.hero h2 {
-	font-size: 13px;
-	letter-spacing: 2px;
-	margin-bottom: 12px;
-	color: #218653;
-}
-
-/* 메인 제목 */
-.hero h1 {
-	font-size: 38px;
-	line-height: 1.4;
-	margin-bottom: 15px;
-	color: #26354c;
-}
-
-/* 설명 */
-.hero p {
-	font-size: 16px;
-	margin-bottom: 20px;
-	color: #445064;
-	line-height: 1.7;
-}
-
-/* 서비스 바로가기 버튼 */
-.hero-btn {
-	display: inline-block;
-	background: #218653;
-	color: white;
-	padding: 10px 24px;
-	border-radius: 20px;
-	text-decoration: none;
-	font-weight: bold;
-	font-size: 14px;
-}
-
-/* 히어로 하단 통계 카드 */
-.summary-bar {
-	position: absolute;
-	bottom: 18px;
-	left: 6%;
-	width: min(560px, 88%);
-	margin: 0;
-	background: rgba(255, 255, 255, 0.94);
-	border-radius: 15px;
-	box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	padding: 15px 10px;
-	z-index: 10;
-}
-
-.summary-item {
-	text-align: center;
-	border-right: 1px solid #eee;
-}
-
-.summary-item:last-child {
-	border-right: none;
-}
-
-.summary-item .num {
-	font-size: 18px;
-	font-weight: bold;
-	color: #218653;
-	margin-top: 5px;
-}
-
-.summary-item .label {
-	font-size: 13px;
-	color: #777;
-}
-
-/* 메인 컨테이너 */
-.container {
-	max-width: 1100px;
-	margin: 0 auto;
-	padding: 0 20px 60px;
-}
-
-/* 섹션 타이틀 공통 */
-.section-header {
-	text-align: center;
-	margin-bottom: 35px;
-}
-
-.section-header h2 {
-	color: #218653;
-	font-size: 12px;
-	letter-spacing: 1px;
-	margin-bottom: 6px;
-}
-
-.section-header h1 {
-	font-size: 24px;
-	color: #222;
-	margin-bottom: 6px;
-}
-
-.section-header p {
-	color: #666;
-	font-size: 13px;
-}
-
-/* 카드 그리드 스타일 */
-.grid-2 {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-	margin-bottom: 30px;
-}
-
-.card {
-	background: white;
-	border-radius: 16px;
-	padding: 25px;
-	border: 1px solid #e5eee8;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-
-/* 서비스 소개 미니 카드 그리드 */
-.service-mini-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px;
-}
-
-.service-mini {
-	background: #fcfdfc;
-	border: 1px solid #edf5f0;
-	padding: 12px;
-	border-radius: 10px;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	text-decoration: none;
-	color: inherit;
-}
-
-.service-mini h4 {
-	font-size: 13px;
-	color: #333;
-	margin-bottom: 2px;
-}
-
-.service-mini p {
-	font-size: 11px;
-	color: #777;
-}
-
-/* 서비스 소개 영역 전체 */
-.service-intro-layout {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-	margin-bottom: 30px;
-	align-items: stretch;
-}
-
-/* 왼쪽 서비스 소개 카드 */
-.service-intro-card {
-	position: relative;
-	overflow: hidden;
-	min-height: 285px;
-	padding: 28px;
-	border-radius: 18px;
-	background: linear-gradient(135deg, #e2f3e7, #f3faf5);
-	border: 1px solid #dceee2;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-}
-
-/* 커뮤니티 이미지 장식 */
-.service-intro-card::after {
-	content: "";
-	position: absolute;
-	right: 15px;
-	bottom: 20px;
-	width: 240px;
-	height: 240px;
-	background-image: url('/images/group.jpg');
-	background-size: contain;
-	background-repeat: no-repeat;
-	background-position: center;
-	mix-blend-mode: multiply;
-	opacity: 0.9;
-	pointer-events: none;
-}
-
-/* 왼쪽 카드 제목 */
-.service-intro-card h3 {
-	color: #218653;
-	font-size: 21px;
-	margin: 12px 0 10px;
-}
-
-/* 왼쪽 카드 설명 */
-.service-intro-card p {
-	color: #557461;
-	font-size: 13px;
-	line-height: 1.8;
-	max-width: 240px;
-}
-
-/* 자세히 보기 */
-.service-intro-card .intro-link {
-	color: #218653;
-	font-size: 13px;
-	font-weight: bold;
-	text-decoration: none;
-	width: fit-content;
-	z-index: 1;
-}
-
-/* 오른쪽 핵심 기능 카드 */
-.service-feature-card {
-	min-height: 285px;
-	padding: 25px;
-}
-
-/* 핵심 기능 제목 */
-.service-feature-card h3 {
-	color: #218653;
-	font-size: 16px;
-	margin-bottom: 15px;
-}
-
-/* 기능 카드 */
-.service-mini {
-	min-height: 60px;
-	padding: 12px;
-	transition: all 0.2s ease;
-}
-
-.service-mini:hover {
-	background: #edf7f0;
-	border-color: #c9e5d2;
-	transform: translateY(-2px);
-}
-
-.service-mini span {
-	color: #218653;
-	font-size: 17px;
-}
-
-/* 작은 화면에서는 한 줄로 배치 */
-@media ( max-width : 900px) {
-	.service-intro-layout {
-		grid-template-columns: 1fr;
-	}
-}
-
-/* 날씨 & 차트 영역 */
-.grid-weather-chart {
-	display: grid;
-	grid-template-columns: 300px 1fr;
-	gap: 20px;
-	margin-bottom: 30px;
-}
-
-.weather-card {
-	background: linear-gradient(135deg, #e3f5e9, #f5fbf6);
-	border: 1px solid #d5ede0;
-}
-
-/* 랭킹 & 챌린지 영역 */
-.grid-ranking-challenge {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-	margin-bottom: 30px;
-}
-
-/* 하단 게시판 영역 */
-.grid-3 {
-	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
-	gap: 20px;
-	margin-bottom: 40px;
-}
-
-.board-list {
-	list-style: none;
-	margin-top: 12px;
-}
-
-.board-list li {
-	display: flex;
-	justify-content: space-between;
-	padding: 8px 0;
-	border-bottom: 1px solid #f0f4f1;
-	font-size: 13px;
-	color: #555;
-}
-
-.board-list li span:last-child {
-	color: #888;
-	font-size: 12px;
-}
-
-.banner-card {
-	background: linear-gradient(135deg, #218653, #155c37);
-	color: white;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-}
-
-.banner-card h3 {
-	font-size: 18px;
-	margin-bottom: 10px;
-	line-height: 1.4;
-}
-
-.banner-btn {
-	display: inline-block;
-	background: white;
-	color: #218653;
-	padding: 8px 18px;
-	border-radius: 20px;
-	text-decoration: none;
-	font-weight: bold;
-	font-size: 13px;
-	align-self: flex-start;
-}
-
-/* 푸터 */
-footer {
-	background: #e8f4ec;
-	text-align: center;
-	padding: 30px 20px;
-	color: #66816f;
-	font-size: 13px;
-	border-top: 1px solid #d8ebd0;
-}
-
-@media ( max-width : 900px) {
-	.grid-2, .grid-weather-chart, .grid-ranking-challenge, .grid-3,
-		.summary-bar {
-		grid-template-columns: 1fr;
-	}
-}
-/* 탄소 절감 그래프 영역 */
-.carbon-chart-card {
-	min-width: 0;
-}
-.carbon-chart-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin-bottom: 10px;
-}
-.carbon-chart-header h3 {
-	color: #218653;
-	font-size: 15px;
-}
-.carbon-period-buttons {
-	display: flex;
-	gap: 5px;
-}
-.carbon-period-buttons button {
-	border: 1px solid #dceee2;
-	background: #f5faf6;
-	color: #66816f;
-	padding: 5px 10px;
-	border-radius: 8px;
-	font-size: 11px;
-	cursor: pointer;
-	transition: all 0.2s ease;
-}
-.carbon-period-buttons button:hover {
-	background: #e2f3e7;
-}
-.carbon-period-buttons button.active {
-	background: #218653;
-	color: white;
-	border-color: #218653;
-}
-.carbon-chart-description {
-	color: #777;
-	font-size: 12px;
-	margin-bottom: 12px;
-}
-.carbon-chart-total {
-	color: #218653;
-	font-size: 26px;
-	font-weight: bold;
-	margin-bottom: 12px;
-}
-.carbon-chart-total small {
-	font-size: 12px;
-	font-weight: normal;
-	color: #777;
-}
-.carbon-chart-area {
-	position: relative;
-	width: 100%;
-	height: 160px;
-}
-.carbon-chart-message {
-	color: #999;
-	font-size: 11px;
-	text-align: center;
-	margin-top: 8px;
-}
-.energy-news-card {
-	margin-bottom: 30px;
-}
-.energy-news-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 8px;
-}
-.energy-news-header h3 {
-	color: #218653;
-	font-size: 16px;
-}
-.energy-news-header span {
-	color: #777;
-	font-size: 12px;
-}
-.energy-news-description {
-	color: #777;
-	font-size: 13px;
-	margin-bottom: 20px;
-}
-.energy-news-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 20px;
-}
-.energy-news-item {
-	background: #fcfdfc;
-	border: 1px solid #e5eee8;
-	border-radius: 12px;
-	overflow: hidden;
-	transition: all 0.2s ease;
-}
-.energy-news-item:hover {
-	transform: translateY(-4px);
-	border-color: #b8dcc4;
-	box-shadow: 0 5px 15px rgba(33, 134, 83, 0.1);
-}
-.energy-news-item img {
-	display: block;
-	width: 100%;
-	height: 150px;
-	object-fit: cover;
-	background: #e2f3e7;
-}
-.energy-news-content {
-	padding: 15px;
-}
-.energy-news-category {
-	display: inline-block;
-	background: #e2f3e7;
-	color: #218653;
-	padding: 4px 9px;
-	border-radius: 6px;
-	font-size: 11px;
-	font-weight: bold;
-	margin-bottom: 10px;
-}
-.energy-news-content h4 {
-	font-size: 14px;
-	color: #333;
-	line-height: 1.5;
-	margin-bottom: 8px;
-}
-.energy-news-content p {
-	font-size: 12px;
-	color: #777;
-	line-height: 1.6;
-}
-@media ( max-width : 900px) {
-	.energy-news-grid {
-		grid-template-columns: 1fr;
-	}
-}
-/* ECO CHALLENGE 슬라이드 */
-.eco-slider {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-.eco-slides {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-}
-.eco-slide {
-	display: none;
-	background: #fcfdfc;
-	padding: 15px;
-	min-height: 100px;
-	border-radius: 12px;
-	border: 1px solid #edf5f0;
-	justify-content: space-between;
-	align-items: center;
-	gap: 10px;
-}
-.eco-slide.active {
-	display: flex;
-}
-.eco-point {
-	display: inline-block;
-	background: #eaf6ee;
-	color: #218653;
-	padding: 3px 8px;
-	border-radius: 10px;
-	font-size: 11px;
-	font-weight: bold;
-}
-.eco-info h4 {
-	font-size: 14px;
-	margin-top: 6px;
-	color: #333;
-}
-.eco-info p {
-	font-size: 11px;
-	color: #777;
-	margin-top: 4px;
-}
-.eco-join-btn {
-	background: #218653;
-	color: white;
-	padding: 8px 14px;
-	border-radius: 15px;
-	text-decoration: none;
-	font-size: 12px;
-	font-weight: bold;
-	white-space: nowrap;
-	transition: background 0.2s;
-}
-.eco-join-btn:hover {
-	background: #17683f;
-}
-/* 좌우 화살표 */
-.eco-arrow {
-	width: 26px;
-	height: 32px;
-	flex-shrink: 0;
-	border: none;
-	border-radius: 8px;
-	background: #eaf6ee;
-	color: #218653;
-	font-size: 14px;
-	cursor: pointer;
-	transition: background 0.2s;
-}
-.eco-arrow:hover {
-	background: #d1ebda;
-}
-/* 하단 슬라이드 위치 표시 */
-.eco-dots {
-	display: flex;
-	justify-content: center;
-	gap: 6px;
-	margin-top: 12px;
-}
-.eco-dot {
-	width: 7px;
-	height: 7px;
-	padding: 0;
-	border: none;
-	border-radius: 50%;
-	background: #d5dfd8;
-	cursor: pointer;
-	transition: background 0.2s;
-}
-.eco-dot.active {
-	background: #218653;
-}
-/* 메인페이지 커뮤니티 게시글 영역 */
-.community-card {
-	min-width: 0;
-	gap: 12px;
-}
-/* 기존 커뮤니티 이미지 제거 */
-.community-card::after {
-	content: none;
-}
-/* 커뮤니티 제목 */
-.community-header h3 {
-	margin: 0 0 8px;
-	font-size: 21px;
-}
-/* 커뮤니티 설명 */
-.community-header p {
-	max-width: 100%;
-}
-/* 게시글 목록 */
-.community-post-list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	min-width: 0;
-}
-/* 개별 게시글 카드 */
-.community-post {
-	display: block;
-	min-width: 0;
-	padding: 10px 14px;
-	background: rgba(255, 255, 255, 0.85);
-	border: 1px solid #dceee2;
-	border-radius: 10px;
-	text-decoration: none;
-	color: inherit;
-	transition: all 0.2s ease;
-}
-/* 마우스를 올렸을 때 */
-.community-post:hover {
-	background: #ffffff;
-	border-color: #218653;
-}
-/* 게시글 제목 및 말줄임표 */
-.community-post-title {
-	font-size: 13px;
-	font-weight: bold;
-	color: #333;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	margin-bottom: 5px;
-}
-/* 작성자 및 작성일 */
-.community-post-meta {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 10px;
-	font-size: 11px;
-	color: #777;
-}
-.community-post-meta span:first-child {
-	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-.community-post-meta span:last-child {
-	flex-shrink: 0;
-}
-/* 등록된 게시글이 없을 때 */
-.community-empty {
-	padding: 30px 10px;
-	text-align: center;
-	font-size: 13px;
-	color: #777;
-}
+.news-card { margin-bottom: 0; }
+.energy-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.energy-news-item { background: #fff; border: 1px solid #edf4ef; border-radius: 12px; overflow: hidden; text-decoration: none; }
+.energy-news-item:hover { border-color: #b8dcc4; }
+.energy-news-item img { display: block; width: 100%; height: 120px; object-fit: cover; background: #e2f3e7; }
+.energy-news-content { padding: 10px 12px; }
+.energy-news-category { display: inline-block; background: #eef7f1; color: #218653; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
+.energy-news-content h4 { font-size: 13.5px; color: #333; line-height: 1.5; margin-bottom: 4px; }
+.energy-news-content p { font-size: 12px; color: #777; line-height: 1.5; }
+footer { background: #e8f4ec; text-align: center; padding: 30px 20px; color: #66816f; font-size: 13px; border-top: 1px solid #d8ebd0; }
+.grid3 > .card { min-height: 250px; padding: 14px 16px; }
+.grid3 .sub { margin: 2px 0 8px; font-size: 12px; }
+.podium { min-height: 0; padding: 6px 10px 0; }
+.pd { --h: 34px; }
+.pd.r1 { --h: 58px; }
+.pd.r2 { --h: 46px; }
+.pd .step { padding-top: 6px; }
+.eco-slide { gap: 5px; padding: 6px; }
+.eco-ic { width: 34px; height: 34px; font-size: 17px; }
+.eco-info h4 { font-size: 14px; margin-top: 3px; }
+.eco-info p { font-size: 11.5px; margin-top: 0; }
+.eco-point { font-size: 11px; padding: 1px 9px; }
+.eco-join-btn { padding: 5px 24px; font-size: 12px; }
+.eco-dots { margin-top: 6px; }
+.weather-card #weatherTemp { font-size: 26px !important; }
+.weather-card #weatherIcon { font-size: 22px !important; line-height: 1.2; }
+.weather-card > div:nth-of-type(1) { margin: 2px 0 !important; }
+.weather-detail { margin: 6px 0; padding-top: 6px; }
+.weather-pill { padding: 4px; font-size: 11.5px; }
+.carbon-chart-total { font-size: 17px; margin-bottom: 2px; }
+.carbon-chart-area { min-height: 0; height: 120px; flex: none; }
+.carbon-chart-message { margin-top: 2px; }
+.community-post-list { gap: 5px; margin-bottom: 6px; }
+.community-post { padding: 5px 10px; }
+.community-post-title { font-size: 12.5px; margin-bottom: 1px; }
+.feat { gap: 6px; }
+.feat a { padding: 4px 7px; }
+.feat .ic { width: 24px; height: 24px; font-size: 13px; }
+.feat b { font-size: 12px; }
+.feat small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat a > div { min-width: 0; }
+.energy-news-item img { height: 105px; }
+.weather-card > p:not([id]) { margin-top: 3px !important; line-height: 1.35 !important; }
+.grid3.row-c > .card { min-height: 156px; }
+.energy-news-item img { height: 90px; }
+.grid3 > .card { min-height: 260px; }
+@media (max-width: 1000px) {
+  .grid3 > .card, .grid3.row-c > .card { min-height: 0; }
+  .grid3, .summary-bar, .energy-news-grid { grid-template-columns: minmax(0, 1fr); }
+  .summary-item { border-right: none; padding: 4px 0; }
+  .hero { height: auto; padding-bottom: 150px; display: block; }
+  .hero .txt { padding: 14px 18px 0; margin-left: 0; }
+  .hero .art { width: 100%; height: 150px; top: auto; bottom: 0; }
+  .hero::after, .hero::before { display: none; }
+  .hero h1 { font-size: 24px; }
+  .hero h1, .hero p { white-space: normal; }
+}
+@media (min-width: 561px) and (max-width: 1000px) {
+  .gv-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-content: start; }
+  .gv-wrap > * { grid-column: 1 / -1; }
+  .gv-wrap > .grid3 { display: contents; }
+  .grid3 > .card { margin-bottom: 12px; padding: 12px; }
+  .grid3.row-c > .card:last-child { grid-column: 1 / -1; }
+  .grid3 .card h3 { font-size: 14px; gap: 5px; }
+  .grid3 .sub { font-size: 11px; }
+  .podium { gap: 5px; padding: 4px 6px 0; }
+  .pd .nm { font-size: 11.5px; }
+  .pd .pt { font-size: 11.5px; }
+  .feat small { display: none; }
+  .summary-bar, .energy-news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary-item { border-right: 1px solid #eef3ef; padding: 0; }
+  .summary-item:last-child { border-right: none; }
+  .energy-news-item img { height: 70px; }
+}
+.row-d { grid-template-columns: minmax(0, 487fr) minmax(0, 968fr); }
+.row-c { grid-template-columns: minmax(0, 395fr) minmax(0, 447fr) minmax(0, 573fr); }
+.grid3.main-grid { grid-template-columns: minmax(0, 357fr) minmax(0, 625fr) minmax(0, 454fr); grid-template-areas: "weather chart side" "feat feat side"; }
+.main-grid > .weather-card { grid-area: weather; }
+.main-grid > .carbon-chart-card { grid-area: chart; }
+.grid3.main-grid > .feature-card { grid-area: feat; min-height: 0; }
+.main-grid > .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.side > .card { padding: 14px 16px; }
+.side > .card:last-child { flex: 1; }
+.side .podium { flex: none; }
+.side .pd { --h: 24px; }
+.side .pd.r1 { --h: 40px; }
+.side .pd.r2 { --h: 32px; }
+.main-grid .feat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .row-c, .row-d { grid-template-columns: minmax(0, 1fr); }
+  .grid3.main-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "weather" "chart" "side" "feat"; }
+  .main-grid .feat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 561px) and (max-width: 1000px) {
+  .gv-wrap > .main-grid > .card { grid-area: auto; }
+  .gv-wrap > .main-grid > .side { grid-area: auto; grid-column: 1; grid-row: span 3; gap: 12px; margin-bottom: 12px; }
+  .gv-wrap > .grid3.row-c > .card:nth-child(n) { grid-column: 2; }
+  .gv-wrap > .grid3.main-grid > .feature-card { grid-area: auto; grid-column: 1 / -1; order: 1; }
+  .gv-wrap > .row-d > .card { order: 2; }
+  .side > .card { padding: 12px; }
+  .side .card h3 { font-size: 14px; gap: 5px; }
+  .side .sub { font-size: 11px; }
+  .row-d > .card { grid-column: 1 / -1; }
+  .main-grid .feat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.side .podium { position: relative; padding: 8px 10px 0; border: 1px solid #e6f0ea; background: radial-gradient(ellipse at 50% 0%, #fff3c9 0%, rgba(255, 243, 201, 0) 62%), linear-gradient(180deg, #f9fcfa, #eef7f1); }
+.side .pd { --g1: #fbe6d3; --g2: #edbd92; --ink: #7a4a22; }
+.side .pd.r1 { --g1: #ffedab; --g2: #f5c645; --ink: #765200; }
+.side .pd.r2 { --g1: #f1f5f8; --g2: #c6d3dd; --ink: #455660; }
+.side .pd .crown { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .16)); }
+.side .pd.r1 .crown { width: 32px; height: 22px; filter: drop-shadow(0 0 6px rgba(245, 190, 50, .75)); }
+.side .pd .pt { margin: 3px 0 6px; padding: 1px 8px; border-radius: 10px; background: #fff; border: 1px solid #e0ece4; box-shadow: 0 2px 5px rgba(31, 107, 67, .08); }
+.side .pd.r1 .pt { background: linear-gradient(180deg, #2a8a52, #1f6b43); border-color: #1f6b43; color: #fff; }
+.side .pd .step { position: relative; overflow: hidden; color: var(--ink); background: linear-gradient(180deg, var(--g1), var(--g2)); border-top: 2px solid rgba(255, 255, 255, .95); box-shadow: inset 0 -8px 12px rgba(0, 0, 0, .05), 0 -3px 10px rgba(0, 0, 0, .06); }
+.side .pd.r1 .step::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent); transform: translateX(-130%) skewX(-20deg); animation: gv-shine 4.5s ease-in-out infinite; }
+@keyframes gv-shine { 0%, 65% { transform: translateX(-130%) skewX(-20deg); } 100% { transform: translateX(380%) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .side .pd.r1 .step::after { animation: none; } }
+body.gv .li { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+body.gv .card h3 { font-size: 15.5px; gap: 9px; color: #13201a; }
+body.gv .sub { color: #7b867f; }
+body.gv .hi { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(145deg, #f0f9f4, #deefe5); color: #17684a; font-style: normal; font-size: 17px; }
+body.gv .banner-card h3 .hi { margin-right: 9px; vertical-align: middle; }
+body.gv .summary-item { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 13px; text-align: left; }
+body.gv .si { grid-row: span 2; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: linear-gradient(145deg, #f0f9f4, #deefe5); color: #17684a; font-size: 22px; font-style: normal; }
+body.gv .summary-item .label { font-size: 12.5px; color: #7b867f; }
+body.gv .summary-item .num { margin-top: 0; }
+body.gv .hbtn .li { font-size: 15px; }
+body.gv .feat a { background: #f7f9f8; border-color: transparent; }
+body.gv .feat a:hover { background: #fff; border-color: #cfe3d7; }
+body.gv .feat .ic { background: #fff; color: #17684a; font-size: 16px; box-shadow: 0 2px 8px rgba(16, 60, 40, .09); }
+body.gv .weather-detail p .li { font-size: 12px; margin-right: 3px; vertical-align: -2px; color: #17684a; }
+body.gv .weather-pill .li { font-size: 13px; margin-right: 5px; vertical-align: -2px; }
+body.gv .eco-ic { background: #fff6dd; color: #d99000; box-shadow: none; }
+body.gv .eco-ic.t2 { background: #e6f3fd; color: #1e7fd6; }
+body.gv .eco-ic.t3 { background: #fdeee7; color: #e2531f; }
+body.gv .eco-ic .li { font-size: 19px; }
+@media (max-width: 1000px) {
+  body.gv .summary-item { column-gap: 8px; }
+  body.gv .si { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
+  body.gv .summary-item .num { font-size: 17px; }
+  body.gv .summary-item .label { font-size: 11.5px; }
+  body.gv .card h3 { font-size: 14px; gap: 7px; }
+  body.gv .hi { width: 26px; height: 26px; font-size: 15px; border-radius: 9px; }
+}
+@media (max-width: 560px) { body.gv .summary-item { justify-content: start; padding-left: 20px; } }
+body.gv .side .pd .crown { display: block; width: 52px; height: 32px; margin-bottom: 2px; filter: none; background: url("/images/crown-bronze.png") center bottom / contain no-repeat; }
+body.gv .side .pd.r2 .crown { background-image: url("/images/crown-silver.png"); }
+body.gv .side .pd.r1 .crown { width: 68px; height: 42px; filter: none; background-image: url("/images/crown-gold.png"); }
+body.gv .eco-slide { --ink: #a9780a; padding: 14px; border: 1px solid #e7ece9; background: #fff; text-align: left; }
+body.gv .eco-slide:has(.eco-ic.t2) { --ink: #2a6fb0; }
+body.gv .eco-slide:has(.eco-ic.t3) { --ink: #bd5327; }
+body.gv .eco-slide.active { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic info" "btn btn"; align-content: center; align-items: center; column-gap: 12px; row-gap: 11px; }
+body.gv .eco-slide .eco-ic { grid-area: ic; width: 46px; height: 46px; border-radius: 50%; color: var(--ink); background: #fff; border: 1px solid #e3e9e5; box-shadow: none; }
+body.gv .eco-slide .eco-info { grid-area: info; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+body.gv .eco-slide .eco-info h4 { order: 1; margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #17201b; }
+body.gv .eco-slide .eco-point { order: 3; margin-top: 4px; padding: 0; background: none; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #1f6b43; }
+body.gv .eco-slide .eco-info p { order: 2; margin: 2px 0 0; font-size: 12px; color: #7b857f; }
+body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 0; border-radius: 10px; text-align: center; }
 </style>
 </head>
-<body>
-	<!-- 상단 네비게이션 -->
-	<header>
-		<a th:href="@{/home}" class="logo"><img th:src="@{/images/logo.png}" alt="CarbonVision"></a>
-		<nav>
-			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}">이용 안내</a> 
-			<a th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-			<a th:href="@{/notice/list}">공지사항</a> 
-				<a th:href="@{/faq}">FAQ</a> 
-				<a th:href="@{/support}">고객센터</a>
-			<!-- 비로그인 상태일 때: 로그인 버튼 -->
-			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
-				class="login-btn">로그인 &gt;</a>
-			<!-- 로그인 상태일 때: 마이페이지 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
-				class="login-btn">마이페이지</a>
-			<!-- 로그인 상태일 때: 환영 문구 및 로그아웃 버튼 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
-				class="login-btn" style="background: #d9534f !important;">로그아웃</a>
-		</nav>
-	</header>
-	<!-- 히어로 영역 -->
-	<section class="hero">
-		<div class="hero-content">
-			<h2>CARBON VISION</h2>
-			<h1>
-				탄소의 가치를 넘어,<br> 더 나은 미래를 만듭니다.
-			</h1>
-			<p>
-				CarbonVision과 함께<br> 지속 가능한 세상을 경험하세요.
-			</p>
-		</div>
-		<!-- 통계 카드 -->
+<body class="gv gv-home">
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+		<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></symbol>
+		<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></symbol>
+		<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></symbol>
+		<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+		<symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l10 5V5L7 10z"/><path d="M20 9.5a3.5 3.5 0 0 1 0 5M8 14l1 6h2.5"/></symbol>
+		<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></symbol>
+		<symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/></symbol>
+		<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.5c2 .8 3 2.7 3 5.5"/></symbol>
+		<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4-3-7-8-7 0 5 3 7 8 7zM12 14c0-3 3-6 8-6 0 4-3 6-8 6z"/></symbol>
+		<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
+		<symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 10h18M12 10v10M12 10C9 10 7 8.5 7.5 6.5S11 5 12 10zM12 10c3 0 5-1.5 4.5-3.5S13 5 12 10z"/></symbol>
+		<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+		<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></symbol>
+		<symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h5M7 12.5h10M7 16h10"/></symbol>
+		<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c-4 5-6 8-6 11a6 6 0 0 0 12 0c0-3-2-6-6-11z"/></symbol>
+		<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 .5 2 1.5 2.5 2.5 2 0-2 0-4 .5-7z"/></symbol>
+		<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6"/></symbol>
+		<symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"/></symbol>
+	</svg>
+	<header th:replace="~{fragments/green :: header('home')}"></header>
+	<div class="gv-wrap">
+		<section class="hero">
+			<div class="art"><i class="boost" style="clip-path:inset(12.15% 60.04% 48.77% 26.11% round var(--r))"></i><i class="boost" style="clip-path:inset(0 41.62% 66.9% 44.02% round 0 0 var(--r) var(--r))"></i><i class="boost" style="clip-path:inset(12.15% 23.68% 48.77% 62.44% round var(--r))"></i><i class="gb" style="left:45.7%;width:1.5%;top:25.6%;height:2.1%;background:linear-gradient(180deg,#ffd6c9,#fff0ea)"></i><i class="gb" style="left:47.97%;width:1.43%;top:23.8%;height:3.85%;background:linear-gradient(180deg,#ffbfac,#ffe2d8)"></i><i class="gb" style="left:50.02%;width:1.43%;top:22.55%;height:5.1%;background:linear-gradient(180deg,#ffa38b,#ffd0c2)"></i><i class="gb" style="left:52.12%;width:1.35%;top:20.3%;height:7.35%;background:linear-gradient(180deg,#ff8566,#ffbba8)"></i><i class="gb" style="left:53.88%;width:1.25%;top:16.9%;height:10.7%;background:linear-gradient(180deg,#ff6544,#ffa58f)"></i><i class="gb" style="left:55.46%;width:1.16%;top:12.4%;height:15.2%;background:linear-gradient(180deg,#ff4524,#ff9078)"></i></div>
+			<div class="txt">
+				<small>CARBONVISION</small>
+				<h1>전기·가스·수도 절약으로<br>탄소중립포인트를 모으는<br><em>에너지 커뮤니티</em></h1>
+				<p>내 에너지 사용을 한눈에 확인하고,<br>절약 챌린지와 함께 포인트를 받아보세요!</p>
+				<a th:href="@{/challenge/list}" class="hbtn fill"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg>챌린지 참여하기 →</a><a th:href="@{/usage-stats}" class="hbtn line"><svg class="li" aria-hidden="true"><use href="#i-chart"/></svg>내 사용량 보기</a>
+			</div>
+		</section>
+
 		<div class="summary-bar">
-			<!-- 전체 회원 수 -->
 			<div class="summary-item">
-				<div class="label">🌱 전체 회원 수</div>
-				<div class="num">
-					<span
-						th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명
-				</div>
+				<i class="si"><svg class="li" aria-hidden="true"><use href="#i-sprout"/></svg></i>
+					<div class="label">전체 회원 수</div>
+				<div class="num"><span th:text="${#numbers.formatInteger(totalMemberCount, 0, 'COMMA')}">0</span>명</div>
 			</div>
 			<div class="summary-item">
-				<div class="label">⚡ 누적 탄소 절감량</div>
-				<div class="num">
-					<span id="totalCarbonSaved">-</span> <span style="font-size: 11px;">kgCO₂eq</span>
-				</div>
+				<i class="si"><svg class="li" aria-hidden="true"><use href="#i-bolt"/></svg></i>
+					<div class="label">누적 탄소 절감량</div>
+				<div class="num"><span id="totalCarbonSaved">-</span> <span style="font-size: 11px;">kgCO₂eq</span></div>
 			</div>
 			<div class="summary-item" th:if="${session.loginUser == null}">
-				<div class="label">🎁 누적 지급 포인트</div>
-				<div class="num">
-					<span
-						th:text="${#numbers.formatInteger(totalIssuedPoint, 1, 'COMMA')}">0</span>P
-				</div>
+				<i class="si"><svg class="li" aria-hidden="true"><use href="#i-gift"/></svg></i>
+					<div class="label">누적 지급 포인트</div>
+				<div class="num"><span th:text="${#numbers.formatInteger(totalIssuedPoint, 1, 'COMMA')}">0</span>P</div>
 			</div>
 			<div class="summary-item" th:if="${session.loginUser != null}">
-				<div class="label">🎁 내 보유 포인트</div>
-				<div class="num">
-					<span
-						th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span>P
-				</div>
+				<i class="si"><svg class="li" aria-hidden="true"><use href="#i-gift"/></svg></i>
+					<div class="label">내 보유 포인트</div>
+				<div class="num"><span th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span>P</div>
 			</div>
 		</div>
-	</section>
-	<div class="container">
-		<!-- 서비스 소개 섹션 -->
-		<div class="section-header" style="margin-top: 20px;">
-			<h2>SERVICE INTRODUCTION</h2>
-			<h1>CarbonVision의 서비스를 만나보세요</h1>
-			<p>탄소와 함께하는 더 스마트한 서비스, 지금 시작하세요.</p>
-		</div>
-		<!-- 서비스 소개 영역 -->
-		<div class="service-intro-layout">
-			<!-- 왼쪽: 커뮤니티 게시글 카드 -->
-			<div class="service-intro-card community-card">
-				<div class="community-header">
-					<h3>👥 CarbonVision 커뮤니티</h3>
-					<p>회원들과 함께 친환경 이야기를 나눠보세요.</p>
-				</div>
-				<!-- 실제 커뮤니티 게시글 3개 -->
-				<div class="community-post-list">
-					<a th:each="board : ${communityList}"
-						th:href="@{/board/detail(boardNo=${board.boardNo})}"
-						class="community-post">
-						<div class="community-post-title" th:text="${board.boardTitle}">
-							게시글 제목</div>
-						<div class="community-post-meta">
-							<span th:text="${board.writerNickname}">작성자</span> <span
-								th:text="${board.createdAt != null ? #dates.format(board.createdAt, 'yyyy-MM-dd') : '-'}">
-								작성일 </span>
-						</div>
-					</a>
-					<div th:if="${#lists.isEmpty(communityList)}"
-						class="community-empty">아직 등록된 게시글이 없습니다.</div>
-				</div>
-				<a th:href="@{/board/list}" class="intro-link"> 커뮤니티 바로가기 → </a>
-			</div>
-			<!-- 오른쪽: 핵심 기능 안내 -->
-			<div class="card service-feature-card">
-				<h3>핵심 기능 안내</h3>
-				<div class="service-mini-grid">
-					<a th:href="@{/bill-analysis}"
-						class="service-mini service-highlight">
-						<div>
-							<h4>고지서 AI 분석</h4>
-							<p>AI 기반 에너지 고지서 분석</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/usage-stats}" class="service-mini">
-						<div>
-							<h4>사용량 통계</h4>
-							<p>전기·수도·가스 사용량 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/about}" class="service-mini">
-						<div>
-							<h4>서비스 소개</h4>
-							<p>한눈에 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/guide}" class="service-mini">
-						<div>
-							<h4>이용 안내</h4>
-							<p>이용 방법 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/info-board/list}"
-						class="service-mini service-highlight">
-						<div>
-							<h4>정보게시판</h4>
-							<p>친환경 정보 및 소식 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/notice/list}" class="service-mini">
-						<div>
-							<h4>공지사항</h4>
-							<p>최신 소식 확인</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/faq}" class="service-mini">
-						<div>
-							<h4>자주하는 질문</h4>
-							<p>궁금증 해결</p>
-						</div> <span>&rarr;</span>
-					</a> <a th:href="@{/support}" class="service-mini">
-						<div>
-							<h4>고객센터</h4>
-							<p>질문하고 답변 확인</p>
-						</div> <span>&rarr;</span>
-					</a>
-				</div>
-			</div>
-		</div>
-		<!-- 오늘의 날씨 & 탄소 절감 현황 -->
-		<div class="grid-weather-chart">
-			<!-- 오늘의 날씨 -->
+
+		<div class="grid3 main-grid">
 			<div class="card weather-card">
-				<h3 style="color: #218653; font-size: 15px;">☀️ 오늘의 날씨</h3>
-				<p id="weatherLocation"
-					style="color: #777; font-size: 12px; margin-top: 5px;">📍 위치 확인
-					중...</p>
-				<!-- 현재 기온 및 날씨 상태 -->
-				<div
-					style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0;">
-					<div id="weatherTemp"
-						style="font-size: 36px; font-weight: bold; color: #218653;">--°C</div>
+				<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-sun"/></svg></i>오늘의 날씨</h3>
+				<p id="weatherLocation" style="color: #777; font-size: 12px; margin-top: 5px;">위치 확인 중...</p>
+				<div style="display: flex; justify-content: space-between; align-items: center; margin: 8px 0;">
+					<div id="weatherTemp" style="font-size: 40px; font-weight: 800;">--°C</div>
 					<div style="text-align: center;">
-						<div id="weatherIcon" style="font-size: 38px;">🌤️</div>
-						<p id="weatherDescription" style="font-size: 12px; color: #777;">확인
-							중</p>
+						<div id="weatherIcon" style="font-size: 40px;">🌤️</div>
+						<p id="weatherDescription" style="font-size: 12px; color: #777;">확인 중</p>
 					</div>
 				</div>
-				<!-- 최저 및 최고 기온 -->
-				<p id="weatherMinMax" style="font-size: 13px; color: #555;">최저
-					--° | 최고 --°</p>
-				<!-- 상세 날씨 정보 -->
-				<div
-					style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #cde3d3;">
-					<div style="text-align: center;">
-						<div style="font-size: 23px;">💧</div>
-						<p style="font-size: 12px; color: #777; margin: 6px 0;">습도</p>
-						<strong id="weatherHumidity"
-							style="font-size: 16px; color: #218653;">--%</strong>
-					</div>
-					<div style="text-align: center;">
-						<div style="font-size: 23px;">💨</div>
-						<p style="font-size: 12px; color: #777; margin: 6px 0;">풍속</p>
-						<strong id="weatherWind" style="font-size: 16px; color: #218653;">--m/s</strong>
-					</div>
-					<div style="text-align: center;">
-						<div style="font-size: 23px;">🌡️</div>
-						<p style="font-size: 12px; color: #777; margin: 6px 0;">체감온도</p>
-						<strong id="weatherFeelsLike"
-							style="font-size: 16px; color: #218653;">--°C</strong>
-					</div>
+				<p id="weatherMinMax" style="font-size: 13px; color: #555;">최저 --° | 최고 --°</p>
+				<div class="weather-detail">
+					<div><p><svg class="li" aria-hidden="true"><use href="#i-drop"/></svg>습도</p><strong id="weatherHumidity">--%</strong></div>
+					<div><p><svg class="li" aria-hidden="true"><use href="#i-wind"/></svg>풍속</p><strong id="weatherWind">--m/s</strong></div>
+					<div><p><svg class="li" aria-hidden="true"><use href="#i-temp"/></svg>체감온도</p><strong id="weatherFeelsLike">--°C</strong></div>
 				</div>
-				<!-- 친환경 안내 문구 -->
-				<div
-					style="margin-top: 20px; background: white; padding: 12px; border-radius: 8px; font-size: 12px; color: #218653; text-align: center;">
-					🌱 오늘도 탄소 중립을 위해 함께해요!</div>
-				<!-- 날씨 데이터 출처 -->
-				<p style="font-size: 10px; color: #888; text-align: right; margin-top: 10px;">
-					날씨 데이터 제공: <a href="https://open-meteo.com/" target="_blank"
-						rel="noopener noreferrer" style="color: #888;">Open-Meteo</a>
-				</p>
-				<!-- 위치정보 이용 안내 -->
-				<p style="font-size: 10px; color: #777; line-height: 1.5; margin-top: 6px;">
-					위치 허용 시 좌표를 카카오 및 Open-Meteo에 전달하여 지역명과 날씨를 조회합니다. 위치 미허용 시 서울 기준
-					날씨를 제공합니다.</p>
+				<div class="weather-pill"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg>오늘도 탄소 중립을 위해 함께해요!</div>
+				<p style="font-size: 10px; color: #888; text-align: right; margin-top: 8px;">날씨 데이터 제공: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color: #888;">Open-Meteo</a></p>
+				<p style="font-size: 10px; color: #777; line-height: 1.5; margin-top: 4px;">위치 허용 시 좌표를 카카오 및 Open-Meteo에 전달하여 지역명과 날씨를 조회합니다. 위치 미허용 시 서울 기준 날씨를 제공합니다.</p>
 			</div>
 			<div class="card carbon-chart-card">
-				<div class="carbon-chart-header">
-					<h3>📊 탄소 절감 현황</h3>
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-chart"/></svg></i>탄소 절감 현황</h3>
 					<div class="carbon-period-buttons">
 						<button type="button" data-months="1">1개월</button>
 						<button type="button" data-months="3">3개월</button>
@@ -952,189 +352,156 @@ footer {
 						<button type="button" data-months="12">1년</button>
 					</div>
 				</div>
-				<p class="carbon-chart-description">전체 회원의 탄소 절감 추이를 확인하세요.</p>
-				<div class="carbon-chart-total">
-					<span id="periodCarbonSaved">-</span> <small>kgCO₂eq</small>
-				</div>
-				<div class="carbon-chart-area">
-					<canvas id="carbonChart"></canvas>
-				</div>
+				<p class="sub">전체 회원의 탄소 절감 추이를 확인하세요.</p>
+				<div class="carbon-chart-total"><span id="periodCarbonSaved">-</span> <small>kgCO₂eq</small></div>
+				<div class="carbon-chart-area"><canvas id="carbonChart"></canvas></div>
 				<p id="carbonChartMessage" class="carbon-chart-message"></p>
 			</div>
-		</div>
-		<!-- 랭킹 & 에코 챌린지 영역 -->
-		<div class="grid-ranking-challenge">
-			<!-- 왼쪽: 포인트 랭킹 -->
+			<div class="side">
 			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🏆 포인트 랭킹</h3>
-					<a th:href="@{/ranking/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						전체 보기 &gt; </a>
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-trophy"/></svg></i>포인트 랭킹</h3>
+					<a th:href="@{/ranking/list}" class="more">전체 보기 &gt;</a>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-					지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
-				<!-- 실제 DB 랭킹 데이터 -->
-				<div style="display: flex; justify-content: space-around; align-items: flex-end; background: #fcfdfc; padding: 15px; border-radius: 12px; border: 1px solid #edf5f0; text-align: center;">
-					<div th:each="item : ${rankingList}">
-						<div th:if="${item.ranking == 1}"
-							style="font-size: 14px; margin-bottom: 5px;">👑</div>
-						<div th:text="${item.ranking} + '위'"
-							th:style="${item.ranking == 1} ?
-                     'font-weight:bold; font-size:14px; color:#218653;' :
-                     'font-size:12px; color:#555; margin-bottom:5px;'">
-						</div>
-						<div th:text="${item.nickname}"
-							style="font-weight: bold; font-size: 13px;"></div>
-						<div th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"
-							style="font-size: 11px; color: #218653;"></div>
+				<p class="sub">지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
+				<div class="podium">
+					<div class="pd" th:each="item, stat : ${rankingList}" th:classappend="'r' + ${item.ranking} + ' s' + ${stat.count}">
+						<i class="crown" aria-hidden="true"></i>
+						<div class="nm" th:text="${item.nickname}" th:title="${item.nickname}"></div>
+						<div class="pt" th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"></div>
+						<div class="step"><b th:text="${item.ranking}"></b>위</div>
 					</div>
-					<div th:if="${#lists.isEmpty(rankingList)}"
-						style="width: 100%; color: #777; font-size: 12px;">아직 등록된
-						랭킹이 없습니다.</div>
+					<div th:if="${#lists.isEmpty(rankingList)}" class="podium-empty">아직 등록된 랭킹이 없습니다.</div>
 				</div>
 			</div>
-			<!-- 오른쪽: ECO CHALLENGE -->
 			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-					<h3 style="color: #218653; font-size: 15px;">🌿 ECO CHALLENGE
-					</h3>
-					<a th:href="@{/challenge/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						챌린지 더보기 &gt; </a>
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg></i>ECO CHALLENGE</h3>
+					<a th:href="@{/challenge/list}" class="more">챌린지 더보기 &gt;</a>
 				</div>
-				<p style="color: #777; font-size: 12px; margin-bottom: 15px;">
-					지금 도전하고, 친환경 습관을 만들어보세요!</p>
-				<!-- 챌린지 슬라이드 영역 -->
+				<p class="sub">지금 도전하고, 친환경 습관을 만들어보세요!</p>
 				<div class="eco-slider" id="ecoSlider">
-					<button type="button" class="eco-arrow eco-prev"
-						aria-label="이전 챌린지">&#10094;</button>
+					<button type="button" class="eco-arrow eco-prev" aria-label="이전 챌린지">&#10094;</button>
 					<div class="eco-slides">
-						<div class="eco-slide"
-							th:each="challenge, stat : ${challengeList}"
-							th:classappend="${stat.first} ? 'active' : ''">
+						<div class="eco-slide" th:each="challenge, stat : ${challengeList}" th:classappend="${stat.first} ? 'active' : ''">
+							<div class="eco-ic" th:classappend="'t' + ${challenge.energyTypeNo}"><svg class="li" th:if="${challenge.energyTypeNo == 1}"><use href="#i-bolt"/></svg><svg class="li" th:if="${challenge.energyTypeNo == 2}"><use href="#i-drop"/></svg><svg class="li" th:if="${challenge.energyTypeNo != 1 and challenge.energyTypeNo != 2}"><use href="#i-flame"/></svg></div>
 							<div class="eco-info">
-								<span class="eco-point"
-									th:text="${'+' + #numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA') + 'P'}">
-									+3,000P </span>
+								<span class="eco-point" th:text="${'+' + #numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA') + 'P'}">+3,000P</span>
 								<h4>
-									<span th:text="${challenge.energyTypeNo == 1 ? '⚡' : (challenge.energyTypeNo == 2 ? '💧' : '🔥')}"></span>
 									<span th:text="${challenge.challengeName}"></span>
 								</h4>
-								<p>
-									난이도: <span th:text="${challenge.difficulty}"></span>
-								</p>
+								<p th:classappend="${challenge.difficulty == '쉬움'} ? 'easy' : (${challenge.difficulty == '어려움'} ? 'hard' : 'mid')">난이도: <span th:text="${challenge.difficulty}"></span></p>
 							</div>
-							<a th:href="@{/challenge/list}" class="eco-join-btn"> 참여하기 </a>
+							<a th:href="@{/challenge/list}" class="eco-join-btn">참여하기</a>
 						</div>
 					</div>
-					<button type="button" class="eco-arrow eco-next"
-						aria-label="다음 챌린지">&#10095;</button>
+					<button type="button" class="eco-arrow eco-next" aria-label="다음 챌린지">&#10095;</button>
 				</div>
-				<!-- 슬라이드 위치 표시 -->
 				<div class="eco-dots">
-					<button type="button" th:each="challenge, stat : ${challengeList}"
-						class="eco-dot" th:classappend="${stat.first} ? 'active' : ''"
-						th:attr="data-index=${stat.index},aria-label=${challenge.challengeName}">
-					</button>
+					<button type="button" th:each="challenge, stat : ${challengeList}" class="eco-dot" th:classappend="${stat.first} ? 'active' : ''" th:attr="data-index=${stat.index},aria-label=${challenge.challengeName}"></button>
+				</div>
+			</div>
+			</div>
+			<div class="card feature-card">
+				<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-grid"/></svg></i>핵심 기능 안내</h3>
+				<p class="sub">원하는 기능으로 바로 이동하세요.</p>
+				<div class="feat">
+					<a th:href="@{/bill-analysis}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-receipt"/></svg></span><div><b>고지서 AI 분석</b><small>AI 기반 에너지 고지서 분석</small></div><span class="ar">→</span></a>
+					<a th:href="@{/usage-stats}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-chart"/></svg></span><div><b>사용량 통계</b><small>전기·수도·가스 사용량 확인</small></div><span class="ar">→</span></a>
+					<a th:href="@{/about}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg></span><div><b>서비스 소개</b><small>한눈에 확인</small></div><span class="ar">→</span></a>
+					<a th:href="@{/guide}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-book"/></svg></span><div><b>이용 안내</b><small>이용 방법 확인</small></div><span class="ar">→</span></a>
+					<a th:href="@{/info-board/list}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-news"/></svg></span><div><b>정보게시판</b><small>친환경 정보 및 소식 확인</small></div><span class="ar">→</span></a>
+					<a th:href="@{/notice/list}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-horn"/></svg></span><div><b>공지사항</b><small>최신 소식 확인</small></div><span class="ar">→</span></a>
+					<a th:href="@{/faq}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-help"/></svg></span><div><b>자주하는 질문</b><small>궁금증 해결</small></div><span class="ar">→</span></a>
+					<a th:href="@{/support}"><span class="ic"><svg class="li" aria-hidden="true"><use href="#i-headset"/></svg></span><div><b>고객센터</b><small>질문하고 답변 확인</small></div><span class="ar">→</span></a>
 				</div>
 			</div>
 		</div>
-		<!-- 에너지 절약 뉴스 영역 -->
-		<div class="card energy-news-card">
-			<div class="energy-news-header">
-				<h3>🌿 에너지 절약 뉴스</h3>
-				<span>친환경 소식</span>
-			</div>
-			<p class="energy-news-description">에너지 절약과 탄소중립에 관한 다양한 소식을
-				만나보세요.</p>
-			<div class="energy-news-grid">
-				<!-- 첫 번째 뉴스 -->
-				<a href="https://www.knrec.or.kr" target="_blank"
-					rel="noopener noreferrer" class="energy-news-item"> 
-					<img th:src="@{/images/news01.png}" alt="신재생 에너지">
-					<div class="energy-news-content">
-						<span class="energy-news-category">신재생 에너지</span>
-						<h4>친환경 에너지로 만드는 지속 가능한 미래</h4>
-						<p>한국에너지공단 신재생에너지 정보 확인</p>
-					</div>
-				</a>
-				<!-- 두 번째 뉴스 -->
-				<a href="https://www.gihoo.or.kr/menu.es?mid=a11302000000"
-					target="_blank" rel="noopener noreferrer" class="energy-news-item">
-					<img th:src="@{/images/news02.png}" alt="에너지 절약">
-					<div class="energy-news-content">
-						<span class="energy-news-category">에너지 절약</span>
-						<h4>일상에서 실천하는 전기 절약 방법</h4>
-						<p>생활 속 에너지 절약 실천수칙 확인</p>
-					</div>
-				</a>
-				<!-- 세 번째 뉴스 -->
-				<a href="https://www.gihoo.or.kr/main" target="_blank"
-					rel="noopener noreferrer" class="energy-news-item"> 
-					<img th:src="@{/images/news03.png}" alt="탄소중립">
-					<div class="energy-news-content">
-						<span class="energy-news-category">탄소중립</span>
-						<h4>함께 만들어가는 탄소중립 사회</h4>
-						<p>탄소중립 생활 실천 및 캠페인 확인</p>
-					</div>
-				</a>
-			</div>
-		</div>
-		<div class="grid-3">
+
+		<div class="grid3 row-c">
 			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">📢 공지사항</h3>
-					<a th:href="@{/notice/list}"
-						style="font-size: 12px; color: #666; text-decoration: none;">
-						더보기 &gt; </a>
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-horn"/></svg></i>공지사항</h3>
+					<a th:href="@{/notice/list}" class="more">더보기 &gt;</a>
 				</div>
 				<ul class="board-list">
-					<li th:each="notice : ${noticeList}"><a
-						th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}"
-						th:text="${notice.title}"
-						style="color: #555; text-decoration: none;"> 공지사항 제목 </a> <span
-						th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">
-							작성일 </span></li>
-					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">
-						등록된 공지사항이 없습니다.</li>
+					<li th:each="notice : ${noticeList}"><a th:href="@{/notice/detail/{noticeNo}(noticeNo=${notice.noticeNo})}" th:text="${notice.title}">공지사항 제목</a> <span th:text="${notice.regDate != null ? #dates.format(notice.regDate, 'yyyy-MM-dd') : '-'}">작성일</span></li>
+					<li th:if="${#lists.isEmpty(noticeList)}" style="color: #999;">등록된 공지사항이 없습니다.</li>
 				</ul>
 			</div>
 			<div class="card">
-				<div style="display: flex; justify-content: space-between; align-items: center;">
-					<h3 style="color: #218653; font-size: 15px;">❓ 자주하는 질문</h3>
-					<a th:href="@{/faq}"
-						style="font-size: 12px; color: #666; text-decoration: none;">더보기
-						&gt;</a>
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-help"/></svg></i>자주하는 질문</h3>
+					<a th:href="@{/faq}" class="more">더보기 &gt;</a>
 				</div>
 				<ul class="board-list">
-					<li th:each="faq : ${faqList}"><a
-						th:href="@{/faq} + '#faq-' + ${faq.faqNo}"
-						th:text="${faq.question}"
-						style="color: #555; text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px;">질문
-							제목</a>
-						<span th:text="${faq.regDate != null ? #dates.format(faq.regDate, 'yyyy-MM-dd') : '-'}"
-						style="flex-shrink: 0;">등록일</span></li>
+					<li th:each="faq : ${faqList}"><a th:href="@{/faq} + '#faq-' + ${faq.faqNo}" th:text="${faq.question}">질문 제목</a> <span th:text="${faq.regDate != null ? #dates.format(faq.regDate, 'yyyy-MM-dd') : '-'}">등록일</span></li>
 					<li th:if="${#lists.isEmpty(faqList)}"><span>등록된 FAQ가 없습니다.</span></li>
 				</ul>
 			</div>
-			<!-- 고객지원 배너 카드 -->
 			<div class="card banner-card">
 				<div>
-					<h3>
-						도움이 필요하신가요?<br>CarbonVision 고객센터
-					</h3>
-					<p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">궁금한
-						점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-headset"/></svg></i>도움이 필요하신가요?<br>CarbonVision 고객센터</h3>
+					<p>궁금한 점이나 제휴 문의를 남겨주시면 친절하게 안내해 드립니다.</p>
 				</div>
 				<a th:href="@{/support}" class="banner-btn">고객센터 바로가기 &rarr;</a>
+			</div>
+		</div>
+
+		<div class="grid3 row-d">
+			<div class="card">
+				<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-users"/></svg></i>CarbonVision 커뮤니티</h3>
+				<p class="sub">회원들과 함께 친환경 이야기를 나눠보세요.</p>
+				<div class="community-post-list">
+					<a th:each="board : ${communityList}" th:href="@{/board/detail(boardNo=${board.boardNo})}" class="community-post">
+						<div class="community-post-title" th:text="${board.boardTitle}">게시글 제목</div>
+						<div class="community-post-meta">
+							<span th:text="${board.writerNickname}">작성자</span>
+							<span th:text="${board.createdAt != null ? #dates.format(board.createdAt, 'yyyy-MM-dd') : '-'}">작성일</span>
+						</div>
+					</a>
+					<div th:if="${#lists.isEmpty(communityList)}" class="community-empty">아직 등록된 게시글이 없습니다.</div>
+				</div>
+				<a th:href="@{/board/list}" class="more">커뮤니티 바로가기 →</a>
+			</div>
+		<div class="card news-card">
+				<div class="head">
+					<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-news"/></svg></i>에너지 절약 뉴스</h3>
+					<span class="more">친환경 소식</span>
+				</div>
+				<p class="sub">에너지 절약과 탄소중립에 관한 다양한 소식을 만나보세요.</p>
+				<div class="energy-news-grid">
+					<a href="https://www.knrec.or.kr" target="_blank" rel="noopener noreferrer" class="energy-news-item">
+						<img th:src="@{/images/news01.png}" alt="신재생 에너지">
+						<div class="energy-news-content">
+							<span class="energy-news-category">신재생 에너지</span>
+							<h4>친환경 에너지로 만드는 지속 가능한 미래</h4>
+							<p>한국에너지공단 신재생에너지 정보 확인</p>
+						</div>
+					</a>
+					<a href="https://www.gihoo.or.kr/menu.es?mid=a11302000000" target="_blank" rel="noopener noreferrer" class="energy-news-item">
+						<img th:src="@{/images/news02.png}" alt="에너지 절약">
+						<div class="energy-news-content">
+							<span class="energy-news-category">에너지 절약</span>
+							<h4>일상에서 실천하는 전기 절약 방법</h4>
+							<p>생활 속 에너지 절약 실천수칙 확인</p>
+						</div>
+					</a>
+					<a href="https://www.gihoo.or.kr/main" target="_blank" rel="noopener noreferrer" class="energy-news-item">
+						<img th:src="@{/images/news03.png}" alt="탄소중립">
+						<div class="energy-news-content">
+							<span class="energy-news-category">탄소중립</span>
+							<h4>함께 만들어가는 탄소중립 사회</h4>
+							<p>탄소중립 생활 실천 및 캠페인 확인</p>
+						</div>
+					</a>
+				</div>
 			</div>
 		</div>
 	</div>
 	<footer>
 		<p>&copy; 2026 CarbonVision. All rights reserved.</p>
-		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과
-			지속 가능한 미래를 위한 스마트 플랫폼</p>
+		<p style="font-size: 11px; margin-top: 5px; color: #889e8f;">탄소중립과 지속 가능한 미래를 위한 스마트 플랫폼</p>
 	</footer>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
 	<script th:src="@{/js/energy-standards.js}"></script>

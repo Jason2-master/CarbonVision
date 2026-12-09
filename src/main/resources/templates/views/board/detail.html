@@ -82,11 +82,18 @@
 	.tier-modal-actions button, .tier-modal-actions a { padding: 8px 14px; border-radius: 6px; font-size: 13px; text-decoration: none; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
 	.tier-modal-actions a.primary { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 600; }
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-post">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('community', ${'' + categoryNo})}"></aside>
+<div class="gv-main">
 	<div style="margin-bottom: 10px;">
 		<a th:href="@{/}">홈으로</a>
 	</div>
+	<article class="post-card">
 	<div class="detail-header">
 		<h1>
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
@@ -187,6 +194,8 @@
 			</li>
 		</ul>
 	</div>
+
+	</article>
 
 	<div class="detail-replies">
 		<strong>댓글 (<span id="replyCount" th:text="${replyTotalCount != null ? replyTotalCount : 0}">0</span>)</strong>
@@ -300,6 +309,9 @@
 			<button type="submit">삭제</button>
 		</form>
 	</div>
+
+	</div>
+</div>
 
 	<div id="reportModalBackdrop" class="report-modal-backdrop">
 		<div class="report-modal">

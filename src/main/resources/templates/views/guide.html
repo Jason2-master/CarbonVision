@@ -160,91 +160,124 @@ footer {
 	}
 }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-	<header>
-		<a th:href="@{/home}" class="logo">
-    	<img th:src="@{/images/logo.png}" alt="CarbonVision 로고">
-		</a>
-		<nav>
-			<a th:href="@{/about}">서비스 소개</a> <a th:href="@{/guide}"
-				style="color: #218653; font-weight: bold;">이용 안내</a> 
-				<a th:href="@{/ranking/list}">랭킹</a> 
-				<a th:href="@{/challenge/list}">챌린지 참여하기</a> 
-				<a th:href="@{/notice/list}">공지사항</a>
-				<a th:href="@{/faq}">FAQ</a>
-				<a th:href="@{/support}">고객센터</a>
-			<!-- 비로그인 상태일 때: 로그인 버튼 -->
-			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
-				class="login-btn"> 로그인 &gt; </a>
-			<!-- 로그인 상태일 때: 마이페이지 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
-				class="login-btn"> 마이페이지 </a>
-			<!-- 로그인 상태일 때: 로그아웃 버튼 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
-				class="login-btn" style="background: #d9534f !important;"> 로그아웃
-			</a>
-		</nav>
-	</header>
+<body class="gv gv-guide">
+	<header th:replace="~{fragments/green :: header('guide')}"></header>
+<div class="gv-wrap gv-layout">
+<div class="gd-side">
+<aside th:replace="~{fragments/green :: side('guide', 'guide')}"></aside>
+	<div class="gd-extra">
+		<div class="gd-card">
+			<h5>포인트는 이렇게 쌓여요</h5>
+			<dl>
+				<dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg>절감 포인트</dt>
+				<dd>공공 통계 기준보다 1% 줄일 때마다 100P</dd>
+				<dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>챌린지 포인트</dt>
+				<dd>목표를 못 채워도 줄인 만큼 받아요</dd>
+			</dl>
+		</div>
+		<div class="gd-card">
+			<h5>생활 속 절약 팁</h5>
+			<dl>
+				<dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>전기</dt>
+				<dd>방에서 나갈 때 불 끄기</dd>
+				<dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 5-6 8-6 11a6 6 0 0 0 12 0c0-3-2-6-6-11z"/></svg>수도</dt>
+				<dd>양치할 때 컵 사용하기</dd>
+				<dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 .5 2 1.5 2.5 2.5 2 0-2 0-4 .5-7z"/></svg>가스</dt>
+				<dd>외출할 때 보일러 외출 모드 켜기</dd>
+			</dl>
+		</div>
+	</div>
+</div>
+<div class="gv-main">
 
 	<div class="container">
 		<!-- 02. 서비스 이용 안내 -->
 		<section id="guide">
-			<h2 class="section-title">CarbonVision 이용 안내</h2>
-			<p class="section-desc">CarbonVision은 다음과 같은 순서로 이용할 수 있습니다.</p>
+			<div class="gd-head">
+				<h2 class="section-title">CarbonVision 이용 안내</h2>
+				<p class="section-desc">CarbonVision은 다음과 같은 순서로 이용할 수 있습니다.</p>
+			</div>
 
 			<div class="guide-list">
 				<div class="guide-step">
-					<div class="guide-number">1</div>
-					<h3>회원가입 및 로그인</h3>
-					<p>
-						회원가입 후 로그인하여<br>CarbonVision 서비스를 이용합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M18 7v6M15 10h6"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 1</span>
+						<h3>회원가입 및 로그인</h3>
+						<p>회원가입 후 로그인하여 CarbonVision 서비스를 이용합니다.</p>
+					</div>
+					<a class="gd-go" th:if="${session.loginUser == null}" th:href="@{/member/logIn}">로그인 →</a>
+					<a class="gd-go" th:if="${session.loginUser != null}" th:href="@{/member/myPage}">마이페이지 →</a>
 				</div>
 
 				<div class="guide-step">
-					<div class="guide-number">2</div>
-					<h3>고지서 업로드</h3>
-					<p>
-						전기요금 고지서 이미지<br>또는 PDF 파일을 등록합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 2</span>
+						<h3>고지서 업로드</h3>
+						<p>전기요금 고지서 이미지 또는 PDF 파일을 등록합니다.</p>
+					</div>
+					<a class="gd-go" th:href="@{/bill-analysis}">고지서 등록 →</a>
 				</div>
 
 				<div class="guide-step">
-					<div class="guide-number">3</div>
-					<h3>AI 이미지 분석</h3>
-					<p>
-						AI가 고지서에서 전력 사용량과<br>요금 정보를 추출합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 10h8M8 14h5"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 3</span>
+						<h3>AI 이미지 분석</h3>
+						<p>AI가 고지서에서 전력 사용량과 요금 정보를 추출합니다.</p>
+					</div>
+					<a class="gd-go" th:href="@{/bill-analysis}">고지서 분석 →</a>
 				</div>
 
 				<div class="guide-step">
-					<div class="guide-number">4</div>
-					<h3>절감 여부 확인</h3>
-					<p>
-						이전 사용량과 비교하여<br>에너지 절감 결과를 확인합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 4</span>
+						<h3>절감 여부 확인</h3>
+						<p>이전 사용량과 비교하여 에너지 절감 결과를 확인합니다.</p>
+					</div>
+					<a class="gd-go" th:href="@{/usage-stats}">사용량 통계 →</a>
 				</div>
 
 				<div class="guide-step">
-					<div class="guide-number">5</div>
-					<h3>포인트 확인</h3>
-					<p>
-						포인트 지급 기준에 따라<br>절감 혜택을 확인합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 5</span>
+						<h3>포인트 확인</h3>
+						<p>포인트 지급 기준에 따라 절감 혜택을 확인합니다.</p>
+					</div>
+					<a class="gd-go" th:href="@{/ranking/list}">랭킹 보기 →</a>
 				</div>
 
 				<div class="guide-step">
-					<div class="guide-number">6</div>
-					<h3>챌린지 참여</h3>
-					<p>
-						다양한 에너지 절약 챌린지에<br>참여하고 포인트를 획득합니다.
-					</p>
+					<div class="guide-number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg></div>
+					<div class="gd-body">
+						<span class="gd-no">STEP 6</span>
+						<h3>챌린지 참여</h3>
+						<p>다양한 에너지 절약 챌린지에 참여하고 포인트를 획득합니다.</p>
+					</div>
+					<a class="gd-go" th:href="@{/challenge/list}">챌린지 참여 →</a>
+				</div>
+			</div>
+
+			<div class="gd-help">
+				<div>
+					<strong>이용 중 궁금한 점이 있나요?</strong>
+					<p>자주 묻는 질문을 확인하거나 고객센터에 문의해 주세요.</p>
+				</div>
+				<div class="gd-btns">
+					<a th:href="@{/faq}">FAQ 보기</a>
+					<a class="fill" th:href="@{/support}">고객센터</a>
 				</div>
 			</div>
 		</section>
 	</div>
-	<footer>
+	</div>
+</div>
+<footer>
 		<p>CarbonVision | 지속 가능한 세상을 위한 우리의 약속</p>
 		<p style="margin-top: 4px; font-size: 11px; opacity: 0.8;">&copy;
 			2026 CarbonVision. All rights reserved.</p>

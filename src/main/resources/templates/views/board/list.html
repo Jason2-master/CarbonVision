@@ -66,8 +66,13 @@
 	.writer-profile-head strong { font-size: 15px; }
 	.writer-modal-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0; }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-board">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('community', ${'' + categoryNo})}"></aside>
+<div class="gv-main">
 	<div class="board-header">
 		<h1>커뮤니티 게시판 - CarbonVision</h1>
 		<div class="user-mini-bar" th:if="${session.loginUser != null}">
@@ -332,6 +337,8 @@
 		   th:href="@{/board/list(page=${currentPage + 1}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}">다음</a>
 	</div>
 
+	</div>
+</div>
 	<div id="writerProfileModal" class="tier-modal-backdrop" onclick="if(event.target === this) closeWriterModal()">
 		<div class="tier-modal" role="dialog" aria-modal="true" aria-labelledby="writerModalTitle">
 			<div class="tier-modal-header">

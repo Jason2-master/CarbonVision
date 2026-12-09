@@ -2,70 +2,51 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>개인 챌린지 변경</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
-        .container { width: 600px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
-        h2 { text-align: center; margin-bottom: 30px; }
-        .form-group { margin-bottom: 18px; }
-        label { display: block; margin-bottom: 7px; font-weight: bold; }
-        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
-        th { background-color: #e8f3ed; }
-        button { padding: 7px 16px; background-color: #4b9b70; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        .cancel { display: block; margin-top: 15px; text-align: center; color: #555; text-decoration: none; }
-        .error-message { color: #d93025; margin-bottom: 15px; text-align: center; font-size: 14px; }
-        .current { text-align: center; margin-bottom: 20px; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-    <div class="container">
-        <h2>개인 챌린지 변경</h2>
+<body class="gv">
+    <header th:replace="~{fragments/green :: header('challenge')}"></header>
+    <div class="gv-wrap gv-layout">
+        <aside th:replace="~{fragments/green :: side('challenge', 'my')}"></aside>
+        <div class="gv-main">
+            <h2 class="gv-title">개인 챌린지 변경</h2>
+            <p class="gv-desc" th:text="|현재 챌린지: ${challenge.challengeName}|"></p>
 
-        <p class="current" th:text="|현재 챌린지: ${challenge.challengeName}|"></p>
+            <p class="gv-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
-        <p class="error-message"
-           th:if="${errorMessage != null}"
-           th:text="${errorMessage}">
-        </p>
+            <form th:action="@{/challenge/update}" method="post">
 
-        <form th:action="@{/challenge/update}" method="post">
+                <input type="hidden"
+                       name="personalChallengeNo"
+                       th:value="${challenge.personalChallengeNo}">
 
-            <input type="hidden"
-                   name="personalChallengeNo"
-                   th:value="${challenge.personalChallengeNo}">
+                <div class="gv-tools">
+                    <label>도전할 달
+                        <input type="month" class="gv-month" name="month" th:value="${month}" th:min="${thisMonth}" required>
+                    </label>
+                </div>
 
-            <div class="form-group">
-                <label>도전할 달</label>
-                <input type="month" name="month" th:value="${month}" th:min="${thisMonth}" required>
-            </div>
+                <div class="gv-cards">
+                    <div class="gv-card" th:each="preset : ${presetList}">
+                        <div class="ctop">
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 1}"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffc400"/></svg>
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 2}"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#2fa0f5"/></svg>
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 3}"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3 1 0-2 0-4 0-6z" fill="#ff6a2a"/></svg>
+                            <span class="gv-tag" th:classappend="${preset.difficulty == '보통'} ? 'mid' : (${preset.difficulty == '어려움'} ? 'hard' : '')" th:text="${preset.difficulty}"></span>
+                        </div>
+                        <h5 th:text="${preset.challengeName}"></h5>
+                        <div class="stat">성공 포인트 <span class="gv-point" th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></span></div>
+                        <button type="submit" class="gv-btn" name="preset"
+                                th:value="|${preset.energyTypeNo}_${preset.targetValue}|">선택</button>
+                    </div>
+                </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>챌린지</th>
-                        <th>난이도</th>
-                        <th>성공 포인트</th>
-                        <th>변경</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="preset : ${presetList}">
-                        <td th:text="${preset.challengeName}"></td>
-                        <td th:text="${preset.difficulty}"></td>
-                        <td th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></td>
-                        <td>
-                            <button type="submit" name="preset"
-                                    th:value="|${preset.energyTypeNo}_${preset.targetValue}|">선택</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                <p style="margin-top: 18px;"><a th:href="@{/challenge/my}" class="gv-btn line">나의 챌린지로 돌아가기</a></p>
 
-            <a th:href="@{/challenge/my}" class="cancel">나의 챌린지로 돌아가기</a>
-
-        </form>
+            </form>
+        </div>
     </div>
 </body>
 </html>
