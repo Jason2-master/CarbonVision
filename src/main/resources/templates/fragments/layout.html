@@ -3,7 +3,7 @@
 <body>
   <header th:fragment="gnb(activeMenu)" class="top-header">
     <div class="header-inner">
-      <a class="logo" th:href="@{/}">CarbonVision</a>
+      <a class="logo" th:href="@{/}"><img th:src="@{/images/logo.png}" alt="CarbonVision" style="width: 200px; height: auto; display: block;"></a>
       <nav class="nav-menu">
         <a th:href="@{/about}" th:classappend="${activeMenu == 'about'} ? 'active'">서비스 소개</a>
         <a th:href="@{/bill-analysis}" th:classappend="${activeMenu == 'bill'} ? 'active'">고지서 분석</a>
