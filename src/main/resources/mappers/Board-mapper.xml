@@ -74,7 +74,7 @@
 				       M.NICKNAME AS WRITER_NICKNAME,
 				       T.WRITER_TIER,
 				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
-				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
+				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS IN ('Y', 'R')) AS REPLY_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 				  <include refid="memberTierJoin"/>
@@ -130,7 +130,7 @@
 			       M.NICKNAME AS WRITER_NICKNAME,
 			       T.WRITER_TIER,
 			       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
-			       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
+			       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS IN ('Y', 'R')) AS REPLY_COUNT
 			  FROM BOARD B
 			  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 			  <include refid="memberTierJoin"/>
@@ -213,7 +213,7 @@
 		SELECT R.REPLY_NO,
 		       R.BOARD_NO,
 		       R.MEMBER_NO,
-		       R.REPLY_CONTENT,
+		       CASE WHEN R.REPLY_STATUS = 'R' THEN '관리자에 의해 삭제된 댓글입니다.' ELSE R.REPLY_CONTENT END AS REPLY_CONTENT,
 		       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
 		       R.UPDATE_AT,
 		       R.REPLY_STATUS,
@@ -224,7 +224,7 @@
 		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
 		  <include refid="memberTierJoin"/>
 		 WHERE R.BOARD_NO = #{boardNo}
-		   AND R.REPLY_STATUS = 'Y'
+		   AND R.REPLY_STATUS IN ('Y', 'R')
 		   AND B.BOARD_STATUS = 'Y'
 		 ORDER BY R.REPLY_NO ASC
 	</select>
@@ -234,7 +234,7 @@
 		  FROM REPLY R
 		  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
 		 WHERE R.BOARD_NO = #{boardNo}
-		   AND R.REPLY_STATUS = 'Y'
+		   AND R.REPLY_STATUS IN ('Y', 'R')
 		   AND B.BOARD_STATUS = 'Y'
 	</select>
 
@@ -244,7 +244,7 @@
 				SELECT R.REPLY_NO,
 				       R.BOARD_NO,
 				       R.MEMBER_NO,
-				       R.REPLY_CONTENT,
+				       CASE WHEN R.REPLY_STATUS = 'R' THEN '관리자에 의해 삭제된 댓글입니다.' ELSE R.REPLY_CONTENT END AS REPLY_CONTENT,
 				       TO_CHAR(R.CREATED_AT, 'YYYY-MM-DD HH24:MI') AS CREATED_AT,
 				       R.UPDATE_AT,
 				       R.REPLY_STATUS,
@@ -255,7 +255,7 @@
 				  JOIN BOARD B ON (R.BOARD_NO = B.BOARD_NO)
 				  <include refid="memberTierJoin"/>
 				 WHERE R.BOARD_NO = #{boardNo}
-				   AND R.REPLY_STATUS = 'Y'
+				   AND R.REPLY_STATUS IN ('Y', 'R')
 				   AND B.BOARD_STATUS = 'Y'
 				 ORDER BY R.REPLY_NO ASC
 			) A
@@ -565,7 +565,7 @@
 				       M.NICKNAME AS WRITER_NICKNAME,
 				       T.WRITER_TIER,
 				       (SELECT COUNT(*) FROM BOARD_LIKE L WHERE L.BOARD_NO = B.BOARD_NO) AS LIKE_COUNT,
-				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS = 'Y') AS REPLY_COUNT
+				       (SELECT COUNT(*) FROM REPLY R WHERE R.BOARD_NO = B.BOARD_NO AND R.REPLY_STATUS IN ('Y', 'R')) AS REPLY_COUNT
 				  FROM BOARD B
 				  JOIN MEMBER M ON (B.MEMBER_NO = M.MEMBER_NO)
 				  <include refid="memberTierJoin"/>
@@ -605,6 +605,9 @@
 		<sql id="adminReplyWhere">
 		<where>
 			<if test='status == "Y" or status == "N"'>
+				AND R.REPLY_STATUS = #{status}
+			</if>
+			<if test='status == "R"'>
 				AND R.REPLY_STATUS = #{status}
 			</if>
 			<if test='allowComment == "Y" or allowComment == "N"'>
@@ -751,7 +754,7 @@
 				           CEIL((SELECT COUNT(*)
 				                   FROM REPLY R2
 				                  WHERE R2.BOARD_NO = R.BOARD_NO
-				                    AND R2.REPLY_STATUS = 'Y'
+				                    AND R2.REPLY_STATUS IN ('Y', 'R')
 				                    AND R2.REPLY_NO &lt;= R.REPLY_NO) / 10)
 				       ELSE 1 END AS REPLY_PAGE
 				  FROM REPORT RP
