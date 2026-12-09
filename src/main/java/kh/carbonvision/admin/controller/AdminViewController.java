@@ -22,4 +22,16 @@ public class AdminViewController {
         }
         return "adminMyPage";
     }
+    
+    @GetMapping("members")
+    public String adminMembersPage(HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return "redirect:/member/logIn";
+        }
+        if (!"ADMIN".equals(loginUser.getMemberRole())) {
+            return "redirect:/";
+        }
+        return "adminMembers";
+    }
 }

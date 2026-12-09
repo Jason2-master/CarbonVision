@@ -9,7 +9,7 @@
         }
 
         #loginPage {
-            width: 420px;
+            width: 450px;
             margin: 40px auto;
         }
 
@@ -74,7 +74,7 @@
                 <input type="password" id="pwd">
             </div>
 
-            <p id="errorMsg"></p>
+            <p id="errorMsg" ></p>
 
             <div>
                 <button type="button" id="loginBtn">로그인</button>
@@ -115,7 +115,7 @@
                     pwd.value = '';
                     pwd.focus();
                     errorMsg.style.color = 'red';
-                    errorMsg.textContent = '아이디 또는 비밀번호가 일치하지 않습니다';
+                    errorMsg.textContent = '아이디 또는 비밀번호가 일치하지 않거나,이용이 제한된 계정입니다.';
                 }
             })
             .catch(err => console.log(err));
