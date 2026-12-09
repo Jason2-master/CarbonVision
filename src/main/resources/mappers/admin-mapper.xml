@@ -58,4 +58,92 @@
         WHERE ROWNUM &lt;= 5
     </select>
 
+	<!-- ==================== 관리자 전체 회원 조회 / 상태 수정 ==================== -->
+
+    <!-- 검색/필터 조건 공통 조각 -->
+    <sql id="adminMemberSearchCond">
+        <where>
+            <if test="role != null and role != '' and role != 'ALL'">
+                AND M.MEMBER_ROLE = #{role}
+            </if>
+            <if test="status != null and status != '' and status != 'ALL'">
+                AND M.MEMBER_STATUS = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOWER(M.MEMBER_ID) LIKE '%' || LOWER(#{keyword}) || '%'
+                    OR LOWER(M.NICKNAME) LIKE '%' || LOWER(#{keyword}) || '%'
+                    OR LOWER(NVL(M.EMAIL, '')) LIKE '%' || LOWER(#{keyword}) || '%'
+                )
+            </if>
+        </where>
+    </sql>
+
+    <!-- 전체 회원 총 인원수 (필터 적용) -->
+    <select id="selectAdminMemberCount" resultType="_int">
+        SELECT COUNT(*)
+        FROM MEMBER M
+        <include refid="adminMemberSearchCond"/>
+    </select>
+
+    <!-- 전체 회원 목록 조회 (Member VO 재사용 / MEMBER_PWD 제외) -->
+    <select id="selectAdminMemberList" resultType="Member">
+        SELECT *
+        FROM (
+            SELECT ROWNUM AS RNUM, A.*
+            FROM (
+                SELECT
+                    M.MEMBER_NO,
+                    M.JOIN_PATH,
+                    M.MEMBER_ID,
+                    M.NAME,
+                    M.NICKNAME,
+                    M.EMAIL,
+                    M.ENROLL_DATE,
+                    M.MEMBER_STATUS,
+                    M.SUSPEND_END_DATE,
+                    M.MEMBER_ROLE,
+                    NVL((
+                        SELECT SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0))
+                        FROM POINT_HISTORY P
+                        WHERE P.MEMBER_NO = M.MEMBER_NO
+                    ), 0) AS POINT
+                FROM MEMBER M
+                <include refid="adminMemberSearchCond"/>
+                <choose>
+                    <when test="sort == 'point'">
+                        ORDER BY POINT DESC, M.MEMBER_NO DESC
+                    </when>
+                    <otherwise>
+                        ORDER BY M.ENROLL_DATE DESC, M.MEMBER_NO DESC
+                    </otherwise>
+                </choose>
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+        )
+        WHERE RNUM &gt;= #{startRow}
+    </select>
+
+    <!-- 변경 전 대상 회원 상태 확인 -->
+    <select id="selectMemberStatusByNo" resultType="string">
+        SELECT MEMBER_STATUS
+        FROM MEMBER
+        WHERE MEMBER_NO = #{memberNo}
+    </select>
+
+    <!-- 회원 권한 변경 (USER <-> ADMIN, 탈퇴 회원 제외) -->
+    <update id="updateMemberRole">
+        UPDATE MEMBER
+        SET MEMBER_ROLE = #{memberRole}
+        WHERE MEMBER_NO = #{memberNo}
+          AND MEMBER_STATUS != 'N'
+    </update>
+
+    <!-- 회원 상태 변경 (Y <-> B, 탈퇴 회원 제외) -->
+    <update id="updateMemberStatus">
+        UPDATE MEMBER
+        SET MEMBER_STATUS = #{memberStatus}
+        WHERE MEMBER_NO = #{memberNo}
+          AND MEMBER_STATUS != 'N'
+    </update>
 </mapper>

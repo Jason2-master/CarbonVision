@@ -18,10 +18,12 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import kh.carbonvision.admin.model.dto.PendingBillDto;
 import kh.carbonvision.admin.model.dto.PendingReportDto;
 import kh.carbonvision.admin.model.mapper.AdminMapper;
+import kh.carbonvision.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -149,5 +151,142 @@ public class AdminService {
         } catch (IOException ignored) {
             // 개별 로그 파일 읽기 실패 시 건너뜀
         }
+    }
+    
+    /**
+     * 관리자 전체 회원 조회 (필터 + 정렬 + 페이징)
+     */
+    public Map<String, Object> selectAdminMembers(
+            String role, String status, String keyword, String sort, int page) {
+
+        String safeRole = (role != null && ("USER".equals(role) || "ADMIN".equals(role))) ? role : "ALL";
+        String safeStatus = (status != null && ("Y".equals(status) || "B".equals(status) || "N".equals(status))) ? status : "ALL";
+        String safeKeyword = (keyword != null) ? keyword.trim() : "";
+        String safeSort = "point".equals(sort) ? "point" : "latest";
+
+        int totalCount = adminMapper.selectAdminMemberCount(safeRole, safeStatus, safeKeyword);
+
+        int boardLimit = 10;
+        int pageLimit = 5;
+
+        int maxPage = (int) Math.ceil((double) totalCount / boardLimit);
+        int currentPage = Math.max(1, page);
+        if (maxPage > 0 && currentPage > maxPage) {
+            currentPage = maxPage;
+        }
+
+        int startPage = (currentPage - 1) / pageLimit * pageLimit + 1;
+        int endPage = Math.min(startPage + pageLimit - 1, maxPage);
+
+        int startRow = (currentPage - 1) * boardLimit + 1;
+        int endRow = startRow + boardLimit - 1;
+
+        List<Member> list = Collections.emptyList();
+        if (totalCount > 0) {
+            list = adminMapper.selectAdminMemberList(
+                    safeRole, safeStatus, safeKeyword, safeSort, startRow, endRow);
+        }
+
+        Map<String, Object> pageInfo = new HashMap<>();
+        pageInfo.put("currentPage", currentPage);
+        pageInfo.put("maxPage", maxPage);
+        pageInfo.put("startPage", startPage);
+        pageInfo.put("endPage", endPage);
+        pageInfo.put("totalCount", totalCount);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list != null ? list : Collections.emptyList());
+        result.put("pageInfo", pageInfo);
+        result.put("role", safeRole);
+        result.put("status", safeStatus);
+        result.put("keyword", safeKeyword);
+        result.put("sort", safeSort);
+        return result;
+    }
+
+    /**
+     * 회원 권한 변경 (USER <-> ADMIN)
+     */
+    @Transactional
+    public Map<String, Object> updateMemberRole(int adminMemberNo, int targetMemberNo, String newRole) {
+        Map<String, Object> result = new HashMap<>();
+
+        if (adminMemberNo == targetMemberNo) {
+            result.put("success", false);
+            result.put("message", "본인 계정의 권한은 변경할 수 없습니다.");
+            return result;
+        }
+
+        if (!"USER".equals(newRole) && !"ADMIN".equals(newRole)) {
+            result.put("success", false);
+            result.put("message", "올바르지 않은 권한 값입니다.");
+            return result;
+        }
+
+        String currentStatus = adminMapper.selectMemberStatusByNo(targetMemberNo);
+        if (currentStatus == null) {
+            result.put("success", false);
+            result.put("message", "존재하지 않는 회원입니다.");
+            return result;
+        }
+        if ("N".equals(currentStatus)) {
+            result.put("success", false);
+            result.put("message", "탈퇴한 회원의 권한은 변경할 수 없습니다.");
+            return result;
+        }
+
+        int updated = adminMapper.updateMemberRole(targetMemberNo, newRole);
+        if (updated <= 0) {
+            result.put("success", false);
+            result.put("message", "권한 변경에 실패했습니다.");
+            return result;
+        }
+
+        result.put("success", true);
+        result.put("message", "ADMIN".equals(newRole) ? "관리자 권한이 부여되었습니다." : "일반 회원 권한으로 변경되었습니다.");
+        return result;
+    }
+
+    /**
+     * 회원 상태 변경 (Y 정상 <-> B 이용 제한)
+     */
+    @Transactional
+    public Map<String, Object> updateMemberStatus(int adminMemberNo, int targetMemberNo, String newStatus) {
+        Map<String, Object> result = new HashMap<>();
+
+        if (adminMemberNo == targetMemberNo) {
+            result.put("success", false);
+            result.put("message", "본인 계정의 상태는 변경할 수 없습니다.");
+            return result;
+        }
+
+        if (!"Y".equals(newStatus) && !"B".equals(newStatus)) {
+            result.put("success", false);
+            result.put("message", "올바르지 않은 상태 값입니다.");
+            return result;
+        }
+
+        String currentStatus = adminMapper.selectMemberStatusByNo(targetMemberNo);
+        if (currentStatus == null) {
+            result.put("success", false);
+            result.put("message", "존재하지 않는 회원입니다.");
+            return result;
+        }
+        if ("N".equals(currentStatus)) {
+            result.put("success", false);
+            result.put("message", "탈퇴한 회원의 상태는 변경할 수 없습니다.");
+            return result;
+        }
+
+        int updated = adminMapper.updateMemberStatus(targetMemberNo, newStatus);
+        if (updated <= 0) {
+            result.put("success", false);
+            result.put("message", "회원 상태 변경에 실패했습니다.");
+            return result;
+        }
+
+        result.put("success", true);
+        result.put("message", "B".equals(newStatus) ? "사이트 이용이 제한되었습니다." : "정상 상태로 복구되었습니다.");
+        return result;
     }
 }
