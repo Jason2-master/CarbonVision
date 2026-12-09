@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>관리자 · 신고처리 및 회원 제재</title>
 <style>
-	body { max-width: 1180px; margin: 40px auto; padding: 0 20px; }
+	body { max-width: 1180px; margin: 0 auto; padding: 40px 20px; box-sizing: border-box; }
 	.admin-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid; padding-bottom: 12px; }
 	.admin-header-actions { display: flex; gap: 8px; }
 	.btn { display: inline-block; padding: 7px 13px; border: 1px solid; border-radius: 4px; text-decoration: none; background: none; cursor: pointer; font-size: 13px; }
@@ -17,11 +17,18 @@
 	.admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
 	.admin-filters, .admin-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 	.admin-filters select, .admin-search select, .admin-search input { padding: 7px 10px; border: 1px solid; border-radius: 4px; }
-	.board-table { width: 100%; border-collapse: collapse; }
-	.board-table th, .board-table td { padding: 10px 8px; border-bottom: 1px solid; text-align: center; font-size: 14px; }
+	.table-scroll { width: 100%; overflow-x: auto; }
+	.board-table { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: collapse; }
+	.board-table th, .board-table td { padding: 10px 8px; border-bottom: 1px solid; text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.board-table th { border-top: 1px solid; }
 	.board-table td.left { text-align: left; }
-	.board-table td.left a { text-decoration: none; }
+	.board-table td a { text-decoration: none; }
+	.cell-ellipsis { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cell-flex { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+	.cell-flex .cell-ellipsis { flex: 0 1 auto; min-width: 0; }
+	.cell-flex .status-pill { flex: none; }
+	.report-detail { color: #475569; }
+	.cell-empty { color: #94a3b8; }
 	.status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; }
 	.st-PENDING { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
 	.st-RESOLVED { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
@@ -38,6 +45,7 @@
 	.modal-row { margin-bottom: 12px; font-size: 14px; }
 	.modal-row label { display: block; font-weight: 600; margin-bottom: 4px; }
 	.modal-row select, .modal-row textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+	.modal-content { max-height: 120px; overflow-y: auto; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; text-align: left; }
 	.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 </style>
 </head>
@@ -87,23 +95,25 @@
 
 		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>건</div>
 
+		<div class="table-scroll">
 		<table class="board-table">
 			<thead>
 				<tr>
-					<th style="width: 55px;">번호</th>
-					<th style="width: 75px;">상태</th>
-					<th style="width: 70px;">구분</th>
-					<th style="width: 110px;">피신고자</th>
-					<th>대상 내용</th>
-					<th style="width: 120px;">신고사유</th>
+					<th style="width: 48px;">번호</th>
+					<th style="width: 72px;">상태</th>
+					<th style="width: 56px;">구분</th>
+					<th style="width: 100px;">피신고자</th>
+					<th style="width: 220px;">대상 내용</th>
+					<th style="width: 115px;">신고사유</th>
+					<th style="width: 155px;">신고 상세</th>
 					<th style="width: 100px;">신고자</th>
-					<th style="width: 125px;">신고일</th>
-					<th style="width: 90px;">관리</th>
+					<th style="width: 120px;">신고일</th>
+					<th style="width: 84px;">관리</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr th:if="${#lists.isEmpty(reportList)}">
-					<td colspan="9" class="board-empty">신고 내역이 없습니다.</td>
+					<td colspan="10" class="board-empty">신고 내역이 없습니다.</td>
 				</tr>
 				<tr th:each="rp : ${reportList}">
 					<td th:text="${rp.reportNo}">1</td>
@@ -114,13 +124,19 @@
 					</td>
 					<td th:text="${rp.targetType == 'BOARD' ? '게시글' : '댓글'}">게시글</td>
 					<td th:text="${rp.targetNickname}">피신고자</td>
-					<td class="left">
-						<a th:if="${rp.targetStatus == 'Y' and rp.targetType == 'BOARD' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink})}" th:text="${rp.targetContent}">대상 내용</a>
-						<a th:if="${rp.targetStatus == 'Y' and rp.targetType == 'REPLY' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink}, replyPage=${rp.replyPage})} + '#reply-' + ${rp.targetNo}" th:text="${rp.targetContent}">대상 내용</a>
-						<span th:if="${rp.targetStatus != 'Y' or rp.boardNoForLink == 0}" th:text="${rp.targetContent != null ? rp.targetContent : '대상이 존재하지 않습니다'}">대상 내용</span>
-						<span th:if="${rp.targetStatus != 'Y'}" class="status-pill st-REJECTED" th:text="${rp.targetStatus == 'P' ? '영구삭제' : (rp.targetStatus == 'N' ? '삭제됨' : '대상 없음')}">삭제됨</span>
+					<td>
+						<div class="cell-flex">
+							<span th:if="${rp.targetStatus != 'Y'}" class="status-pill st-REJECTED" th:text="${rp.targetStatus == 'P' ? '영구삭제' : (rp.targetStatus == 'N' ? '삭제됨' : '대상 없음')}">삭제됨</span>
+							<a class="cell-ellipsis" th:if="${rp.targetStatus == 'Y' and rp.targetType == 'BOARD' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink})}" th:title="${rp.targetContent}" th:text="${rp.targetContent}">대상 내용</a>
+							<a class="cell-ellipsis" th:if="${rp.targetStatus == 'Y' and rp.targetType == 'REPLY' and rp.boardNoForLink > 0}" th:href="@{/board/detail(boardNo=${rp.boardNoForLink}, replyPage=${rp.replyPage})} + '#reply-' + ${rp.targetNo}" th:title="${rp.targetContent}" th:text="${rp.targetContent}">대상 내용</a>
+							<span class="cell-ellipsis" th:if="${rp.targetStatus != 'Y' or rp.boardNoForLink == 0}" th:title="${rp.targetContent}" th:text="${rp.targetContent != null ? rp.targetContent : '대상이 존재하지 않습니다'}">대상 내용</span>
+						</div>
 					</td>
-					<td th:text="${rp.reportReason}" th:title="${rp.reportContent}">사유</td>
+					<td><span class="cell-ellipsis" th:text="${rp.reportReason}" th:title="${rp.reportReason}">사유</span></td>
+					<td>
+						<span class="cell-ellipsis report-detail" th:if="${rp.reportContent != null and not #strings.isEmpty(rp.reportContent)}" th:text="${rp.reportContent}" th:title="${rp.reportContent}">상세 내용</span>
+						<span class="cell-empty" th:if="${rp.reportContent == null or #strings.isEmpty(rp.reportContent)}" title="신고자가 작성한 상세 내용 없음">-</span>
+					</td>
 					<td th:text="${rp.reporterNickname}">신고자</td>
 					<td th:text="${rp.createdAt}">2026-12-04</td>
 					<td>
@@ -128,6 +144,7 @@
 						        th:data-report-no="${rp.reportNo}"
 						        th:data-target-nick="${rp.targetNickname}"
 						        th:data-reason="${rp.reportReason}"
+						        th:data-content="${rp.reportContent}"
 						        onclick="openProcessModal(this)">처리</button>
 						<span th:if="${rp.reportStatus == 'RESOLVED'}" class="status-pill st-RESOLVED">처리 완료</span>
 						<span th:if="${rp.reportStatus == 'REJECTED'}" class="status-pill st-REJECTED">반려 완료</span>
@@ -135,6 +152,7 @@
 				</tr>
 			</tbody>
 		</table>
+		</div>
 	</th:block>
 
 	<th:block th:if="${tab == 'sanction'}">
@@ -157,12 +175,13 @@
 
 		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>건</div>
 
+		<div class="table-scroll">
 		<table class="board-table">
 			<thead>
 				<tr>
 					<th style="width: 60px;">번호</th>
-					<th style="width: 110px;">회원</th>
-					<th style="width: 90px;">제재 종류</th>
+					<th style="width: 160px;">회원</th>
+					<th style="width: 96px;">제재 종류</th>
 					<th>제재 사유</th>
 					<th style="width: 130px;">시작일</th>
 					<th style="width: 130px;">종료일</th>
@@ -182,7 +201,7 @@
 						      th:classappend="${s.sanctionType == '영구 차단' or #strings.contains(s.sanctionType, '정지')} ? 'st-BAN' : 'st-REJECTED'"
 						      th:text="${s.sanctionType}">정지</span>
 					</td>
-					<td class="left" th:text="${s.sanctionReason}">사유</td>
+					<td><span class="cell-ellipsis" th:text="${s.sanctionReason}" th:title="${s.sanctionReason}">사유</span></td>
 					<td th:text="${s.startAt}">2026-12-04</td>
 					<td th:text="${s.endAt != null ? s.endAt : (s.sanctionType == '영구 차단' ? '영구' : '-')}">-</td>
 					<td>
@@ -198,6 +217,7 @@
 				</tr>
 			</tbody>
 		</table>
+		</div>
 	</th:block>
 
 	<th:block th:if="${tab == 'member'}">
@@ -219,13 +239,14 @@
 
 		<div style="margin-bottom: 8px;">총 <strong th:text="${totalCount}">0</strong>명</div>
 
+		<div class="table-scroll">
 		<table class="board-table">
 			<thead>
 				<tr>
 					<th style="width: 70px;">회원번호</th>
 					<th style="width: 170px;">아이디 / 닉네임</th>
 					<th>이메일</th>
-					<th style="width: 180px;">권한 / 상태</th>
+					<th style="width: 200px;">권한 / 상태</th>
 					<th style="width: 110px;">가입일</th>
 					<th style="width: 150px;">관리</th>
 				</tr>
@@ -236,11 +257,11 @@
 				</tr>
 				<tr th:each="m : ${memberList}">
 					<td th:text="${m.memberNo}">1</td>
-					<td class="left">
-						<div th:text="${m.memberId}">user01</div>
-						<div th:text="${m.memberNickname}">닉네임</div>
+				<td>
+						<div class="cell-ellipsis" th:text="${m.memberId}" th:title="${m.memberId}">user01</div>
+						<div class="cell-ellipsis" th:text="${m.memberNickname}" th:title="${m.memberNickname}">닉네임</div>
 					</td>
-					<td class="left" th:text="${m.email}">user@test.com</td>
+					<td><span class="cell-ellipsis" th:text="${m.email}" th:title="${m.email}">user@test.com</span></td>
 					<td>
 						<span th:if="${m.memberStatus == 'N'}" class="status-pill st-REJECTED">탈퇴</span>
 						<span th:if="${m.memberStatus == 'Y' and m.memberRole == 'ADMIN'}" class="status-pill st-PENDING">관리자</span>
@@ -269,6 +290,7 @@
 				</tr>
 			</tbody>
 		</table>
+		</div>
 	</th:block>
 
 	<div class="board-pagination" th:if="${maxPage > 0}">
@@ -287,6 +309,10 @@
 			<h3>신고 처리 및 회원 제재</h3>
 			<input type="hidden" id="mReportNo">
 			<div class="modal-row">피신고자: <strong id="mTargetNick"></strong></div>
+			<div class="modal-row">
+				<label>신고 사유 · 상세 내용</label>
+				<div class="modal-content" id="mReportContent">-</div>
+			</div>
 			<div class="modal-row">
 				<label>신고 처리 결과</label>
 				<select id="mReportStatus">
@@ -359,6 +385,11 @@
 			document.getElementById('mReportNo').value = btn.dataset.reportNo;
 			document.getElementById('mTargetNick').textContent = btn.dataset.targetNick || '-';
 			document.getElementById('mReason').value = btn.dataset.reason || '';
+			const reportDetail = (btn.dataset.content || '').trim();
+			const reasonText = (btn.dataset.reason || '').trim();
+			document.getElementById('mReportContent').textContent =
+				'사유: ' + (reasonText || '-') + '\n'
+				+ '상세: ' + (reportDetail || '신고자가 작성한 상세 내용 없음');
 			document.getElementById('mReportStatus').value = 'RESOLVED';
 			document.getElementById('mHideTarget').checked = true;
 			document.getElementById('mSanctionType').value = 'NONE';
