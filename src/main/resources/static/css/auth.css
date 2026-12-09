@@ -1,0 +1,414 @@
+body.gv.au {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px 14px 48px;
+    background: linear-gradient(90deg, #f0fcf9 0%, #e9faf7 35%, #e3f8f5 100%) fixed;
+}
+
+body.au .au-leaves {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: clamp(170px, 28vw, 440px);
+    pointer-events: none;
+}
+
+body.au #enrollSelectPage,
+body.au #enrollPage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 524px;
+    margin: 0;
+    padding: 28px 40px 34px;
+    border-radius: 40px;
+    background: #fff;
+    box-shadow: 0 22px 48px -22px rgba(30, 110, 90, .28), 0 2px 8px rgba(30, 110, 90, .05);
+}
+
+body.au .au-leaf {
+    display: block;
+    width: 74px;
+    height: 58px;
+    margin: 0 auto 2px;
+}
+
+body.au #enrollSelectPage h1,
+body.au #enrollPage h1 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: #0f6b28;
+}
+
+body.au #enrollSelectDesc {
+    margin: 0 0 30px;
+    font-size: 17px;
+    color: #3f4a44;
+}
+
+body.au #enrollPage h5 {
+    margin: 0 0 26px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #6b766f;
+}
+
+body.au .select-group {
+    gap: 12px;
+}
+
+body.au button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+body.au button:disabled {
+    cursor: default;
+    opacity: .55;
+}
+
+body.au .select-group button,
+body.au .btn-group button {
+    height: 58px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.au #normalEnrollBtn {
+    background: #0f6b28;
+    color: #fff;
+}
+
+body.au #normalEnrollBtn:hover {
+    background: #0c5a21;
+}
+
+body.au #kakaoEnrollBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #fee500;
+    color: #191600;
+}
+
+body.au #kakaoEnrollBtn:hover {
+    background: #f4dc00;
+}
+
+body.au #kakaoEnrollBtn::before {
+    content: '';
+    width: 19px;
+    height: 19px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23191600' d='M12 3C6.5 3 2 6.4 2 10.600c0 2.700 1.800 5 4.500 6.400L5.500 21l4.400-2.900c.7.1 1.4.2 2.100.2 5.500 0 10-3.400 10-7.700S17.500 3 12 3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.au .bottom-links {
+    gap: 0;
+    margin-top: 24px;
+    font-size: 16px;
+}
+
+body.au .bottom-links a {
+    padding: 0 24px;
+    color: #333c37;
+    text-decoration: none;
+}
+
+body.au .bottom-links a + a {
+    border-left: 1px solid #dfe5e2;
+}
+
+body.au .bottom-links a:hover {
+    color: #0f6b28;
+    text-decoration: underline;
+}
+
+body.au .field label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2c3a32;
+}
+
+body.au .field input,
+body.au .field select {
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #e0e7e4;
+    border-radius: 12px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+body.au .field input:focus,
+body.au .field select:focus {
+    border-color: #1f8a45;
+    box-shadow: 0 0 0 3px rgba(31, 138, 69, .14);
+}
+
+body.au .field input:disabled {
+    background: #f4f6f5;
+}
+
+body.au .field input[type="file"] {
+    height: auto;
+    padding: 10px 12px;
+}
+
+body.au #profile::file-selector-button {
+    margin-right: 10px;
+    padding: 7px 14px;
+    border: 1px solid #cfe3d5;
+    border-radius: 9px;
+    background: #f1f9f3;
+    color: #0f6b28;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.au #profilePreview {
+    border: 3px solid #e3f2e8;
+}
+
+body.au .field span {
+    font-size: 12.5px;
+}
+
+body.au .email-row select {
+    padding: 0 8px;
+}
+
+body.au .input-row button,
+body.au .email-row button {
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #0f6b28;
+    border-radius: 12px;
+    background: #fff;
+    color: #0f6b28;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+body.au .input-row button:hover,
+body.au .email-row button:hover {
+    background: #f1f9f3;
+}
+
+body.au #errorMsg:empty {
+    display: none;
+}
+
+body.au #agreementBox {
+    padding: 16px 18px;
+    border: 1px solid #e6ece9;
+    border-radius: 16px;
+    font-size: 14px;
+    color: #2c3a32;
+}
+
+body.au #agreementBox hr {
+    border: none;
+    border-top: 1px solid #e6ece9;
+}
+
+body.au .agree-all {
+    padding-bottom: 2px;
+    font-weight: 700;
+}
+
+body.au #agreementBox input[type="checkbox"] {
+    accent-color: #0f6b28;
+}
+
+body.au .agree-content {
+    border-color: #e0e7e4;
+    border-radius: 10px;
+}
+
+body.au .btn-group {
+    gap: 10px;
+}
+
+body.au #enrollBtn {
+    background: #e9eeeb;
+}
+
+body.au #enrollBtn[style*="green"] {
+    background: #0f6b28 !important;
+}
+
+body.au #cancelBtn {
+    border-color: #dfe5e2;
+    background: #fff;
+    color: #4d5551;
+}
+
+@media (max-width: 800px) {
+    body.gv.au {
+        padding-top: 56px;
+    }
+
+    body.au #enrollSelectPage,
+    body.au #enrollPage {
+        max-width: 420px;
+        padding: 24px 28px 28px;
+        border-radius: 32px;
+    }
+
+    body.au .au-leaf {
+        width: 60px;
+        height: 47px;
+    }
+
+    body.au #enrollSelectPage h1,
+    body.au #enrollPage h1 {
+        font-size: 32px;
+    }
+
+    body.au #enrollSelectDesc {
+        margin-bottom: 22px;
+        font-size: 14.5px;
+    }
+
+    body.au .select-group button,
+    body.au .btn-group button {
+        height: 52px;
+        font-size: 16px;
+    }
+
+    body.au .bottom-links {
+        font-size: 14.5px;
+    }
+
+    body.au .bottom-links a {
+        padding: 0 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    body.au #enrollSelectPage,
+    body.au #enrollPage {
+        padding: 22px 18px 24px;
+        border-radius: 26px;
+    }
+
+    body.au .email-row {
+        flex-wrap: wrap;
+    }
+
+    body.au .email-row button {
+        width: 100%;
+    }
+}
+
+body.au #findPage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 524px;
+    margin: 0;
+    padding: 28px 40px 34px;
+    border-radius: 40px;
+    background: #fff;
+    box-shadow: 0 22px 48px -22px rgba(30, 110, 90, .28), 0 2px 8px rgba(30, 110, 90, .05);
+}
+
+body.au #findPage h1 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+    word-break: keep-all;
+    color: #0f6b28;
+}
+
+body.au .au-sub {
+    margin: 0 0 28px;
+    text-align: center;
+    font-size: 15px;
+    color: #3f4a44;
+}
+
+body.au #togglePwdBtn {
+    border-color: #0f6b28;
+    background: #fff;
+    color: #0f6b28;
+}
+
+body.au #resetPwdBtn {
+    background: #0f6b28;
+    color: #fff;
+}
+
+body.au #goLoginBtn {
+    border-color: #dfe5e2;
+    background: #fff;
+    color: #4d5551;
+}
+
+body.au #findPage .btn-group:has(#togglePwdBtn[style*="none"]) {
+    display: none;
+}
+
+body.au #resetPwdBox .field + .field {
+    margin-top: 14px;
+}
+
+body.au .id-result-box {
+    border: 1px solid #cfe3d5;
+    border-radius: 16px;
+    background: #f4fbf6;
+    color: #3f4a44;
+}
+
+body.au .id-result-value {
+    color: #0f6b28;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+@media (max-width: 800px) {
+    body.au #findPage {
+        max-width: 420px;
+        padding: 24px 28px 28px;
+        border-radius: 32px;
+    }
+
+    body.au #findPage h1 {
+        font-size: 28px;
+    }
+
+    body.au .au-sub {
+        margin-bottom: 22px;
+        font-size: 14.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    body.au #findPage {
+        padding: 22px 18px 24px;
+        border-radius: 26px;
+    }
+
+    body.au #findPage h1 {
+        font-size: 24px;
+    }
+}

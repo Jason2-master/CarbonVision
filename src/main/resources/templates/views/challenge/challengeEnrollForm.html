@@ -2,89 +2,69 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>챌린지 목록</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
-        .stat-note { margin: 0 0 12px; font-size: 14px; color: #555; }
-        .container { width: 760px; margin: 0 auto; padding: 30px; background-color: white; border-radius: 10px; }
-        h2 { text-align: center; margin-bottom: 30px; }
-        .form-group { margin-bottom: 18px; }
-        label { display: block; margin-bottom: 7px; font-weight: bold; }
-        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
-        th { background-color: #e8f3ed; }
-        button { padding: 7px 16px; background-color: #4b9b70; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        .top-area { display: flex; justify-content: flex-end; margin-bottom: 15px; }
-        .my-btn { padding: 8px 16px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; font-size: 14px; }
-        .error-message { color: #d93025; margin-bottom: 15px; text-align: center; font-size: 14px; }
-        .guide { margin-bottom: 20px; padding: 14px 18px; background-color: #fff8e1; border: 2px solid #f0a500; border-radius: 6px; font-size: 14px; line-height: 1.7; }
-        .guide strong { display: block; color: #d93025; font-size: 18px; }
-        .guide ul { margin: 6px 0 0; padding-left: 18px; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-    <div class="container">
-        <h2>챌린지 목록</h2>
+<body class="gv">
+    <header th:replace="~{fragments/green :: header('challenge')}"></header>
+    <div class="gv-wrap gv-layout">
+        <aside th:replace="~{fragments/green :: side('challenge', 'list')}"></aside>
+        <div class="gv-main">
+            <h2 class="gv-title">챌린지 목록</h2>
+            <p class="gv-desc">지금 참여할 수 있는 챌린지에 도전해보세요!</p>
 
-        <div class="top-area">
-            <a th:href="@{/challenge/my}" class="my-btn">나의 챌린지</a>
-        </div>
+            <p class="gv-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
-        <p class="error-message"
-           th:if="${errorMessage != null}"
-           th:text="${errorMessage}">
-        </p>
-
-        <div class="guide">
-            <strong>⚠️ 참여 전에 꼭 확인해 주세요!</strong>
-            <ul>
-                <li>한 달에 에너지(전기·수도·가스)당 하나만 참여할 수 있습니다.</li>
-                <li>지난달이나 고지서를 이미 등록한 달은 참여할 수 없습니다.</li>
-                <li>작년 같은 달 사용량보다 목표만큼 줄이면 성공입니다. (작년 고지서가 없으면 월 평균과 비교)</li>
-                <li>목표를 달성하면 성공 포인트를 모두 받고, 달성하지 못해도 줄인 만큼 비율로 포인트를 받습니다.</li>
-                <li>고지서 등록 후 챌린지 화면을 열면 결과가 판정되고 포인트가 지급됩니다.</li>
-            </ul>
-        </div>
-
-        <form th:action="@{/challenge/insert}" method="post">
-            <div class="form-group">
-                <label>도전할 달</label>
-                <input type="month" name="month" th:value="${month}" th:min="${thisMonth}" required
-                       th:data-url="@{/challenge/list}"
-                       onchange="if (this.value) location.href = this.dataset.url + '?month=' + this.value;">
+            <div class="gv-notice">
+                <strong>⚠️ 참여 전에 꼭 확인해 주세요!</strong>
+                <ul>
+                    <li>한 달에 에너지(전기·수도·가스)당 하나만 참여할 수 있습니다.</li>
+                    <li>지난달이나 고지서를 이미 등록한 달은 참여할 수 없습니다.</li>
+                    <li>작년 같은 달 사용량보다 목표만큼 줄이면 성공입니다. (작년 고지서가 없으면 월 평균과 비교)</li>
+                    <li>목표를 달성하면 성공 포인트를 모두 받고, 달성하지 못해도 줄인 만큼 비율로 포인트를 받습니다.</li>
+                    <li>고지서 등록 후 챌린지 화면을 열면 결과가 판정되고 포인트가 지급됩니다.</li>
+                </ul>
             </div>
 
-            <p class="stat-note"><strong th:text="${month}"></strong> 달에 모든 회원이 참여한 현황입니다.</p>
+            <form th:action="@{/challenge/insert}" method="post">
+                <div class="gv-tools">
+                    <div class="gv-pills" id="energyFilter">
+                        <label><input type="radio" name="energyView" id="viewAll" form="none" checked><span>전체</span></label>
+                        <label><input type="radio" name="energyView" id="viewElec" form="none"><span>전기</span></label>
+                        <label><input type="radio" name="energyView" id="viewGas" form="none"><span>가스</span></label>
+                        <label><input type="radio" name="energyView" id="viewWater" form="none"><span>수도</span></label>
+                    </div>
+                    <label>도전할 달
+                        <input type="month" class="gv-month" name="month" th:value="${month}" th:min="${thisMonth}" required
+                               th:data-url="@{/challenge/list}"
+                               onchange="if (this.value) location.href = this.dataset.url + '?month=' + this.value;">
+                    </label>
+                </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>챌린지</th>
-                        <th>난이도</th>
-                        <th>성공 포인트</th>
-                        <th>참여 인원</th>
-                        <th>성공 인원</th>
-                        <th>성공률</th>
-                        <th>참여</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="preset : ${presetList}">
-                        <td th:text="${preset.challengeName}"></td>
-                        <td th:text="${preset.difficulty}"></td>
-                        <td th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></td>
-                        <td th:text="|${preset.participation.joinCount}명|"></td>
-                        <td th:text="|${preset.participation.successCount}명|"></td>
-                        <td th:text="${preset.participation.successRateText}"></td>
-                        <td>
-                            <button type="submit" name="preset"
-                                    th:value="|${preset.energyTypeNo}_${preset.targetValue}|">참여</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </form>
+                <p class="gv-desc"><strong th:text="${month}"></strong> 달에 모든 회원이 참여한 현황입니다.</p>
+
+                <div class="gv-cards">
+                    <div class="gv-card" th:each="preset : ${presetList}" th:attr="data-energy=${preset.energyTypeNo}">
+                        <div class="ctop">
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 1}"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffc400"/></svg>
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 2}"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#2fa0f5"/></svg>
+                            <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 3}"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3 1 0-2 0-4 0-6z" fill="#ff6a2a"/></svg>
+                            <span class="gv-tag" th:classappend="${preset.difficulty == '보통'} ? 'mid' : (${preset.difficulty == '어려움'} ? 'hard' : '')" th:text="${preset.difficulty}"></span>
+                        </div>
+                        <h5 th:text="${preset.challengeName}"></h5>
+                        <div class="meta">성공 포인트 <span class="gv-point" th:text="|${#numbers.formatInteger(preset.rewardPoint, 1, 'COMMA')}P|"></span></div>
+                        <div class="stat">
+                            참여 인원 <span th:text="|${preset.participation.joinCount}명|"></span> ·
+                            성공 인원 <span th:text="|${preset.participation.successCount}명|"></span> ·
+                            성공률 <span th:text="${preset.participation.successRateText}"></span>
+                        </div>
+                        <button type="submit" class="gv-btn" name="preset"
+                                th:value="|${preset.energyTypeNo}_${preset.targetValue}|">참여</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 </body>
 </html>

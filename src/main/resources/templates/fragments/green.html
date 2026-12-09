@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<body>
+<header th:fragment="header(active)" class="gv-header">
+	<a class="gv-logo" th:href="@{/home}"><img th:src="@{/images/logo.png}" alt="CarbonVision"></a>
+	<nav class="gv-nav">
+		<a th:href="@{/home}" th:classappend="${active == 'home'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+		<a th:href="@{/about}" th:classappend="${active == 'about'} ? 'on'"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>서비스 소개</a>
+		<a th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v13"/></svg>이용 안내</a>
+		<a th:href="@{/usage-stats}" th:classappend="${active == 'usage'} ? 'on'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>사용량</a>
+		<a th:href="@{/challenge/list}" th:classappend="${active == 'challenge'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>챌린지</a>
+		<a th:href="@{/ranking/list}" th:classappend="${active == 'ranking'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>랭킹</a>
+		<a th:href="@{/board/list}" th:classappend="${active == 'community'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>커뮤니티</a>
+		<div class="gv-more" th:classappend="${active == 'more'} ? 'on'">
+			<button type="button"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>더보기</button>
+			<div class="gv-menu">
+				<a th:href="@{/bill-analysis}">고지서 분석</a>
+				<a th:href="@{/info-board/list}">정보게시판</a>
+				<a th:href="@{/notice/list}">공지사항</a>
+				<a th:href="@{/faq}">FAQ</a>
+				<a th:href="@{/support}">고객센터</a>
+			</div>
+		</div>
+	</nav>
+	<div class="gv-user">
+		<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="gv-login">로그인</a>
+		<th:block th:if="${session.loginUser != null}">
+			<a th:href="@{/member/myPage}" class="gv-name" title="마이페이지"><i class="gv-av"></i><span th:text="|${session.loginUser.nickname}님|">회원님</span></a>
+			<span class="gv-pt"><i>P</i><span th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span></span>
+			<a th:href="@{/member/logout}" class="gv-out">로그아웃</a>
+		</th:block>
+	</div>
+</header>
+
+<aside th:fragment="side(group, active)" class="gv-side">
+	<th:block th:if="${group == 'challenge'}">
+		<h4>챌린지</h4>
+		<a th:href="@{/challenge/list}" th:classappend="${active == 'list'} ? 'on'">챌린지 목록</a>
+		<a th:href="@{/challenge/my}" th:classappend="${active == 'my'} ? 'on'">나의 챌린지</a>
+	</th:block>
+	<th:block th:if="${group == 'ranking'}">
+		<h4>랭킹</h4>
+		<a th:href="@{/ranking/list(period='ALL')}" th:classappend="${active == 'ALL'} ? 'on'">전체 랭킹</a>
+		<a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${active == 'MONTH'} ? 'on'">월간 랭킹</a>
+		<a th:href="@{/ranking/list(period='YEAR')}" th:classappend="${active == 'YEAR'} ? 'on'">연간 랭킹</a>
+	</th:block>
+	<th:block th:if="${group == 'community'}">
+		<h4>커뮤니티</h4>
+		<a th:href="@{/board/list}" th:classappend="${active == '0'} ? 'on'">전체 게시글</a>
+		<a th:href="@{/board/list(categoryNo=1)}" th:classappend="${active == '1'} ? 'on'">공지</a>
+		<a th:href="@{/board/list(categoryNo=2)}" th:classappend="${active == '2'} ? 'on'">자유</a>
+		<a th:href="@{/board/list(categoryNo=3)}" th:classappend="${active == '3'} ? 'on'">절약 꿀팁</a>
+		<a th:href="@{/board/list(categoryNo=4)}" th:classappend="${active == '4'} ? 'on'">챌린지 인증</a>
+		<a th:if="${session.loginUser != null}" th:href="@{/board/scrap}">내 스크랩</a>
+	</th:block>
+	<th:block th:if="${group == 'help'}">
+		<h4>고객 안내</h4>
+		<a th:href="@{/notice/list}" th:classappend="${active == 'notice'} ? 'on'">공지사항</a>
+		<a th:href="@{/faq}" th:classappend="${active == 'faq'} ? 'on'">자주 하는 질문</a>
+		<a th:href="@{/support}">고객센터</a>
+	</th:block>
+	<th:block th:if="${group == 'guide'}">
+		<h4>이용 안내</h4>
+		<a th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'on'">서비스 이용 방법</a>
+		<a th:href="@{/about}">서비스 소개</a>
+		<a th:href="@{/faq}">FAQ</a>
+	</th:block>
+</aside>
+</body>
+</html>

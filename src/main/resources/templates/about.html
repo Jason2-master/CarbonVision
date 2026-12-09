@@ -301,88 +301,107 @@ footer {
 	}
 }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
 
-<body>
-	<header>
-			<a th:href="@{/home}" class="logo">
-    			<img th:src="@{/images/logo.png}" alt="CarbonVision 로고">
-			</a>
-		<nav>
-			<a th:href="@{/about}" style="color: #218653; font-weight: bold;">
-				서비스 소개 </a> <a th:href="@{/guide}">이용 안내</a> <a
-				th:href="@{/ranking/list}">랭킹</a> <a th:href="@{/challenge/list}">챌린지
-				참여하기</a> <a th:href="@{/notice/list}">공지사항</a>
-				<a th:href="@{/faq}">FAQ</a>
-				<a th:href="@{/support}">고객센터</a>
-			<!-- 비로그인 상태일 때: 로그인 버튼 -->
-			<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}"
-				class="login-btn"> 로그인 &gt; </a>
-			<!-- 로그인 상태일 때: 마이페이지 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/myPage}"
-				class="login-btn"> 마이페이지 </a>
-			<!-- 로그인 상태일 때: 로그아웃 버튼 -->
-			<a th:if="${session.loginUser != null}" th:href="@{/member/logout}"
-				class="login-btn" style="background: #d9534f !important;"> 로그아웃
-			</a>
-		</nav>
-	</header>
+<body class="gv gv-about">
+	<header th:replace="~{fragments/green :: header('about')}"></header>
 	<!-- 메인 소개 -->
-	<section class="hero">
-		<h1>CarbonVision 서비스 소개</h1>
-		<p>
-			에너지 사용량을 확인하고 절약 실천을 통해<br> 탄소중립에 참여하는 친환경 에너지 커뮤니티입니다.
-		</p>
-	</section>
+	<div class="gv-wrap">
+    <div class="gv-intro">
+      <div>
+        <h1>CarbonVision은<br>에너지 절약으로<br>탄소중립을 실천하는<br><em>에너지 커뮤니티</em>입니다.</h1>
+        <p>에너지 사용량을 확인하고 절약 실천을 통해<br>탄소중립에 참여하는 친환경 에너지 커뮤니티입니다.</p>
+      </div>
+      <div class="cloverbox">
+        <svg class="cl" viewBox="-110 -110 220 220">
+          <defs>
+            <path id="hp" d="M0 0 C-14 -8 -34 -22 -34 -44 C-34 -58 -24 -66 -14 -66 C-6 -66 -1 -61 0 -56 C1 -61 6 -66 14 -66 C24 -66 34 -58 34 -44 C34 -22 14 -8 0 0Z"/>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ccf6a"/><stop offset="1" stop-color="#1f9a4a"/></linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#2f8de8"/></linearGradient>
+          <linearGradient id="gE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset="1" stop-color="#ffab00"/></linearGradient><linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb14a"/><stop offset="1" stop-color="#f23d17"/></linearGradient><linearGradient id="gW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset="1" stop-color="#1673dc"/></linearGradient></defs>
+          <g stroke="#fff" stroke-width="5" stroke-linejoin="round">
+            <use href="#hp" transform="translate(0,-6)" fill="url(#g1)"/>
+            <use href="#hp" transform="rotate(90) translate(0,-6)" fill="url(#g2)"/>
+            <use href="#hp" transform="rotate(180) translate(0,-6)" fill="#1fae82"/>
+            <use href="#hp" transform="rotate(270) translate(0,-6)" fill="#58b4f5"/>
+          </g>
+          <circle r="5" fill="#ffc83a"/>
+        </svg>
+        <div class="bubble" data-side="#c47d00"><span class="ic3d"><svg viewBox="0 0 24 24" style="transform: translateZ(-12.6px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-11.2px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-9.8px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-8.4px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-7px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-5.6px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-4.2px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-2.8px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-1.4px)"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#c47d00"/></svg><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="url(#gE)"/><path class="gloss" d="M11.8 5.4 6.6 12.4" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".75"/></svg></span>전기</div>
+        <div class="bubble" data-side="#b52e0b"><span class="ic3d"><svg viewBox="0 0 24 24" style="transform: translateZ(-12.6px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-11.2px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-9.8px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-8.4px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-7px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-5.6px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-4.2px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-2.8px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-1.4px)"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="#b52e0b"/></svg><svg viewBox="0 0 24 24"><path d="M12 2c.6 3.8 7 6.4 7 12.800a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.8.1 2 1 3.2 2.3 3.2 1.8-2.4.1-6 1.5-9.2z" fill="url(#gG)"/><path class="gloss" d="M12.4 12c.5 2.4 3 3.2 3 5.8a3.4 3.4 0 0 1-6.8 0c0-1.7 1-2.8 2-3.7.1 1 .6 1.6 1.2 1.6.7-1 .2-2.4.6-3.7z" fill="#ffd23f"/></svg></span>가스</div>
+        <div class="bubble" data-side="#0e55a6"><span class="ic3d"><svg viewBox="0 0 24 24" style="transform: translateZ(-12.6px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-11.2px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-9.8px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-8.4px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-7px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-5.6px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-4.2px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-2.8px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24" style="transform: translateZ(-1.4px)"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#0e55a6"/></svg><svg viewBox="0 0 24 24"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="url(#gW)"/><path class="gloss" d="M7.8 14.2c0 2 1.1 3.6 2.7 4.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".75"/></svg></span>수도</div>
+      </div>
+    </div>
+    
+    <div class="introfeat">
+      <a th:href="@{/usage-stats}"><svg viewBox="0 0 24 24"><path d="M5 20V10M11 20V4M17 20v-7M3 20h18"/></svg>사용량 시각화</a>
+      <a th:href="@{/challenge/list}"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>절약 챌린지</a>
+      <a th:href="@{/ranking/list}"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>랭킹 경쟁</a>
+      <a th:href="@{/board/list}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 20c0-4 3-6 6-6s6 2 6 6M1 18c0-2 2-4 4-4M23 18c0-2-2-4-4-4"/></svg>에너지 커뮤니티</a>
+    </div>
+  </div>
 	<!-- 서비스 이용 안내 -->
 	<div class="container">
 		<!-- 01. 서비스 목적 -->
-		<section style="margin-top: 50px;">
-			<h2 class="section-title">01. 서비스 목적</h2>
-			<p class="section-desc">CarbonVision은 왜 필요한 서비스일까요?</p>
+		<section>
+			<div class="ab-head">
+				<span class="ab-no">01</span>
+				<h2 class="section-title">서비스 목적</h2>
+				<p class="section-desc">CarbonVision은 왜 필요한 서비스일까요?</p>
+			</div>
 			<div class="purpose-section">
-				<h3>에너지 절약, 작은 실천에서 시작됩니다.</h3>
-				<p>
-					CarbonVision은 전기요금 고지서 분석을 통해 사용자의 에너지 소비 현황을 확인하고,<br> 과거
-					사용량과 비교하여 에너지 절감 실천을 돕는 친환경 에너지 커뮤니티입니다.<br> 에너지 절약을 통해 환경 보호에
-					참여하고 지속 가능한 생활 습관을 만들어 갑니다.
-				</p>
+				<div class="pp-text">
+					<h3>에너지 절약,<br>작은 실천에서 시작됩니다.</h3>
+					<p>CarbonVision은 전기요금 고지서 분석을 통해 사용자의 에너지 소비 현황을 확인하고, 과거 사용량과 비교하여 에너지 절감 실천을 돕는 친환경 에너지 커뮤니티입니다. 에너지 절약을 통해 환경 보호에 참여하고 지속 가능한 생활 습관을 만들어 갑니다.</p>
+				</div>
 				<div class="purpose-keywords">
-					<div class="purpose-item">🌱 환경 보호</div>
-					<div class="purpose-item">⚡ 에너지 절약</div>
-					<div class="purpose-item">🎁 포인트 혜택</div>
-					<div class="purpose-item">🏆 챌린지 시스템</div>
+					<div class="purpose-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4-3-7-8-7 0 5 3 7 8 7zM12 14c0-3 3-6 8-6 0 4-3 6-8 6z"/></svg>환경 보호</div>
+					<div class="purpose-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>에너지 절약</div>
+					<div class="purpose-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 10h18M12 10v10M12 10C9 10 7 8.5 7.5 6.5S11 5 12 10zM12 10c3 0 5-1.5 4.5-3.5S13 5 12 10z"/></svg>포인트 혜택</div>
+					<div class="purpose-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>챌린지 시스템</div>
 				</div>
 			</div>
 		</section>
 
 		<!-- 03 주요 정보 및 통계 -->
-		<section style="margin-top: 65px;">
-			<h2 class="section-title">02. 주요 정보 및 통계</h2>
-			<p class="section-desc">회원 활동과 에너지 절감 현황을 확인할 수 있습니다.</p>
+		<section>
+			<div class="ab-head">
+				<span class="ab-no">02</span>
+				<h2 class="section-title">주요 정보 및 통계</h2>
+				<p class="section-desc">회원 활동과 에너지 절감 현황을 확인할 수 있습니다.</p>
+			</div>
 			<div class="stats">
 				<div class="stat-box">
+					<i class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.5c2 .8 3 2.7 3 5.5"/></svg></i>
 					<h3>회원 정보</h3>
 					<p>누적 회원 수 확인</p>
 				</div>
 				<div class="stat-box">
+					<i class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg></i>
 					<h3>포인트 현황</h3>
 					<p>누적 포인트 지표 확인</p>
 				</div>
 				<div class="stat-box">
+					<i class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg></i>
 					<h3>에너지 절감</h3>
 					<p>월별 절감량 그래프 확인</p>
 				</div>
 			</div>
 		</section>
 		<!-- 04 기사 및 정보게시판 -->
-		<section style="margin-top: 65px;">
-			<h2 class="section-title">03. 기사 및 정보게시판</h2>
-			<p class="section-desc">환경과 에너지에 관한 다양한 정보를 제공합니다.</p>
-			<div class="card">
-				<span class="category">콘텐츠</span>
-				<h3>친환경 뉴스 및 정보 제공</h3>
-				<p>에너지 절약과 환경 보호에 관한 기사 및 정보게시판 콘텐츠를 확인할 수 있습니다.</p>
+		<section>
+			<div class="ab-head">
+				<span class="ab-no">03</span>
+				<h2 class="section-title">기사 및 정보게시판</h2>
+				<p class="section-desc">환경과 에너지에 관한 다양한 정보를 제공합니다.</p>
+			</div>
+			<div class="card ab-wide">
+				<div>
+					<span class="category">콘텐츠</span>
+					<h3>친환경 뉴스 및 정보 제공</h3>
+					<p>에너지 절약과 환경 보호에 관한 기사 및 정보게시판 콘텐츠를 확인할 수 있습니다.</p>
+				</div>
 				<ul class="feature">
 					<li>친환경 관련 기사 목록 조회</li>
 					<li>기사 원문 URL 연결</li>
@@ -392,9 +411,12 @@ footer {
 			</div>
 		</section>
 		<!-- 05 공지사항 및 FAQ -->
-		<section style="margin-top: 65px;">
-			<h2 class="section-title">04. 공지사항 및 FAQ</h2>
-			<p class="section-desc">서비스 이용에 필요한 안내와 자주 묻는 질문을 제공합니다.</p>
+		<section>
+			<div class="ab-head">
+				<span class="ab-no">04</span>
+				<h2 class="section-title">공지사항 및 FAQ</h2>
+				<p class="section-desc">서비스 이용에 필요한 안내와 자주 묻는 질문을 제공합니다.</p>
+			</div>
 			<div class="card-list">
 				<div class="card">
 					<span class="category">공지사항</span>
@@ -419,13 +441,18 @@ footer {
 		</section>
 
 		<!-- 06 1:1 문의 -->
-		<section style="margin-top: 65px;">
-			<h2 class="section-title">05. 1:1 문의</h2>
-			<p class="section-desc">서비스 이용 중 궁금한 점을 문의할 수 있습니다.</p>
-			<div class="card">
-				<span class="category">고객지원</span>
-				<h3>회원 문의 및 관리자 답변</h3>
-				<p>로그인한 회원은 문의를 작성할 수 있으며, 관리자의 답변 내용과 처리 상태를 확인할 수 있습니다.</p>
+		<section>
+			<div class="ab-head">
+				<span class="ab-no">05</span>
+				<h2 class="section-title">1:1 문의</h2>
+				<p class="section-desc">서비스 이용 중 궁금한 점을 문의할 수 있습니다.</p>
+			</div>
+			<div class="card ab-wide">
+				<div>
+					<span class="category">고객지원</span>
+					<h3>회원 문의 및 관리자 답변</h3>
+					<p>로그인한 회원은 문의를 작성할 수 있으며, 관리자의 답변 내용과 처리 상태를 확인할 수 있습니다.</p>
+				</div>
 				<ul class="feature">
 					<li>회원 문의 등록</li>
 					<li>문의 내역 확인</li>
@@ -434,10 +461,17 @@ footer {
 				</ul>
 			</div>
 		</section>
+
+		<div class="ab-cta">
+			<div>
+				<strong>함께 만드는 탄소중립</strong>
+				<p>작은 절약 습관부터 시작해 보세요.</p>
+			</div>
+			<a th:href="@{/challenge/list}">챌린지 참여하기 →</a>
+		</div>
 	</div>
-	<footer>
+<footer>
 		<p>CarbonVision | 함께 만드는 탄소중립</p>
 	</footer>
-
 </body>
 </html>

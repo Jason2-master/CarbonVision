@@ -2,78 +2,73 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>개인 챌린지</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f7f8fa; }
-        h2 { text-align: center; margin-bottom: 30px; }
-        .top-area { display: flex; justify-content: flex-end; margin-bottom: 15px; }
-        .enroll-btn { display: inline-block; padding: 10px 20px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; font-size: 15px; }
-        .enroll-btn:hover { background-color: #38865c; }
-        table { width: 100%; border-collapse: collapse; background-color: white; }
-        th, td { padding: 14px; border: 1px solid #ddd; text-align: center; }
-        th { background-color: #e8f3ed; }
-        .empty { padding: 30px; text-align: center; color: #777; }
-        .name-link { color: #218653; font-weight: bold; text-decoration: underline; }
-        .update-btn { display: inline-block; padding: 7px 12px; background-color: #4b9b70; color: white; text-decoration: none; border-radius: 5px; }
-        .delete-btn { display: inline-block; padding: 7px 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv">
+    <header th:replace="~{fragments/green :: header('challenge')}"></header>
+    <div class="gv-wrap gv-layout">
+        <aside th:replace="~{fragments/green :: side('challenge', 'my')}"></aside>
+        <div class="gv-main">
+            <div class="gv-tools">
+                <div>
+                    <h2 class="gv-title">나의 개인 챌린지</h2>
+                    <p class="gv-desc" style="margin: 0;">내가 참여한 챌린지의 결과와 받은 포인트를 확인하세요.</p>
+                </div>
+                <a th:href="@{/challenge/list}" class="gv-btn">+ 챌린지 참여</a>
+            </div>
 
-    <h2>나의 개인 챌린지</h2>
+            <div class="gv-panel">
+                <table class="gv-table">
+                    <thead>
+                        <tr>
+                            <th>챌린지 이름</th>
+                            <th>난이도</th>
+                            <th>성공 포인트</th>
+                            <th>받은 포인트</th>
+                            <th>시작일</th>
+                            <th>종료일</th>
+                            <th>달성 수치</th>
+                            <th>절감량</th>
+                            <th>상태</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
 
-    <div class="top-area">
-        <a th:href="@{/challenge/list}" class="enroll-btn">+ 챌린지 참여</a>
+                    <tbody>
+                        <tr th:each="challenge : ${list}">
+                            <td>
+                                <a th:href="@{/challenge/detail/{no}(no=${challenge.personalChallengeNo})}"
+                                   style="color: #218653; font-weight: bold;" th:text="${challenge.challengeName}"></a>
+                            </td>
+                            <td><span class="gv-tag" th:classappend="${challenge.difficulty == '보통'} ? 'mid' : (${challenge.difficulty == '어려움'} ? 'hard' : '')" th:text="${challenge.difficulty}"></span></td>
+                            <td th:text="|${#numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA')}P|"></td>
+                            <td class="gv-point" th:text="${challenge.earnedPointText}"></td>
+                            <td th:text="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}"></td>
+                            <td th:text="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}"></td>
+                            <td th:text="${challenge.achievedValueText}"></td>
+                            <td th:text="${challenge.achievedAmountText}"></td>
+                            <td><span class="gv-tag" th:classappend="${challenge.status == 'FAIL'} ? 'fail' : (${challenge.status == 'SUCCESS'} ? '' : 'ing')" th:text="${challenge.status == 'SUCCESS' ? '성공' : (challenge.status == 'FAIL' ? '실패' : '진행 중')}"></span></td>
+
+                            <td>
+                                <form th:action="@{/challenge/delete}" method="post"
+                                      th:data-message="${challenge.status == 'PROGRESS' ? '참여를 취소하시겠습니까?' : '정말 삭제하시겠습니까?'}"
+                                      onsubmit="return confirm(this.dataset.message);">
+                                    <input type="hidden" name="personalChallengeNo" th:value="${challenge.personalChallengeNo}">
+                                    <button type="submit" class="gv-btn red"
+                                            th:text="${challenge.status == 'PROGRESS' ? '참여 취소' : '삭제'}"></button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(list)}">
+                            <td colspan="10" style="padding: 40px; color: #777;">진행 중인 개인 챌린지가 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>챌린지 이름</th>
-                <th>난이도</th>
-                <th>성공 포인트</th>
-                <th>받은 포인트</th>
-                <th>시작일</th>
-                <th>종료일</th>
-                <th>달성 수치</th>
-                <th>절감량</th>
-                <th>상태</th>
-                <th>관리</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr th:each="challenge : ${list}">
-                <td>
-                    <a th:href="@{/challenge/detail/{no}(no=${challenge.personalChallengeNo})}"
-                       class="name-link" th:text="${challenge.challengeName}"></a>
-                </td>
-                <td th:text="${challenge.difficulty}"></td>
-                <td th:text="|${#numbers.formatInteger(challenge.rewardPoint, 1, 'COMMA')}P|"></td>
-                <td th:text="${challenge.earnedPointText}"></td>
-                <td th:text="${#dates.format(challenge.startDate, 'yyyy-MM-dd')}"></td>
-                <td th:text="${#dates.format(challenge.endDate, 'yyyy-MM-dd')}"></td>
-                <td th:text="${challenge.achievedValueText}"></td>
-                <td th:text="${challenge.achievedAmountText}"></td>
-                <td th:text="${challenge.status == 'SUCCESS' ? '성공' : (challenge.status == 'FAIL' ? '실패' : '진행 중')}"></td>
-
-                <!-- 참여 취소 / 삭제 버튼 -->
-                <td>
-                    <form th:action="@{/challenge/delete}" method="post"
-                          th:data-message="${challenge.status == 'PROGRESS' ? '참여를 취소하시겠습니까?' : '정말 삭제하시겠습니까?'}"
-                          onsubmit="return confirm(this.dataset.message);">
-                        <input type="hidden" name="personalChallengeNo" th:value="${challenge.personalChallengeNo}">
-                        <button type="submit" class="delete-btn"
-                                th:text="${challenge.status == 'PROGRESS' ? '참여 취소' : '삭제'}"></button>
-                    </form>
-                </td>
-            </tr>
-
-            <tr th:if="${#lists.isEmpty(list)}">
-                <td colspan="10" class="empty">진행 중인 개인 챌린지가 없습니다.</td>
-            </tr>
-        </tbody>
-    </table>
-
 </body>
 </html>

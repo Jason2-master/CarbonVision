@@ -293,32 +293,14 @@ footer {
 	font-size: 13px;
 }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
 
-<body>
-<header>
-    <a th:href="@{/home}" class="logo">
-        <img th:src="@{/images/logo.png}" alt="CarbonVision 로고">
-    </a>
-    <nav>
-        <a th:href="@{/about}">서비스 소개</a>
-        <a th:href="@{/guide}">이용 안내</a>
-        <a th:href="@{/ranking/list}">랭킹</a>
-        <a th:href="@{/challenge/list}">챌린지 참여하기</a>
-        <a th:href="@{/notice/list}">공지사항</a>
-        <a th:href="@{/faq}" style="color: #218653; font-weight: bold;">FAQ</a>
-        <a th:href="@{/support}">고객센터</a>
-        <!-- 비로그인 상태 -->
-        <a th:if="${session.loginUser == null}"
-            th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
-        <!-- 로그인 상태 -->
-        <a th:if="${session.loginUser != null}"
-            th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
-        <a th:if="${session.loginUser != null}"
-            th:href="@{/member/logout}" class="login-btn"
-            style="background: #d9534f !important;">로그아웃</a>
-    </nav>
-</header>
+<body class="gv gv-faq">
+<header th:replace="~{fragments/green :: header('more')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('help', 'faq')}"></aside>
+<div class="gv-main">
 	<section class="faq-hero">
 		<h2>FREQUENTLY ASKED QUESTIONS</h2>
 		<h1>자주 하는 질문</h1>
@@ -372,7 +354,9 @@ footer {
 				결과가 없습니다. </span>
 		</div>
 	</main>
-	<footer>
+	</div>
+</div>
+<footer>
 		<p>© 2026 CarbonVision. All rights reserved.</p>
 	</footer>
 	<!-- 메인페이지에서 선택한 FAQ 자동 펼치기 -->
