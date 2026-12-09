@@ -302,6 +302,7 @@
 					<option value="ALL" th:selected="${status == 'ALL'}">상태: 전체</option>
 					<option value="ACTIVE" th:selected="${status == 'ACTIVE'}">정상</option>
 					<option value="SANCTIONED" th:selected="${status == 'SANCTIONED'}">정지·차단중</option>
+					<option value="LIMITED" th:selected="${status == 'LIMITED'}">이용 제한</option>
 					<option value="WITHDRAWN" th:selected="${status == 'WITHDRAWN'}">탈퇴</option>
 				</select>
 			</div>
@@ -337,6 +338,7 @@
 					</td>
 					<td><span class="cell-ellipsis" th:text="${m.email}" th:title="${m.email}">user@test.com</span></td>
 					<td>
+						<span th:if="${m.memberStatus == 'B'}" class="status-pill st-BAN">이용 제한</span>
 						<span th:if="${m.memberStatus == 'N'}" class="status-pill st-REJECTED">탈퇴</span>
 						<span th:if="${m.memberStatus == 'Y' and m.memberRole == 'ADMIN'}" class="status-pill st-PENDING">관리자</span>
 						<span th:if="${m.memberStatus == 'Y' and m.memberRole != 'ADMIN' and m.sanctionNo > 0 and m.sanctionType == '영구 차단'}" class="status-pill st-BAN">영구 차단</span>
@@ -348,7 +350,7 @@
 					<td th:text="${m.enrollDate}">2026-01-01</td>
 					<td>
 						<span th:if="${m.memberRole == 'ADMIN' and m.memberStatus == 'Y'}">관리자</span>
-						<span th:if="${m.memberStatus == 'N'}">-</span>
+						<span th:if="${m.memberStatus == 'N' or m.memberStatus == 'B'}">-</span>
 						<th:block th:if="${m.memberRole != 'ADMIN' and m.memberStatus == 'Y'}">
 							<button th:if="${m.sanctionNo > 0}" type="button" class="btn btn-sm btn-restore"
 							        th:data-sanction-no="${m.sanctionNo}"

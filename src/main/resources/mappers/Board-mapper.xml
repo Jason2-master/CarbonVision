@@ -941,6 +941,9 @@
 			<if test='status == "WITHDRAWN"'>
 				AND M.MEMBER_STATUS = 'N'
 			</if>
+			<if test='status == "LIMITED"'>
+				AND M.MEMBER_STATUS = 'B'
+			</if>
 			<if test="keyword != null and keyword != ''">
 				AND (M.MEMBER_ID LIKE '%' || #{keyword} || '%'
 				     OR M.NICKNAME LIKE '%' || #{keyword} || '%'
