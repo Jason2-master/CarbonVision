@@ -382,7 +382,7 @@ public class BoardService {
 			if ("BOARD".equals(report.getTargetType())) {
 				bMapper.updateBoardStatus(report.getTargetNo(), "N");
 			} else if ("REPLY".equals(report.getTargetType())) {
-				bMapper.updateReplyStatus(report.getTargetNo(), "N");
+				bMapper.updateReplyStatus(report.getTargetNo(), "R");
 			}
 		}
 

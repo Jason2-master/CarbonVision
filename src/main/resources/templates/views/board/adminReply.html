@@ -29,6 +29,7 @@
 	.status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; }
 	.status-Y { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
 	.status-N { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+	.status-R { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
 	.limit-N { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
 	.board-empty { padding: 40px 0; }
 	.board-pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 20px; }
@@ -63,6 +64,7 @@
 				<option value="ALL" th:selected="${status == 'ALL'}">댓글 상태: 전체</option>
 				<option value="Y" th:selected="${status == 'Y'}">게시중</option>
 				<option value="N" th:selected="${status == 'N'}">삭제됨</option>
+				<option value="R" th:selected="${status == 'R'}">신고삭제</option>
 			</select>
 			<select name="allowComment" onchange="this.form.submit()">
 				<option value="ALL" th:selected="${allowComment == 'ALL'}">댓글 제한: 전체</option>
@@ -109,12 +111,13 @@
 			<tr th:if="${#lists.isEmpty(list)}">
 				<td colspan="9" class="board-empty">조건에 맞는 댓글이 없습니다.</td>
 			</tr>
-			<tr th:each="r : ${list}" th:classappend="${r.replyStatus == 'N'} ? 'deleted-row'">
+			<tr th:each="r : ${list}" th:classappend="${r.replyStatus == 'N' or r.replyStatus == 'R'} ? 'deleted-row'">
 				<td><input type="checkbox" class="row-check" th:value="${r.replyNo}"></td>
 				<td th:text="${r.replyNo}">1</td>
 				<td>
 					<span th:if="${r.replyStatus == 'Y'}" class="status-pill status-Y">게시중</span>
 					<span th:if="${r.replyStatus == 'N'}" class="status-pill status-N">삭제됨</span>
+					<span th:if="${r.replyStatus == 'R'}" class="status-pill status-R">신고삭제</span>
 				</td>
 				<td>
 					<span th:if="${r.allowComment == 'Y'}" class="status-pill status-Y">허용</span>
@@ -258,10 +261,10 @@
 
 		function openReplyPreview(btn) {
 			const d = btn.dataset;
-			const deleted = d.status === 'N';
+			const replyState = d.status === 'N' ? 'N' : (d.status === 'R' ? 'R' : 'Y');
 			const statusEl = document.getElementById('rvStatus');
-			statusEl.textContent = deleted ? '삭제됨' : '게시중';
-			statusEl.className = 'status-pill ' + (deleted ? 'status-N' : 'status-Y');
+			statusEl.textContent = replyState === 'N' ? '삭제됨' : (replyState === 'R' ? '신고삭제' : '게시중');
+			statusEl.className = 'status-pill status-' + replyState;
 			document.getElementById('rvNo').textContent = d.replyNo || '-';
 			document.getElementById('rvWriter').textContent = d.writer || '-';
 			document.getElementById('rvCreated').textContent = d.created || '-';

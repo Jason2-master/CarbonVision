@@ -37,6 +37,7 @@
 	.reply-report-btn, .btn-report { display: inline-flex; align-items: center; gap: 4px; color: #666; border-color: #bbb; }
 	.reply-report-btn:hover, .btn-report:hover { color: #dc3545; border-color: #dc3545; }
 	.reply-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+	.reply-hidden { color: #94a3b8; font-style: italic; }
 	.reply-edit-box { display: flex; gap: 6px; margin-top: 8px; }
 	.reply-edit-box textarea { flex: 1; padding: 8px; border: 1px solid; border-radius: 4px; resize: vertical; min-height: 50px; }
 	.reply-empty { padding: 16px 0; }
@@ -263,11 +264,11 @@
 					<div class="reply-right">
 						<span th:text="${r.createdAt}">2026-12-03 11:00</span>
 						<button type="button" class="reply-btn reply-edit-btn"
-						        th:if="${loginMemberNo != null and loginMemberNo == r.memberNo}">수정</button>
+						        th:if="${loginMemberNo != null and loginMemberNo == r.memberNo and r.replyStatus != 'R'}">수정</button>
 						<button type="button" class="reply-btn reply-delete-btn"
-						        th:if="${(loginMemberNo != null and loginMemberNo == r.memberNo) or isAdmin}">삭제</button>
+						        th:if="${((loginMemberNo != null and loginMemberNo == r.memberNo) or isAdmin) and r.replyStatus != 'R'}">삭제</button>
 						<button type="button" class="reply-btn reply-report-btn"
-						        th:if="${(loginMemberNo == null or loginMemberNo != r.memberNo) and !isAdmin}">
+						        th:if="${(loginMemberNo == null or loginMemberNo != r.memberNo) and !isAdmin and r.replyStatus != 'R'}">
 							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 								<path d="M7 18v-6a5 5 0 0 1 10 0v6"></path>
 								<path d="M5 18h14"></path>
@@ -281,7 +282,7 @@
 						</button>
 					</div>
 				</div>
-				<div class="reply-body" th:text="${r.replyContent}">댓글 내용</div>
+				<div class="reply-body" th:classappend="${r.replyStatus == 'R'} ? 'reply-hidden'" th:text="${r.replyStatus == 'R' ? '관리자에 의해 삭제된 댓글입니다.' : r.replyContent}">댓글 내용</div>
 			</li>
 		</ul>
 		<div id="replyPagination" class="reply-pagination"></div>
@@ -797,6 +798,7 @@
 			}
 
 			list.forEach(function (r) {
+				const hidden = r.replyStatus === 'R';
 				const li = document.createElement('li');
 				li.className = 'reply-item';
 				li.id = 'reply-' + r.replyNo;
@@ -826,9 +828,9 @@
 				date.textContent = r.createdAt || '';
 				right.appendChild(date);
 
-				const isOwner = loginMemberNo !== null && loginMemberNo === r.memberNo;
+				const isOwner = !hidden && loginMemberNo !== null && loginMemberNo === r.memberNo;
 
-				if (isOwner) {
+				if (!hidden && isOwner) {
 					const editBtn = document.createElement('button');
 					editBtn.type = 'button';
 					editBtn.className = 'reply-btn reply-edit-btn';
@@ -836,7 +838,7 @@
 					right.appendChild(editBtn);
 				}
 
-				if (isOwner || isAdmin) {
+				if (!hidden && (isOwner || isAdmin)) {
 					const delBtn = document.createElement('button');
 					delBtn.type = 'button';
 					delBtn.className = 'reply-btn reply-delete-btn';
@@ -844,7 +846,7 @@
 					right.appendChild(delBtn);
 				}
 
-				if (!isOwner && !isAdmin) {
+				if (!hidden && !isOwner && !isAdmin) {
 					const reportBtn = document.createElement('button');
 					reportBtn.type = 'button';
 					reportBtn.className = 'reply-btn reply-report-btn';
@@ -856,8 +858,8 @@
 				meta.appendChild(right);
 
 				const body = document.createElement('div');
-				body.className = 'reply-body';
-				body.textContent = r.replyContent || '';
+				body.className = 'reply-body' + (hidden ? ' reply-hidden' : '');
+				body.textContent = hidden ? '관리자에 의해 삭제된 댓글입니다.' : (r.replyContent || '');
 
 				li.appendChild(meta);
 				li.appendChild(body);
