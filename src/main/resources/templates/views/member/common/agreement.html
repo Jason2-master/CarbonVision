@@ -34,6 +34,7 @@
                 display: flex;
                 align-items: center;
                 gap: 8px;
+                cursor: pointer;
             }
 
             #agreementBox input[type="checkbox"] {
@@ -47,11 +48,25 @@
                 padding-left: 24px;
             }
 
+            .agree-detail summary {
+                font-size: 13px;
+                color: #555;
+                cursor: pointer;
+                user-select: none;
+            }
+
             .agree-content {
-                max-height: 100px;
+                height: 120px;
                 overflow-y: auto;
                 margin-top: 6px;
-                padding: 8px;
+                padding: 10px 12px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                background-color: #fafafa;
+                font-size: 12px;
+                line-height: 1.6;
+                color: #444;
+                word-break: keep-all;
             }
 
             #agreeMsg {
@@ -86,7 +101,16 @@
                 <details class="agree-detail">
                     <summary>내용 보기</summary>
                     <div class="agree-content">
-                        서비스 이용약관 내용이 들어갈 영역입니다.
+                        <strong>제1조 (목적)</strong><br>
+                        본 약관은 CarbonVision(이하 "서비스")이 제공하는 에너지 고지서 AI 분석, 사용량 통계, 절감 포인트·랭킹·챌린지 및 커뮤니티 서비스의 이용 조건과 회원 및 운영자의 권리·의무를 규정합니다.<br><br>
+                        <strong>제2조 (회원가입 및 계정 관리)</strong><br>
+                        회원은 정확한 정보를 기재하여 가입해야 하며, 타인의 정보를 도용하거나 허위 정보를 입력할 수 없습니다. 계정의 관리 책임은 회원 본인에게 있습니다.<br><br>
+                        <strong>제3조 (회원의 의무 및 이용 제한)</strong><br>
+                        회원은 허위·조작된 고지서 등록, 부정한 방법의 포인트 적립(어뷰징), 커뮤니티 내 욕설·비방·스팸 게시 등 서비스 운영을 방해하는 행위를 해서는 안 됩니다. 위반 또는 신고가 접수된 경우 운영자는 게시물 삭제, 일정 기간 활동 정지, 계정 이용 제한 등의 조치를 취할 수 있습니다.<br><br>
+                        <strong>제4조 (AI 분석 결과 및 면책)</strong><br>
+                        Google Gemini AI를 통한 고지서 분석 및 탄소 절감량·포인트 산정 결과는 에너지 절약 활동을 돕기 위한 참고용 정보이며, 실제 공과금 청구 금액이나 공공기관 공식 산정치와 차이가 발생할 수 있습니다.<br><br>
+                        <strong>제5조 (회원 탈퇴)</strong><br>
+                        회원은 마이페이지를 통해 언제든지 탈퇴를 요청할 수 있으며, 탈퇴 시 즉시 서비스 이용이 중지되고 적립된 포인트는 소멸되어 복구할 수 없습니다.
                     </div>
                 </details>
             </div>
@@ -100,7 +124,17 @@
                 <details class="agree-detail">
                     <summary>내용 보기</summary>
                     <div class="agree-content">
-                        개인정보 수집 및 이용 동의 내용이 들어갈 영역입니다.
+                        <strong>1. 수집 및 이용 목적</strong><br>
+                        회원 가입 및 본인 확인(이메일 인증), 회원 식별 및 계정 관리, 고지서 AI 분석·사용량 통계·포인트·랭킹·커뮤니티 서비스 제공, 부정 이용 방지 및 고객 문의 대응<br><br>
+                        <strong>2. 수집하는 개인정보 항목</strong><br>
+                        - 일반 회원가입(필수): 아이디, 비밀번호, 닉네임, 이메일<br>
+                        - 일반 회원가입(선택): 이름, 전화번호, 프로필 사진<br>
+                        - 카카오 소셜 회원가입: 카카오 계정 식별자, 이메일, 닉네임, (선택) 이름, 프로필 사진<br>
+                        - 서비스 이용 과정 생성 정보: 에너지 고지서 분석 데이터, 포인트·챌린지·커뮤니티 활동 기록, 로그인 접속 이력<br><br>
+                        <strong>3. 보유 및 이용기간</strong><br>
+                        원칙적으로 <strong>회원 탈퇴 시 지체 없이 파기</strong>합니다. 다만, 포인트·챌린지 부정 이용(어뷰징) 방지, 동일 계정 재가입 제한 및 서비스 활동 이력 무결성 유지를 위해 내부 방침에 따라 <strong>탈퇴 처리 후 1년간 분리 보관</strong> 후 파기하며, 관계 법령에 따라 보존이 필요한 경우 해당 법령에서 정한 기간 동안 보관합니다.<br><br>
+                        <strong>4. 동의 거부 권리 및 불이익</strong><br>
+                        귀하는 개인정보 수집 및 이용에 대한 동의를 거부할 수 있습니다. 다만 필수 항목에 동의하지 않을 경우 회원가입 및 서비스 이용이 제한됩니다.
                     </div>
                 </details>
             </div>
@@ -109,12 +143,21 @@
             <div class="agree-row">
                 <label class="agree-label">
                     <input type="checkbox" id="thirdPartyAgree" name="thirdPartyAgree" value="Y" class="agree-item agree-required" required>
-                    <span>[필수] 개인정보 제3자 제공 동의</span>
+                    <span>[필수] 개인정보 제3자 제공 및 외부 AI 분석 동의</span>
                 </label>
                 <details class="agree-detail">
                     <summary>내용 보기</summary>
                     <div class="agree-content">
-                        개인정보 제3자 제공(외부 AI 분석 등) 동의 내용이 들어갈 영역입니다.
+                        <strong>1. 제공받는 자 (외부 AI 분석 연동사)</strong><br>
+                        Google LLC (Google Gemini API)<br><br>
+                        <strong>2. 제공 목적</strong><br>
+                        회원이 업로드한 에너지 고지서 이미지를 멀티모달 AI로 분석하여 에너지 종류, 청구 년월, 사용량 등 핵심 데이터를 자동 추출·구조화하기 위함<br><br>
+                        <strong>3. 제공하는 항목</strong><br>
+                        회원이 직접 업로드한 고지서 이미지 및 해당 이미지 내 기재된 에너지 사용량·청구 정보<br><br>
+                        <strong>4. 보유 및 이용기간</strong><br>
+                        고지서 분석 요청 처리 완료 시까지 (Google Gemini API 데이터 처리 정책에 따름)<br><br>
+                        <strong>5. 동의 거부 권리 및 불이익</strong><br>
+                        귀하는 동의를 거부할 수 있으나, 거부 시 고지서 AI 분석을 포함한 핵심 서비스 이용 및 회원가입이 제한됩니다.
                     </div>
                 </details>
             </div>
@@ -128,37 +171,42 @@
                 <details class="agree-detail">
                     <summary>내용 보기</summary>
                     <div class="agree-content">
-                        마케팅 및 이벤트 알림 수신 동의 내용이 들어갈 영역입니다.
+                        <strong>1. 수집 및 이용 목적</strong><br>
+                        신규 탄소 절감 챌린지 안내, 이벤트·프로모션 소식, 에너지 절약 팁 및 맞춤형 혜택 정보 제공<br><br>
+                        <strong>2. 전송 수단</strong><br>
+                        이메일, 문자메시지(SMS) 등 회원이 등록한 연락 수단<br><br>
+                        <strong>3. 보유 및 이용기간</strong><br>
+                        회원 탈퇴 시 또는 마케팅 정보 수신 동의 철회 시까지<br><br>
+                        <strong>4. 동의 거부 및 철회 안내</strong><br>
+                        본 항목은 선택 사항으로, 동의하지 않아도 회원가입 및 CarbonVision 기본 서비스 이용에는 불이익이 없습니다. 동의 후에도 마이페이지에서 언제든지 수신을 철회할 수 있습니다.
                     </div>
                 </details>
             </div>
         </div>
-		
-		<span id="agreeMsg"></span>
-        
+
+        <span id="agreeMsg"></span>
+
         <script>
-	        window.addEventListener("load", () => {
-	            const agreeAll = document.getElementById("agreeAll");
-	            const agreeItems = document.querySelectorAll(".agree-item");
-	
-	            // 1. 전체 동의 체크/해제 -> 개별 약관 전부 동기화
-	            agreeAll.addEventListener("change", (e) => {
-	                agreeItems.forEach((item) => {
-	                    item.checked = e.target.checked;
-	                });
-	            });
-	
-	            // 2. 개별 약관 체크/해제 -> 모두 체크됐을 때만 전체 동의 체크
-	            agreeItems.forEach((item) => {
-	                item.addEventListener("change", () => {
-	                    const isAllChecked = Array.from(agreeItems).every((cb) => cb.checked);
-	                    agreeAll.checked = isAllChecked;
-	                });
-	            });
-	            
-	            
-	        });
-    	</script>
+            window.addEventListener("load", () => {
+                const agreeAll = document.getElementById("agreeAll");
+                const agreeItems = document.querySelectorAll(".agree-item");
+
+                // 1. 전체 동의 체크/해제 -> 개별 약관 전부 동기화
+                agreeAll.addEventListener("change", (e) => {
+                    agreeItems.forEach((item) => {
+                        item.checked = e.target.checked;
+                    });
+                });
+
+                // 2. 개별 약관 체크/해제 -> 모두 체크됐을 때만 전체 동의 체크
+                agreeItems.forEach((item) => {
+                    item.addEventListener("change", () => {
+                        const isAllChecked = Array.from(agreeItems).every((cb) => cb.checked);
+                        agreeAll.checked = isAllChecked;
+                    });
+                });
+            });
+        </script>
     </section>
 </body>
 </html>
