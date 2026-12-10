@@ -20,10 +20,10 @@
     </insert>
 
     <delete id="deleteOldMeasurements">
-    DELETE FROM HOME_HYGROMETER
-    WHERE MEASUREMENT_TIME &lt; SYSDATE - (1 / 1440)
-        <!-- DELETE FROM HOME_HYGROMETER
-        WHERE MEASUREMENT_TIME &lt; SYSDATE - 7 -->
+    <!-- DELETE FROM HOME_HYGROMETER -->
+   <!--  WHERE MEASUREMENT_TIME &lt; SYSDATE - (1 / 1440) -->
+      DELETE FROM HOME_HYGROMETER
+      WHERE MEASUREMENT_TIME &lt; SYSDATE - 7
     </delete>
 
 </mapper>
