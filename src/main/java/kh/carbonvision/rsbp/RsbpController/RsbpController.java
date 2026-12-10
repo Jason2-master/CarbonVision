@@ -7,7 +7,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import jakarta.servlet.http.HttpSession;
 
+import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.rsbp.dto.HomeHygrometerDto;
 import kh.carbonvision.rsbp.service.HomeHygrometerService;
 import lombok.RequiredArgsConstructor;
@@ -38,5 +43,24 @@ public class RsbpController {
 			"success", true,
 			"message", "수신 및 DB 저장 완료"
 		));
+	}
+	@GetMapping("/latest")
+	public ResponseEntity<?> getLatestMeasurement(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .cacheControl(CacheControl.noStore())
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+	    Long memberNo = (long) loginUser.getMemberNo();
+	    HomeHygrometerDto data = homeHygrometerService.selectLatestMeasurement(memberNo);
+	    if (data == null) {
+	        return ResponseEntity.ok()
+	                .cacheControl(CacheControl.noStore())
+	                .body(Map.of("success", false, "message", "최근 수신된 센서 데이터가 없습니다."));
+	    }
+	    return ResponseEntity.ok()
+	            .cacheControl(CacheControl.noStore())
+	            .body(Map.of("success", true, "data", data));
 	}
 }
