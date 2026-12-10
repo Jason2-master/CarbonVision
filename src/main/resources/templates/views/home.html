@@ -903,16 +903,16 @@ document.addEventListener("DOMContentLoaded", function () {
 		                second: '2-digit'
 		            });
 		            const elapsedSeconds = (Date.now() - measuredAt.getTime()) / 1000;
-		            const isOnline = elapsedSeconds >= 0 && elapsedSeconds <= 60;
+		            const isOnline = elapsedSeconds >= 0 && elapsedSeconds <= 3900;
 		            dot.classList.toggle('online', isOnline);
 		            dot.classList.toggle('delayed', !isOnline);
 		            statusBox.classList.toggle('delayed', !isOnline);
 		            if (isOnline) {
 		                title.textContent = '▣ 실시간 실내 환경';
-		                status.textContent = 'Raspberry Pi · ' + time + ' 최근 수신';
+		                status.textContent = time + ' 최근 수신';
 		            } else {
 		                title.textContent = '▣ 최근 실내 환경';
-		                status.textContent = '수신 지연 · 마지막 수신 ' + time;
+		                status.textContent = '갱신 대기 중 · 마지막 수신 ' + time;
 		            }
 		        } catch (error) {
 		            resetSensor('센서 데이터 조회 실패');
