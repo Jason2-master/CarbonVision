@@ -67,9 +67,15 @@ html, body.gv { overflow-x: clip; }
 
 .weather-card #weatherTemp { font-size: 30px !important; }
 .weather-card #weatherIcon { font-size: 30px !important; }
-.weather-detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; padding-top: 8px; border-top: 1px solid #e3efe7; text-align: center; }
-.weather-detail p { font-size: 11.5px; color: #777; margin-bottom: 2px; }
-.weather-detail strong { font-size: 14px; color: #218653; }
+.weather-card .weather-detail { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 6px 0; padding-top: 6px; border-top: 1px solid #e3efe7; text-align: center; }
+.weather-card .weather-detail p { font-size: 11.5px; color: #777; margin-bottom: 2px; }
+.weather-card .weather-detail strong { font-size: 22px; color: #218653; }
+.weather-card .sensor-title { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: #218653; text-align: center; }
+.weather-card .sensor-status { grid-column: 1 / -1; font-size: 10px; color: #888; text-align: center; }
+.weather-card .sensor-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #aaa; margin-right: 4px; vertical-align: 1px; }
+.weather-card .sensor-dot.online { background: #218653; }
+.weather-card .sensor-dot.delayed { background: #e5a326; }
+.weather-card .sensor-status.delayed { color: #b17b16; }
 .weather-pill { background: #f6faf7; color: #218653; padding: 7px; border-radius: 12px; font-size: 12px; font-weight: bold; text-align: center; }
 
 .carbon-period-buttons { display: flex; gap: 3px; }
@@ -333,10 +339,20 @@ body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 
 					</div>
 				</div>
 				<p id="weatherMinMax" style="font-size: 13px; color: #555;">최저 --° | 최고 --°</p>
-				<div class="weather-detail">
-					<div><p><svg class="li" aria-hidden="true"><use href="#i-drop"/></svg>습도</p><strong id="weatherHumidity">--%</strong></div>
-					<div><p><svg class="li" aria-hidden="true"><use href="#i-wind"/></svg>풍속</p><strong id="weatherWind">--m/s</strong></div>
-					<div><p><svg class="li" aria-hidden="true"><use href="#i-temp"/></svg>체감온도</p><strong id="weatherFeelsLike">--°C</strong></div>
+				<div class="weather-detail" id="sensorPanel" th:data-logged-in="${session.loginUser != null}" th:data-url="@{/rest/rsbp/latest}">
+					<div class="sensor-title" id="sensorTitle">▣ 실내 환경</div>
+				    <div>
+				        <p><svg class="li" aria-hidden="true"><use href="#i-temp"/></svg>실내 온도</p>
+				        <strong id="sensorTemp">--°C</strong>
+				    </div>
+				    <div>
+				        <p><svg class="li" aria-hidden="true"><use href="#i-drop"/></svg>실내 습도</p>
+				        <strong id="sensorHumidity">--%</strong>
+				    </div>
+				    <div class="sensor-status">
+				        <span class="sensor-dot" id="sensorDot"></span>
+				        <span id="sensorStatus" th:text="${session.loginUser != null ? '센서 데이터 확인 중...' : '로그인 후 실내 환경을 확인하세요.'}">센서 데이터 확인 중...</span>
+				    </div>
 				</div>
 				<div class="weather-pill"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg>오늘도 탄소 중립을 위해 함께해요!</div>
 				<p style="font-size: 10px; color: #888; text-align: right; margin-top: 8px;">날씨 데이터 제공: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color: #888;">Open-Meteo</a></p>
@@ -742,12 +758,6 @@ body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 
             document.getElementById('weatherMinMax').textContent =
                 '최저 ' + formatWeatherValue(daily.temperature_2m_min[0], 1, '°')
                 + ' | 최고 ' + formatWeatherValue(daily.temperature_2m_max[0], 1, '°');
-            document.getElementById('weatherHumidity').textContent =
-                formatWeatherValue(current.relative_humidity_2m, 0, '%');
-            document.getElementById('weatherWind').textContent =
-                formatWeatherValue(current.wind_speed_10m, 2, 'm/s');
-            document.getElementById('weatherFeelsLike').textContent =
-                formatWeatherValue(current.apparent_temperature, 1, '°C');
         } catch (error) {
             document.getElementById('weatherIcon').textContent = '🌡️';
             document.getElementById('weatherDescription').textContent =
@@ -832,5 +842,86 @@ document.addEventListener("DOMContentLoaded", function () {
     showSlide(0);
     startAutoSlide();
 });
+</script>
+		<script>
+		(function () {
+		    const panel = document.getElementById('sensorPanel');
+		    if (!panel || panel.dataset.loggedIn !== 'true') return;
+		    const temp = document.getElementById('sensorTemp');
+		    const humidity = document.getElementById('sensorHumidity');
+		    const status = document.getElementById('sensorStatus');
+		    const dot = document.getElementById('sensorDot');
+		    const title = document.getElementById('sensorTitle');
+		    const statusBox = status.parentElement;
+		    let stopped = false;
+		    function resetSensor(message) {
+		        temp.textContent = '--°C';
+		        humidity.textContent = '--%';
+		        title.textContent = '▣ 실내 환경';
+		        status.textContent = message;
+		        dot.classList.remove('online', 'delayed');
+		        statusBox.classList.remove('delayed');
+		    }
+		
+		    // 회원별 최신 온습도 조회
+		    async function loadSensorData() {
+		        const controller = new AbortController();
+		        const timeout = setTimeout(() => controller.abort(), 5000);
+		
+		        try {
+		            const response = await fetch(panel.dataset.url, {
+		                cache: 'no-store',
+		                credentials: 'same-origin',
+		                signal: controller.signal
+		            });
+		            if (response.status === 401) {
+		                stopped = true;
+		                resetSensor('로그인 후 실내 환경을 확인하세요.');
+		                return;
+		            }
+		            if (!response.ok) throw new Error('센서 조회 실패');
+		            const result = await response.json();
+		            if (!result.success || !result.data) {
+		                resetSensor('최근 수신된 센서 데이터가 없습니다.');
+		                return;
+		            }
+		            const data = result.data;
+		            const measuredAt = new Date(data.measurementTime);
+		            if (!Number.isFinite(data.temp) ||
+		                !Number.isFinite(data.humidity) ||
+		                !Number.isFinite(measuredAt.getTime())) {
+		                resetSensor('센서 데이터 확인 불가');
+		                return;
+		            }
+		            temp.textContent = data.temp.toFixed(1) + '°C';
+		            humidity.textContent = data.humidity.toFixed(0) + '%';
+		            const time = measuredAt.toLocaleTimeString('ko-KR', {
+		                timeZone: 'Asia/Seoul',
+		                hour12: false,
+		                hour: '2-digit',
+		                minute: '2-digit',
+		                second: '2-digit'
+		            });
+		            const elapsedSeconds = (Date.now() - measuredAt.getTime()) / 1000;
+		            const isOnline = elapsedSeconds >= 0 && elapsedSeconds <= 60;
+		            dot.classList.toggle('online', isOnline);
+		            dot.classList.toggle('delayed', !isOnline);
+		            statusBox.classList.toggle('delayed', !isOnline);
+		            if (isOnline) {
+		                title.textContent = '▣ 실시간 실내 환경';
+		                status.textContent = 'Raspberry Pi · ' + time + ' 최근 수신';
+		            } else {
+		                title.textContent = '▣ 최근 실내 환경';
+		                status.textContent = '수신 지연 · 마지막 수신 ' + time;
+		            }
+		        } catch (error) {
+		            resetSensor('센서 데이터 조회 실패');
+		        } finally {
+		            clearTimeout(timeout);
+		            if (!stopped) setTimeout(loadSensorData, 5000);
+		        }
+		    }
+		    loadSensorData();
+		})();
 </script>
 </html>

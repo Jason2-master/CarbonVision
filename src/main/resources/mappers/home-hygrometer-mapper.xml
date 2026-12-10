@@ -20,10 +20,19 @@
     </insert>
 
     <delete id="deleteOldMeasurements">
-    <!-- DELETE FROM HOME_HYGROMETER -->
-   <!--  WHERE MEASUREMENT_TIME &lt; SYSDATE - (1 / 1440) -->
-      DELETE FROM HOME_HYGROMETER
-      WHERE MEASUREMENT_TIME &lt; SYSDATE - 7
+        <!-- DELETE FROM HOME_HYGROMETER -->
+        <!-- WHERE MEASUREMENT_TIME &lt; SYSDATE - (1 / 1440) -->
+        DELETE FROM HOME_HYGROMETER
+        WHERE MEASUREMENT_TIME &lt; SYSDATE - 7
     </delete>
+
+    <!-- 회원별 최신 온습도 데이터 조회 -->
+    <select id="selectLatestMeasurement" resultType="kh.carbonvision.rsbp.dto.HomeHygrometerDto">
+        SELECT MEASUREMENT_NO, MEMBER_NO, TEMP, HUMIDITY, MEASUREMENT_TIME
+        FROM HOME_HYGROMETER
+        WHERE MEMBER_NO = #{memberNo}
+        ORDER BY MEASUREMENT_TIME DESC, MEASUREMENT_NO DESC
+        FETCH FIRST 1 ROW ONLY
+    </select>
 
 </mapper>
