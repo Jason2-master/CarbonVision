@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.rsbp.mapper.HomeHygrometerMapper">
+
+    <insert id="insertMeasurement" parameterType="kh.carbonvision.rsbp.dto.HomeHygrometerDto">
+        INSERT INTO HOME_HYGROMETER (
+            MEASUREMENT_NO,
+            MEMBER_NO,
+            TEMP,
+            HUMIDITY,
+            MEASUREMENT_TIME
+        ) VALUES (
+            SEQ_MEASUREMENT_NO.NEXTVAL,
+            #{memberNo},
+            #{temp},
+            #{humidity},
+            SYSDATE
+        )
+    </insert>
+
+    <delete id="deleteOldMeasurements">
+    DELETE FROM HOME_HYGROMETER
+    WHERE MEASUREMENT_TIME &lt; SYSDATE - (1 / 1440)
+        <!-- DELETE FROM HOME_HYGROMETER
+        WHERE MEASUREMENT_TIME &lt; SYSDATE - 7 -->
+    </delete>
+
+</mapper>
