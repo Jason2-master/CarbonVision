@@ -7,7 +7,7 @@
 	body { max-width: 960px; margin: 40px auto; padding: 0 20px; }
 	.board-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid; padding-bottom: 12px; gap: 12px; flex-wrap: wrap; }
 	.board-header h1 { margin: 0; border-bottom: none; padding-bottom: 0; }
-	.user-mini-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+	.user-mini-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; flex-wrap: wrap; margin-left: auto; }
 	.user-mini-bar a { padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 4px; text-decoration: none; color: inherit; }
 	.board-toolbar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; gap: 12px; flex-wrap: wrap; }
 	.board-categories { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -111,7 +111,6 @@
 			<a th:href="@{/board/scrap}">내 스크랩</a>
 			<a th:href="@{/member/myPage}">마이페이지</a>
 			<a th:href="@{/}">홈으로</a>
-			<a th:href="@{/member/logout}">로그아웃</a>
 		</div>
 		<div class="user-mini-bar" th:if="${session.loginUser == null}">
 			<a th:href="@{/member/logIn}">로그인</a>
@@ -531,6 +530,9 @@
 	</script>
 	<script th:if="${errorMsg}" th:inline="javascript">
 		alert(/*[[${errorMsg}]]*/ '');
+	</script>
+	<script th:if="${msg}" th:inline="javascript">
+		alert(/*[[${msg}]]*/ '');
 	</script>
 </body>
 </html>

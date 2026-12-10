@@ -775,6 +775,7 @@ public class BoardController {
 		}
 
 		bService.deleteBoard(boardNo);
+		ra.addFlashAttribute("msg", "게시글이 삭제되었습니다.");
 		return "redirect:/board/list";
 	}
 
