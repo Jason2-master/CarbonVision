@@ -2,16 +2,17 @@ package kh.carbonvision.rsbp.RsbpController;
 
 import java.util.Map;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.CacheControl;
-import jakarta.servlet.http.HttpSession;
 
+import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.member.model.vo.Member;
 import kh.carbonvision.rsbp.dto.HomeHygrometerDto;
 import kh.carbonvision.rsbp.service.HomeHygrometerService;
@@ -62,5 +63,26 @@ public class RsbpController {
 	    return ResponseEntity.ok()
 	            .cacheControl(CacheControl.noStore())
 	            .body(Map.of("success", true, "data", data));
+	}
+	
+	@GetMapping("/trend")
+	public ResponseEntity<?> getTrend(
+			@RequestParam(value = "type", defaultValue = "daily") String type,
+			HttpSession session) {
+
+		Member loginUser = (Member) session.getAttribute("loginUser");
+		if (loginUser == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+					.cacheControl(CacheControl.noStore())
+					.body(Map.of("success", false, "message", "로그인이 필요합니다."));
+		}
+
+		Long memberNo = (long) loginUser.getMemberNo();
+		Map<String, Object> data = homeHygrometerService.getTrendData(memberNo, type);
+		data.put("success", true);
+
+		return ResponseEntity.ok()
+				.cacheControl(CacheControl.noStore())
+				.body(data);
 	}
 }

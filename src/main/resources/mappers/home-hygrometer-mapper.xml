@@ -34,5 +34,49 @@
         ORDER BY MEASUREMENT_TIME DESC, MEASUREMENT_NO DESC
         FETCH FIRST 1 ROW ONLY
     </select>
+    
+    <!-- 하루 추이: 오늘 00시 ~ 23시 (1시간 단위 평균, slotIndex: 0~23) -->
+    <select id="selectDailyTrend" resultType="kh.carbonvision.rsbp.dto.HomeHygrometerDto">
+        <![CDATA[
+        SELECT
+            TO_NUMBER(TO_CHAR(MEASUREMENT_TIME, 'HH24')) AS SLOT_INDEX,
+            ROUND(AVG(TEMP), 1) AS TEMP,
+            ROUND(AVG(HUMIDITY), 1) AS HUMIDITY
+        FROM HOME_HYGROMETER
+        WHERE MEMBER_NO = #{memberNo}
+          AND MEASUREMENT_TIME >= TRUNC(SYSDATE)
+          AND MEASUREMENT_TIME <  TRUNC(SYSDATE) + 1
+        GROUP BY TO_NUMBER(TO_CHAR(MEASUREMENT_TIME, 'HH24'))
+        ORDER BY SLOT_INDEX ASC
+        ]]>
+    </select>
+
+    <!-- 일주일 추이: 이번 주 일요일 ~ 토요일 × 4파트 평균 (slotIndex: 0~27) -->
+    <select id="selectWeeklyTrend" resultType="kh.carbonvision.rsbp.dto.HomeHygrometerDto">
+        <![CDATA[
+        SELECT
+            SLOT_INDEX,
+            ROUND(AVG(TEMP), 1) AS TEMP,
+            ROUND(AVG(HUMIDITY), 1) AS HUMIDITY
+        FROM (
+            SELECT
+                (TRUNC(MEASUREMENT_TIME) - (TRUNC(SYSDATE + 1, 'IW') - 1)) * 4 +
+                CASE
+                    WHEN TO_NUMBER(TO_CHAR(MEASUREMENT_TIME, 'HH24')) <= 6  THEN 0
+                    WHEN TO_NUMBER(TO_CHAR(MEASUREMENT_TIME, 'HH24')) <= 12 THEN 1
+                    WHEN TO_NUMBER(TO_CHAR(MEASUREMENT_TIME, 'HH24')) <= 18 THEN 2
+                    ELSE 3
+                END AS SLOT_INDEX,
+                TEMP,
+                HUMIDITY
+            FROM HOME_HYGROMETER
+            WHERE MEMBER_NO = #{memberNo}
+              AND MEASUREMENT_TIME >= TRUNC(SYSDATE + 1, 'IW') - 1
+              AND MEASUREMENT_TIME <  TRUNC(SYSDATE + 1, 'IW') + 6
+        )
+        GROUP BY SLOT_INDEX
+        ORDER BY SLOT_INDEX ASC
+        ]]>
+    </select>
 
 </mapper>
