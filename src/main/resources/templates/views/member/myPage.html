@@ -19,41 +19,41 @@
         }
 
         /* 상단 헤더 */
-		#header {
-		    display: flex;
-		    justify-content: space-between;
-		    align-items: center;
-		    gap: 16px;
-		    padding: 12px 20px;
-		    border: 1px solid #ccc;
-		}
-		
-		.header-menu,
-		.header-nav {
-		    display: flex;
-		    align-items: center;
-		    flex-wrap: wrap;
-		    gap: 18px;
-		}
-		
-		.header-menu a,
-		.header-nav a {
-		    color: inherit;
-		    text-decoration: none;
-		    white-space: nowrap;
-		    font-size: 14px;
-		}
-		
-		.header-menu a:hover,
-		.header-nav a:hover {
-		    text-decoration: underline;
-		}
-		
-		.header-menu a.brand-link {
-		    font-weight: bold;
-		    font-size: 15px;
-		    margin-right: 8px;
-		}
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 20px;
+            border: 1px solid #ccc;
+        }
+
+        .header-menu,
+        .header-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .header-menu a,
+        .header-nav a {
+            color: inherit;
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .header-menu a:hover,
+        .header-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .header-menu a.brand-link {
+            font-weight: bold;
+            font-size: 15px;
+            margin-right: 8px;
+        }
 
         /* 메인 로고 영역 (공간만 확보) */
         .logo-area {
@@ -126,7 +126,7 @@
             text-decoration: none;
         }
 
-        /* 오른쪽 메인 영역 (세로 배치: 그래프 → 누적포인트/랭킹 → 버튼) */
+        /* 오른쪽 메인 영역 (세로 배치: 포인트 그래프 → 온습도 그래프 → 누적포인트/랭킹 → 버튼) */
         #mypageContent {
             flex: 1;
             min-width: 0;
@@ -137,7 +137,7 @@
             gap: 20px;
         }
 
-        /* 상단 그래프 영역 */
+        /* 그래프 공통 카드 */
         .chart-box {
             border: 1px solid #ccc;
             padding: 16px;
@@ -155,6 +155,72 @@
             position: relative;
             height: 300px;
             padding: 8px;
+        }
+
+        /* 우리집 온습도 헤더 & 토글 */
+        .hygro-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hygro-title-wrap {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .hygro-latest {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .hygro-toggle {
+            display: inline-flex;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .hygro-toggle-btn {
+            height: 30px;
+            padding: 0 12px;
+            border: none;
+            background-color: #fff;
+            color: #333;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .hygro-toggle-btn + .hygro-toggle-btn {
+            border-left: 1px solid #ccc;
+        }
+
+        .hygro-toggle-btn.active {
+            background-color: #333;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        #hygroChartWrap {
+            position: relative;
+            height: 260px;
+            padding: 8px;
+        }
+
+        .hygro-empty {
+            display: none;
+            position: absolute;
+            inset: 0;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #888;
+            background-color: rgba(255, 255, 255, 0.85);
         }
 
         /* 그래프 하단: 누적 포인트 + 현재 랭킹 2단 배치 */
@@ -261,23 +327,23 @@
 </head>
 <body>
     <div id="myPageWrap">
-        <!-- 상단 헤더 (공통 fragment가 있으면 교체) -->
+        <!-- 상단 헤더 -->
         <header id="header">
-		    <nav class="header-menu">
-		        <a href="/home" class="brand-link">메인페이지</a>
-		        <a href="/about">서비스 소개</a>
-		        <a href="/bill-analysis">고지서 AI 분석</a>
-		        <a href="/usage-stats">사용량·통계</a>
-		        <a href="/info-board/list">정보게시판</a>
-		        <a href="/ranking/list">랭킹</a>
-		        <a href="/challenge/list">챌린지</a>
-		        <a href="/board/list">커뮤니티</a>
-		    </nav>
-		
-		    <nav class="header-nav">
-		        <a href="/member/logout">로그아웃</a>
-		    </nav>
-		</header>
+            <nav class="header-menu">
+                <a href="/home" class="brand-link">메인페이지</a>
+                <a href="/about">서비스 소개</a>
+                <a href="/bill-analysis">고지서 AI 분석</a>
+                <a href="/usage-stats">사용량·통계</a>
+                <a href="/info-board/list">정보게시판</a>
+                <a href="/ranking/list">랭킹</a>
+                <a href="/challenge/list">챌린지</a>
+                <a href="/board/list">커뮤니티</a>
+            </nav>
+
+            <nav class="header-nav">
+                <a href="/member/logout">로그아웃</a>
+            </nav>
+        </header>
 
         <!-- 메인 로고 공간 -->
         <div class="logo-area"></div>
@@ -288,7 +354,9 @@
             <aside id="mypageSidebar">
                 <div class="profile-box" th:if="${session.loginUser != null}">
                     <div class="profile-img-box" th:with="profile=${session.loginUser.profile}">
-                        <img id="profilePreview" th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필 미리보기">
+                        <img id="profilePreview"
+                             th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}"
+                             alt="프로필 미리보기">
                     </div>
                     <div class="profile-info">
                         <div id="sidebarId" th:text="${session.loginUser.memberId}">아이디</div>
@@ -298,7 +366,7 @@
                 </div>
 
                 <nav class="mypage-menu">
-                	<a href="/member/community">나의 커뮤니티 활동</a>
+                    <a href="/member/community">나의 커뮤니티 활동</a>
                     <a href="/member/info">내 정보 조회/수정</a>
                     <a href="/member/point">포인트 적립 내역 조회</a>
                     <a href="/member/withdraw">회원 탈퇴</a>
@@ -309,9 +377,27 @@
             <section id="mypageContent">
                 <!-- 상단: 월 별 획득 포인트 막대그래프 -->
                 <div class="chart-box">
-                    <h2>월 별 획득 포인트 막대그래프</h2>
+                    <h2>월 별 획득 포인트</h2>
                     <div id="monthlyPointChart">
                         <canvas id="monthlyPointCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 중단: 우리집 온습도 꺾은선 그래프 (하루 / 일주일 토글) -->
+                <div class="chart-box">
+                    <div class="hygro-header">
+                        <div class="hygro-title-wrap">
+                            <h2>우리집 온습도</h2>
+                            <span id="hygroLatestText" class="hygro-latest"></span>
+                        </div>
+                        <div class="hygro-toggle">
+                            <button type="button" class="hygro-toggle-btn active" data-type="daily">하루 추이</button>
+                            <button type="button" class="hygro-toggle-btn" data-type="weekly">일주일 추이</button>
+                        </div>
+                    </div>
+                    <div id="hygroChartWrap">
+                        <canvas id="hygroChartCanvas"></canvas>
+                        <div id="hygroEmpty" class="hygro-empty">측정된 온습도 데이터가 없습니다.</div>
                     </div>
                 </div>
 
@@ -356,7 +442,13 @@
         const monthlyPointChartBox = document.getElementById("monthlyPointChart");
         const monthlyPointCanvas = document.getElementById("monthlyPointCanvas");
 
+        const hygroLatestTextEl = document.getElementById("hygroLatestText");
+        const hygroChartCanvas = document.getElementById("hygroChartCanvas");
+        const hygroEmptyEl = document.getElementById("hygroEmpty");
+        const hygroToggleBtns = document.querySelectorAll(".hygro-toggle-btn");
+
         let monthlyChartInstance = null;
+        let hygroChartInstance = null;
 
         function renderMonthlyChart(monthlyPoints) {
             if (typeof Chart === "undefined") {
@@ -409,6 +501,152 @@
                     }
                 }
             });
+        }
+
+        function renderHygroChart(type, labels, temps, humidities) {
+            if (typeof Chart === "undefined") {
+                return;
+            }
+
+            if (hygroChartInstance) {
+                hygroChartInstance.destroy();
+            }
+
+            hygroChartInstance = new Chart(hygroChartCanvas, {
+                type: "line",
+                data: {
+                    labels: labels || [],
+                    datasets: [
+                        {
+                            label: "온도 (°C)",
+                            data: temps || [],
+                            yAxisID: "yTemp",
+                            borderColor: "#e05a47",
+                            backgroundColor: "rgba(224, 90, 71, 0.12)",
+                            borderWidth: 2,
+                            tension: 0.25,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            spanGaps: true
+                        },
+                        {
+                            label: "습도 (%)",
+                            data: humidities || [],
+                            yAxisID: "yHumidity",
+                            borderColor: "#3b82f6",
+                            backgroundColor: "rgba(59, 130, 246, 0.12)",
+                            borderWidth: 2,
+                            tension: 0.25,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            spanGaps: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "end"
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y;
+                                    if (val === null || val === undefined) {
+                                        return `${ctx.dataset.label.split(" ")[0]}: 데이터 없음`;
+                                    }
+                                    const unit = ctx.dataset.yAxisID === "yTemp" ? "°C" : "%";
+                                    return `${ctx.dataset.label.split(" ")[0]}: ${val}${unit}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                callback: function (value, index) {
+                                    const label = this.getLabelForValue(value);
+                                    if (type === "weekly") {
+                                        // 4파트 중 첫 칸(00~06)에만 날짜 표시 (툴팁에는 전체 구간 표시)
+                                        return index % 4 === 0 ? String(label).split(" ")[0] : "";
+                                    }
+                                    // 하루 추이는 2시간 간격으로 표시
+                                    return index % 2 === 0 ? label : "";
+                                }
+                            }
+                        },
+                        yTemp: {
+                            type: "linear",
+                            position: "left",
+                            suggestedMin: 15,
+                            suggestedMax: 30,
+                            ticks: {
+                                callback: (v) => `${v}°C`
+                            },
+                            title: {
+                                display: true,
+                                text: "온도 (°C)",
+                                color: "#e05a47"
+                            }
+                        },
+                        yHumidity: {
+                            type: "linear",
+                            position: "right",
+                            min: 0,
+                            max: 100,
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            ticks: {
+                                callback: (v) => `${v}%`
+                            },
+                            title: {
+                                display: true,
+                                text: "습도 (%)",
+                                color: "#3b82f6"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadHygroTrend(type = "daily") {
+            try {
+                const res = await fetch(`/rest/rsbp/trend?type=${type}`);
+                if (res.status === 401) {
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    return;
+                }
+
+                if (data.latest && data.latest.temp != null && data.latest.humidity != null) {
+                    hygroLatestTextEl.textContent = `최근 측정: ${data.latest.temp}°C / ${data.latest.humidity}%`;
+                } else {
+                    hygroLatestTextEl.textContent = "";
+                }
+
+                const hasData = (data.temps || []).some((v) => v !== null)
+                             || (data.humidities || []).some((v) => v !== null);
+                hygroEmptyEl.style.display = hasData ? "none" : "flex";
+
+                renderHygroChart(data.type, data.labels, data.temps, data.humidities);
+            } catch (err) {
+                console.error("온습도 추이 조회 오류:", err);
+            }
         }
 
         function renderRecentPoints(recentPoints) {
@@ -484,7 +722,18 @@
             }
         }
 
-        document.addEventListener("DOMContentLoaded", loadMyPageDashboard);
+        hygroToggleBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                hygroToggleBtns.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                loadHygroTrend(btn.dataset.type);
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadMyPageDashboard();
+            loadHygroTrend("daily");
+        });
     </script>
 </body>
 </html>

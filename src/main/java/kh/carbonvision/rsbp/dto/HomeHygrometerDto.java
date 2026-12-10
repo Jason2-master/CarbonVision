@@ -10,4 +10,6 @@ public class HomeHygrometerDto {
     private Double temp;
     private Double humidity;
     private Date measurementTime;
+    
+    private Integer slotIndex;
 }
