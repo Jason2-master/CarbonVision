@@ -198,6 +198,9 @@ footer { background: #e8f4ec; text-align: center; padding: 30px 20px; color: #66
 .side .pd.r1 { --h: 40px; }
 .side .pd.r2 { --h: 32px; }
 .main-grid .feat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.main-grid > .carbon-chart-card { display: flex; flex-direction: column; }
+.main-grid > .carbon-chart-card .carbon-chart-area { flex: 1 1 120px; height: auto; min-height: 120px; }
+.main-grid > .carbon-chart-card canvas { position: absolute; top: 0; left: 0; }
 @media (max-width: 1000px) {
   .row-c, .row-d { grid-template-columns: minmax(0, 1fr); }
   .grid3.main-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "weather" "chart" "side" "feat"; }
