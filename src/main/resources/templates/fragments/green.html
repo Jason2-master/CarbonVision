@@ -51,7 +51,7 @@
 		<a th:href="@{/board/list(categoryNo=2)}" th:classappend="${active == '2'} ? 'on'">자유</a>
 		<a th:href="@{/board/list(categoryNo=3)}" th:classappend="${active == '3'} ? 'on'">절약 꿀팁</a>
 		<a th:href="@{/board/list(categoryNo=4)}" th:classappend="${active == '4'} ? 'on'">챌린지 인증</a>
-		<a th:if="${session.loginUser != null}" th:href="@{/board/scrap}">내 스크랩</a>
+		<a th:if="${session.loginUser != null}" th:href="@{/board/scrap}" th:classappend="${active == 'scrap'} ? 'on'">내 스크랩</a>
 	</th:block>
 	<th:block th:if="${group == 'mypage'}">
 		<div class="profile-box" th:if="${session.loginUser != null}">
