@@ -77,8 +77,11 @@
 	.tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 	.tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-adm">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap adm-wrap">
 	<div class="admin-header">
 		<h1>신고처리 · 회원 제재 관리</h1>
 		<div class="admin-header-actions">
@@ -522,7 +525,8 @@
 		</div>
 	</div>
 
-	<script>
+	</div>
+<script>
 		var savedProcessState = null;
 		var lastReportStatus = null;
 

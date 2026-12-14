@@ -368,8 +368,10 @@
             background: var(--primary-hover);
         }
     </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-adm3">
+<header th:replace="~{fragments/green :: header('community')}"></header>
 <div class="admin-container">
     <div class="page-header">
         <div>

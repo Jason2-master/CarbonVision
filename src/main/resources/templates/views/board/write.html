@@ -17,12 +17,16 @@
 	.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 	.form-actions a, .form-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-	<div style="margin-bottom: 10px;">
+<body class="gv gv-form">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('community', '0')}"></aside>
+<div class="gv-main">	<div style="margin-bottom: 10px;">
 		<a th:href="@{/}">홈으로</a>
 	</div>
-	<h1>게시글 작성</h1>
+	<h1 class="gv-title">게시글 작성</h1>
 
 	<form th:action="@{/board/write}" method="post" enctype="multipart/form-data">
 		<div class="form-row">
@@ -64,6 +68,8 @@
 			<button type="submit">등록</button>
 		</div>
 	</form>
+</div>
+</div>
 
 	<script>
 		const counterTitleEl = document.getElementById("boardTitle");

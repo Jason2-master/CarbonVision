@@ -27,7 +27,7 @@
                 </ul>
             </div>
 
-            <form th:action="@{/challenge/insert}" method="post">
+            <form th:action="@{/challenge/insert}" method="post" onsubmit="return confirm('참여하시겠습니까?');">
                 <div class="gv-tools">
                     <div class="gv-pills" id="energyFilter">
                         <label><input type="radio" name="energyView" id="viewAll" form="none" checked><span>전체</span></label>

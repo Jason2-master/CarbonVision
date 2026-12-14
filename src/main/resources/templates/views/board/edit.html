@@ -17,9 +17,13 @@
 	.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 	.form-actions a, .form-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-	<h1>게시글 수정</h1>
+<body class="gv gv-form">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('community', '0')}"></aside>
+<div class="gv-main">	<h1 class="gv-title">게시글 수정</h1>
 
 	<form th:action="@{/board/update}" method="post" enctype="multipart/form-data">
 		<input type="hidden" name="boardNo" th:value="${board.boardNo}">
@@ -77,6 +81,8 @@
 			<button type="submit">수정 완료</button>
 		</div>
 	</form>
+</div>
+</div>
 
 	<script>
 		// 글자 수 카운터: maxlength는 화면에서 막아 주지만, 서버 검사와 같은 기준을 안내합니다.
