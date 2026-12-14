@@ -2,223 +2,18 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>포인트 적립 내역 조회</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            color: #222;
-            font-size: 14px;
-        }
-
-        .point-wrap {
-            width: 1000px;
-            max-width: 95%;
-            margin: 32px auto;
-        }
-
-        /* 조회기간 검색 박스 */
-        .search-box {
-            display: flex;
-            border-top: 1px solid #333;
-            border-bottom: 1px solid #333;
-        }
-
-        .search-label {
-            width: 180px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            padding: 16px 20px;
-            font-weight: bold;
-            border-right: 1px solid #d9d9d9;
-        }
-
-        .search-controls {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .control-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 18px;
-            padding: 14px 16px;
-        }
-
-        .control-row + .control-row {
-            border-top: 1px solid #e5e5e5;
-        }
-
-        .radio-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .date-range {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .date-range input[type="date"] {
-            height: 36px;
-            padding: 0 10px;
-            border: 1px solid #ccc;
-            font-size: 14px;
-        }
-
-        .search-notice {
-            margin: 10px 0 24px;
-            font-size: 13px;
-            color: #555;
-        }
-
-        .search-btn-area {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 36px;
-        }
-
-        #searchBtn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-            min-width: 84px;
-            height: 40px;
-            padding: 0 24px;
-            background-color: #333;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        #searchBtn:hover {
-            background-color: #111;
-        }
-
-        /* 내역 테이블 */
-        .point-table {
-            width: 100%;
-            border-collapse: collapse;
-            border-top: 2px solid #666;
-        }
-
-        .point-table th,
-        .point-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid #e5e5e5;
-            border-right: 1px solid #e5e5e5;
-        }
-
-        .point-table th:last-child,
-        .point-table td:last-child {
-            border-right: none;
-        }
-
-        .point-table thead th {
-            background-color: #f6f6f6;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .empty-row {
-            text-align: center;
-            padding: 40px 16px;
-            color: #777;
-        }
-
-        /* 페이징 */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            margin-top: 28px;
-        }
-
-        .page-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-            min-width: 34px;
-            height: 34px;
-            padding: 0 10px;
-            border: 1px solid #d9d9d9;
-            background-color: #fff;
-            color: #333;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .page-btn:hover:not(:disabled) {
-            background-color: #f2f2f2;
-        }
-
-        .page-btn.active {
-            background-color: #333;
-            color: #fff;
-            border-color: #333;
-            font-weight: bold;
-        }
-
-        .page-btn:disabled {
-            color: #bbb;
-            cursor: default;
-        }
-        
-        .back-btn-area {
-		    display: flex;
-		    justify-content: center;
-		    margin-top: 24px;
-		}
-		
-		#backBtn {
-		    display: inline-flex;
-		    align-items: center;
-		    justify-content: center;
-		    white-space: nowrap;
-		    min-width: 100px;
-		    height: 40px;
-		    padding: 0 20px;
-		    background-color: #fff;
-		    color: #333;
-		    border: 1px solid #ccc;
-		    border-radius: 6px;
-		    font-size: 14px;
-		    font-weight: bold;
-		    cursor: pointer;
-		}
-		
-		#backBtn:hover {
-		    background-color: #f2f2f2;
-		}
-    </style>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
-    <!-- 공통 마이페이지 레이아웃 적용 시 사이드바 th:replace 영역 안에 .point-wrap 배치 -->
-    <main class="point-wrap">
+<body class="gv gv-mypage">
+    <header th:replace="~{fragments/green :: header('mypage')}"></header>
+
+    <div class="gv-wrap gv-layout">
+        <aside th:replace="~{fragments/green :: side('mypage', 'point')}"></aside>
+        <main class="point-wrap gv-main">
+            <h1 class="gv-title">포인트 적립 내역 조회</h1>
+            <p class="gv-desc">원하는 기간을 골라 받은 포인트를 확인해요.</p>
         <div class="search-box">
             <div class="search-label">조회기간</div>
             <div class="search-controls">
@@ -267,7 +62,8 @@
         <div class="back-btn-area">
 		    <button type="button" id="backBtn" onclick="location.href='/member/myPage'">뒤로가기</button>
 		</div>
-    </main>
+        </main>
+    </div>
 
     <script>
         const startDateInput = document.getElementById("startDate");

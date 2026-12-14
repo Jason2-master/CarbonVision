@@ -79,24 +79,14 @@ footer {background: white; border-top: 1px solid #e5eee8; padding: 30px 20px; te
     .inquiry-title {font-size: 20px;}
 }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-sup">
     <!-- 상단 네비게이션 -->
-    <header>
-        <a th:href="@{/home}" class="logo"><img th:src="@{/images/logo.png}" alt="CarbonVision 로고"></a>
-        <nav>
-            <a th:href="@{/about}">서비스 소개</a>
-            <a th:href="@{/guide}">이용 안내</a>
-            <a th:href="@{/ranking/list}">랭킹</a>
-            <a th:href="@{/challenge/list}">챌린지 참여하기</a>
-            <a th:href="@{/notice/list}">공지사항</a>
-            <a th:href="@{/faq}">FAQ</a>
-            <a th:href="@{/support}" style="color: #218653; font-weight: bold;">고객센터</a>
-            <a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="login-btn">로그인 &gt;</a>
-            <a th:if="${session.loginUser != null}" th:href="@{/member/myPage}" class="login-btn">마이페이지</a>
-            <a th:if="${session.loginUser != null}" th:href="@{/member/logout}" class="login-btn" style="background: #d9534f !important;">로그아웃</a>
-        </nav>
-    </header>
+    <header th:replace="~{fragments/green :: header('more')}"></header>
+<div class="gv-wrap gv-layout">
+<aside th:replace="~{fragments/green :: side('help', '')}"></aside>
+<div class="gv-main">
     <section class="hero">
         <div class="label">CUSTOMER SUPPORT</div>
         <h1>문의 상세</h1>
@@ -155,7 +145,9 @@ footer {background: white; border-top: 1px solid #e5eee8; padding: 30px 20px; te
             <a th:href="@{/support}" class="btn list-btn">목록으로 돌아가기</a>
         </div>
     </main>
-    <footer>&copy; CarbonVision. All rights reserved.</footer>
+    </div>
+</div>
+<footer>&copy; CarbonVision. All rights reserved.</footer>
     <script>
     const replyForm = document.getElementById('replyForm');
     const replyContent = document.getElementById('replyContent');

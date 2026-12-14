@@ -53,6 +53,23 @@
 		<a th:href="@{/board/list(categoryNo=4)}" th:classappend="${active == '4'} ? 'on'">챌린지 인증</a>
 		<a th:if="${session.loginUser != null}" th:href="@{/board/scrap}">내 스크랩</a>
 	</th:block>
+	<th:block th:if="${group == 'mypage'}">
+		<div class="profile-box" th:if="${session.loginUser != null}">
+			<div class="profile-img-box" th:with="profile=${session.loginUser.profile}">
+				<img th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필">
+			</div>
+			<div class="profile-info">
+				<div th:text="${session.loginUser.memberId}">아이디</div>
+				<div th:text="${session.loginUser.nickname}">닉네임</div>
+			</div>
+		</div>
+		<nav class="mypage-menu">
+			<a th:href="@{/member/community}" th:classappend="${active == 'community'} ? 'on'">나의 커뮤니티 활동</a>
+			<a th:href="@{/member/info}" th:classappend="${active == 'info'} ? 'on'">내 정보 조회/수정</a>
+			<a th:href="@{/member/point}" th:classappend="${active == 'point'} ? 'on'">포인트 적립 내역 조회</a>
+			<a th:href="@{/member/withdraw}" th:classappend="${active == 'withdraw'} ? 'on'">회원 탈퇴</a>
+		</nav>
+	</th:block>
 	<th:block th:if="${group == 'help'}">
 		<h4>고객 안내</h4>
 		<a th:href="@{/notice/list}" th:classappend="${active == 'notice'} ? 'on'">공지사항</a>

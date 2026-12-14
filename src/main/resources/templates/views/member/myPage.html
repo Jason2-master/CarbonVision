@@ -2,438 +2,93 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>마이페이지</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-        }
-
-        #myPageWrap {
-            width: 1280px;
-            max-width: 95%;
-            margin: 24px auto;
-        }
-
-        /* 상단 헤더 */
-        #header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding: 12px 20px;
-            border: 1px solid #ccc;
-        }
-
-        .header-menu,
-        .header-nav {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 18px;
-        }
-
-        .header-menu a,
-        .header-nav a {
-            color: inherit;
-            text-decoration: none;
-            white-space: nowrap;
-            font-size: 14px;
-        }
-
-        .header-menu a:hover,
-        .header-nav a:hover {
-            text-decoration: underline;
-        }
-
-        .header-menu a.brand-link {
-            font-weight: bold;
-            font-size: 15px;
-            margin-right: 8px;
-        }
-
-        /* 메인 로고 영역 (공간만 확보) */
-        .logo-area {
-            min-height: 60px;
-            margin: 24px 0;
-        }
-
-        /* 본문 2단 레이아웃 */
-        .mypage-layout {
-            display: flex;
-            gap: 20px;
-            align-items: stretch;
-        }
-
-        /* 왼쪽 사이드바 */
-        #mypageSidebar {
-            width: 240px;
-            flex-shrink: 0;
-            border: 1px solid #ccc;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .profile-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .profile-img-box {
-            width: 140px;
-            height: 140px;
-            margin: 0 auto;
-            border: 1px solid #ccc;
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #f7f7f7;
-            color: #888;
-            font-size: 13px;
-        }
-
-        .profile-img-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .profile-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            font-size: 14px;
-        }
-
-        .mypage-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid #ccc;
-        }
-
-        .mypage-menu a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        /* 오른쪽 메인 영역 (세로 배치: 포인트 그래프 → 온습도 그래프 → 누적포인트/랭킹 → 버튼) */
-        #mypageContent {
-            flex: 1;
-            min-width: 0;
-            border: 1px solid #ccc;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        /* 그래프 공통 카드 */
-        .chart-box {
-            border: 1px solid #ccc;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .chart-box h2 {
-            margin: 0;
-            font-size: 18px;
-        }
-
-        #monthlyPointChart {
-            position: relative;
-            height: 300px;
-            padding: 8px;
-        }
-
-        /* 우리집 온습도 헤더 & 토글 */
-        .hygro-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .hygro-title-wrap {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .hygro-latest {
-            font-size: 13px;
-            color: #555;
-        }
-
-        .hygro-toggle {
-            display: inline-flex;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .hygro-toggle-btn {
-            height: 30px;
-            padding: 0 12px;
-            border: none;
-            background-color: #fff;
-            color: #333;
-            font-size: 13px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .hygro-toggle-btn + .hygro-toggle-btn {
-            border-left: 1px solid #ccc;
-        }
-
-        .hygro-toggle-btn.active {
-            background-color: #333;
-            color: #fff;
-            font-weight: bold;
-        }
-
-        #hygroChartWrap {
-            position: relative;
-            height: 260px;
-            padding: 8px;
-        }
-
-        .hygro-empty {
-            display: none;
-            position: absolute;
-            inset: 0;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            color: #888;
-            background-color: rgba(255, 255, 255, 0.85);
-        }
-
-        /* 그래프 하단: 누적 포인트 + 현재 랭킹 2단 배치 */
-        .bottom-widgets {
-            display: flex;
-            gap: 20px;
-            align-items: stretch;
-        }
-
-        .widget-group {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .widget-group h2 {
-            margin: 0;
-            font-size: 18px;
-        }
-
-        .point-box {
-            flex: 1;
-            border: 1px solid #ccc;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        #totalPoint {
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .recent-points {
-            flex: 1;
-            border: 1px solid #ccc;
-            padding: 10px;
-        }
-
-        .recent-points h3 {
-            margin: 0 0 8px;
-            font-size: 14px;
-        }
-
-        #recentPointList {
-            margin: 0;
-            padding-left: 18px;
-            font-size: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .ranking-box {
-            flex: 1;
-            border: 1px solid #ccc;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .rank-item {
-            padding: 8px 10px;
-            font-size: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .rank-item.my-rank {
-            border: 2px solid #333;
-            font-weight: bold;
-        }
-
-        .rank-empty {
-            text-align: center;
-            color: #777;
-            font-size: 14px;
-        }
-
-        /* 하단 고지서 등록 버튼 */
-        .notice-area {
-            display: flex;
-            justify-content: flex-start;
-        }
-
-        #noticeBtn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-            height: 44px;
-            padding: 0 24px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-    <div id="myPageWrap">
-        <!-- 상단 헤더 -->
-        <header id="header">
-            <nav class="header-menu">
-                <a href="/home" class="brand-link">메인페이지</a>
-                <a href="/about">서비스 소개</a>
-                <a href="/bill-analysis">고지서 AI 분석</a>
-                <a href="/usage-stats">사용량·통계</a>
-                <a href="/info-board/list">정보게시판</a>
-                <a href="/ranking/list">랭킹</a>
-                <a href="/challenge/list">챌린지</a>
-                <a href="/board/list">커뮤니티</a>
+<body class="gv gv-mypage">
+    <header th:replace="~{fragments/green :: header('mypage')}"></header>
+
+    <div id="myPageWrap" class="gv-wrap gv-layout">
+        <aside id="mypageSidebar" class="gv-side">
+            <div class="profile-box" th:if="${session.loginUser != null}">
+                <div class="profile-img-box" th:with="profile=${session.loginUser.profile}">
+                    <img id="profilePreview" th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}" alt="프로필 미리보기">
+                </div>
+                <div class="profile-info">
+                    <div id="sidebarId" th:text="${session.loginUser.memberId}">아이디</div>
+                    <div id="sidebarNickname" th:text="${session.loginUser.nickname}">닉네임</div>
+                    <div id="sidebarRank">랭킹 조회 중...</div>
+                </div>
+            </div>
+
+            <nav class="mypage-menu">
+                <a href="/member/community">나의 커뮤니티 활동</a>
+                <a href="/member/info">내 정보 조회/수정</a>
+                <a href="/member/point">포인트 적립 내역 조회</a>
+                <a href="/member/withdraw">회원 탈퇴</a>
             </nav>
+        </aside>
 
-            <nav class="header-nav">
-                <a href="/member/logout">로그아웃</a>
-            </nav>
-        </header>
+        <section id="mypageContent" class="gv-main">
+            <h1 class="gv-title">마이페이지</h1>
+            <p class="gv-desc">내 포인트와 랭킹을 한눈에 확인해요.</p>
 
-        <!-- 메인 로고 공간 -->
-        <div class="logo-area"></div>
+            <div class="chart-box">
+                <h2>월 별 획득 포인트</h2>
+                <div id="monthlyPointChart">
+                    <canvas id="monthlyPointCanvas"></canvas>
+                </div>
+            </div>
 
-        <!-- 마이페이지 본문 -->
-        <main class="mypage-layout">
-            <!-- 왼쪽 사이드바 -->
-            <aside id="mypageSidebar">
-                <div class="profile-box" th:if="${session.loginUser != null}">
-                    <div class="profile-img-box" th:with="profile=${session.loginUser.profile}">
-                        <img id="profilePreview"
-                             th:src="${#strings.isEmpty(profile) ? '/profile-img/common_img.png' : (#strings.startsWith(profile, 'http') ? profile : '/profile-img/' + profile)}"
-                             alt="프로필 미리보기">
+            <!-- 중단: 우리집 온습도 꺾은선 그래프 (하루 / 일주일 토글) -->
+            <div class="chart-box">
+                <div class="hygro-header">
+                    <div class="hygro-title-wrap">
+                        <h2>우리집 온습도</h2>
+                        <span id="hygroLatestText" class="hygro-latest"></span>
                     </div>
-                    <div class="profile-info">
-                        <div id="sidebarId" th:text="${session.loginUser.memberId}">아이디</div>
-                        <div id="sidebarNickname" th:text="${session.loginUser.nickname}">닉네임</div>
-                        <div id="sidebarRank">랭킹 조회 중...</div>
+                    <div class="hygro-toggle">
+                        <button type="button" class="hygro-toggle-btn active" data-type="daily">하루 추이</button>
+                        <button type="button" class="hygro-toggle-btn" data-type="weekly">일주일 추이</button>
                     </div>
                 </div>
-
-                <nav class="mypage-menu">
-                    <a href="/member/community">나의 커뮤니티 활동</a>
-                    <a href="/member/info">내 정보 조회/수정</a>
-                    <a href="/member/point">포인트 적립 내역 조회</a>
-                    <a href="/member/withdraw">회원 탈퇴</a>
-                </nav>
-            </aside>
-
-            <!-- 오른쪽 대시보드 영역 -->
-            <section id="mypageContent">
-                <!-- 상단: 월 별 획득 포인트 막대그래프 -->
-                <div class="chart-box">
-                    <h2>월 별 획득 포인트</h2>
-                    <div id="monthlyPointChart">
-                        <canvas id="monthlyPointCanvas"></canvas>
-                    </div>
+                <div id="hygroChartWrap">
+                    <canvas id="hygroChartCanvas"></canvas>
+                    <div id="hygroEmpty" class="hygro-empty">측정된 온습도 데이터가 없습니다.</div>
                 </div>
+            </div>
 
-                <!-- 중단: 우리집 온습도 꺾은선 그래프 (하루 / 일주일 토글) -->
-                <div class="chart-box">
-                    <div class="hygro-header">
-                        <div class="hygro-title-wrap">
-                            <h2>우리집 온습도</h2>
-                            <span id="hygroLatestText" class="hygro-latest"></span>
-                        </div>
-                        <div class="hygro-toggle">
-                            <button type="button" class="hygro-toggle-btn active" data-type="daily">하루 추이</button>
-                            <button type="button" class="hygro-toggle-btn" data-type="weekly">일주일 추이</button>
-                        </div>
-                    </div>
-                    <div id="hygroChartWrap">
-                        <canvas id="hygroChartCanvas"></canvas>
-                        <div id="hygroEmpty" class="hygro-empty">측정된 온습도 데이터가 없습니다.</div>
-                    </div>
-                </div>
-
-                <!-- 하단: 누적 포인트 + 현재 랭킹 -->
-                <div class="bottom-widgets">
-                    <div class="widget-group">
-                        <h2>누적 포인트</h2>
-                        <div class="point-box">
-                            <div id="totalPoint">0pt</div>
-                            <div class="recent-points">
-                                <h3>최근 포인트 획득</h3>
-                                <ul id="recentPointList">
-                                    <li>불러오는 중...</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="widget-group">
-                        <h2>현재 랭킹</h2>
-                        <div class="ranking-box" id="rankingList">
-                            <div class="rank-empty">랭킹을 불러오는 중...</div>
+            <div class="bottom-widgets">
+                <div class="widget-group">
+                    <h2>누적 포인트</h2>
+                    <div class="point-box">
+                        <div id="totalPoint">0pt</div>
+                        <div class="recent-points">
+                            <h3>최근 포인트 획득</h3>
+                            <ul id="recentPointList">
+                                <li>불러오는 중...</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- 고지서 등록 버튼 -->
-                <div class="notice-area">
-                    <button type="button" id="noticeBtn" onclick="location.href='/bill-analysis'">
-                        이번 달 고지서 등록하기!!
-                    </button>
+                <div class="widget-group">
+                    <h2>현재 랭킹</h2>
+                    <div class="ranking-box" id="rankingList">
+                        <div class="rank-empty">랭킹을 불러오는 중...</div>
+                    </div>
                 </div>
-            </section>
-        </main>
+            </div>
+
+            <div class="notice-area">
+                <button type="button" id="noticeBtn" onclick="location.href='/bill-analysis'">
+                    이번 달 고지서 등록하기!!
+                </button>
+            </div>
+        </section>
     </div>
-
     <script>
         const sidebarRankEl = document.getElementById("sidebarRank");
         const totalPointEl = document.getElementById("totalPoint");

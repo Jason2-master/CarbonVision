@@ -50,8 +50,11 @@
 	.modal-field select { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
 	.modal-hint { margin-top: 6px; font-size: 12px; color: #64748b; }
 </style>
+<link rel="stylesheet" th:href="@{/css/green.css}">
 </head>
-<body>
+<body class="gv gv-adm">
+<header th:replace="~{fragments/green :: header('community')}"></header>
+<div class="gv-wrap adm-wrap">
 	<div class="admin-header">
 		<h1>게시물 · 공지 통합 관리</h1>
 		<div class="admin-header-actions">
@@ -238,7 +241,8 @@
 		</div>
 	</div>
 
-	<script>
+	</div>
+<script>
 		const checkAll = document.getElementById('checkAll');
 		checkAll.addEventListener('change', function () {
 			document.querySelectorAll('.row-check').forEach(cb => cb.checked = checkAll.checked);
