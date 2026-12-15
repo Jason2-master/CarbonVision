@@ -283,6 +283,42 @@
                 padding: 0 12px;
             }
         }
+        
+      .tooltip-wrap {
+	    position: relative;
+	    display: inline-block; /* 입력창 너비에 맞추려면 100% 또는 block으로 조절 */
+	  }
+	
+	  .tooltip-bubble {
+	    display: none; /* 기본은 숨김, .show 붙을 때만 노출 */
+	    position: absolute;
+	    top: calc(100% + 8px); /* 입력창 바로 아래 8px 띄움 */
+	    left: 0;
+	    z-index: 20;
+	    padding: 8px 12px;
+	    border-radius: 6px;
+	    background-color: #222;
+	    color: #fff;
+	    font-size: 12px;
+	    line-height: 1.4;
+	    white-space: nowrap;
+	    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	  }
+	
+	  /* 말풍선 위쪽 삼각형 꼬리 */
+	  .tooltip-bubble::before {
+	    content: "";
+	    position: absolute;
+	    top: -6px;
+	    left: 14px;
+	    border-width: 0 6px 6px 6px;
+	    border-style: solid;
+	    border-color: transparent transparent #222 transparent;
+	  }
+	
+	  .tooltip-bubble.show {
+	    display: block;
+	  }
     </style>
 </head>
 <body class="gv gv-login">
@@ -310,6 +346,7 @@
                 <label for="pwd">비밀번호</label>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2.5"/></svg>
                 <input type="password" id="pwd" placeholder="비밀번호를 입력하세요">
+                <div id="capsBubble" class="tooltip-bubble">Caps Lock이 켜져 있습니다.</div>
             </div>
 
             <p id="errorMsg" ></p>
@@ -334,6 +371,7 @@
         const id = document.getElementById("id");
         const pwd = document.getElementById("pwd");
         const errorMsg = document.getElementById('errorMsg');
+        const capsBubble = document.getElementById('capsBubble');
 
         const login = () => {
             fetch('/rest/member/logIn', {
@@ -359,11 +397,19 @@
             })
             .catch(err => console.log(err));
         };
+        
+        const isCapsLock = (e)=>{
+        	if(typeof e.getModifierState !== 'function') return;
+			
+			const isCapsOn = e.getModifierState('CapsLock');
+			capsBubble.classList.toggle('show',isCapsOn);
+        }
 
         window.addEventListener("load", () => {
             document.getElementById("loginBtn").addEventListener("click", login);
 
             pwd.addEventListener("keydown", (e) => {
+            	isCapsLock(e);
                 if (e.key === "Enter") {
                     login();
                 }
@@ -372,6 +418,12 @@
             pwd.addEventListener("input", () => {
                 errorMsg.textContent = '';
             });
+            pwd.addEventListener("keyup",isCapsLock);
+            pwd.addEventListener("focus",isCapsLock);
+            pwd.addEventListener("blur",()=>{
+				capsBubble.classList.remove('show');
+            });
+            
         });
     </script>
 </body>
