@@ -1,0 +1,19 @@
+
+        .detail th { width: 160px; text-align: left; }
+        .detail td { text-align: left; }
+        .cd-card { margin-bottom: 16px; padding: 22px 24px; background: #fff; border: 1px solid #e3ede7; border-radius: 20px; }
+        .cd-label { font-size: 13px; color: #6b776f; }
+        .cd-big { margin: 4px 0; font-size: 26px; font-weight: 800; color: #14201a; }
+        .cd-steps { display: flex; gap: 8px; margin: 18px 0 12px; }
+        .cd-step { flex: 1; padding: 10px 6px; border-radius: 12px; background: #f4f6f5; text-align: center; font-size: 13px; color: #8a948e; }
+        .cd-step b { display: block; font-size: 16px; }
+        .cd-step.done { color: #1f6b43; }
+        .cd-step.now { background: #e3f4ea; color: #1f6b43; font-weight: 700; }
+        .cd-badge { display: inline-block; padding: 4px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; background: #e3f4ea; color: #1f6b43; }
+        .cd-badge.fail { background: #fdecec; color: #c0392b; }
+        .cd-row { display: flex; justify-content: space-between; margin: 16px 0 6px; font-size: 14px; font-weight: 700; }
+        .cd-fail .gv-bar div { background: #e0605a; }
+        .cd-mid { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e3ede7; }
+        .cd-goal { margin-bottom: 12px; font-size: 16px; font-weight: 800; color: #1f6b43; }
+        .cd-tip { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: #e3f4ea; color: #1f6b43; font-size: 14px; font-weight: 700; }
+    
