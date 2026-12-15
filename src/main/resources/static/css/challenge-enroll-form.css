@@ -1,7 +1,28 @@
+body.gv .gv-card.cl-mine {
+    border: 2px solid #2a8a52;
+    background: #f1faf5;
+}
 
-        body.gv .gv-card.cl-mine { border: 2px solid #2a8a52; background: #f1faf5; }
-        body.gv .gv-card.cl-locked h5, body.gv .gv-card.cl-locked .meta, body.gv .gv-card.cl-locked .stat, body.gv .gv-card.cl-locked .ctop { opacity: .45; }
-        body.gv .gv-btn.cl-done, body.gv .gv-btn.cl-no { cursor: default; box-shadow: none; transform: none; filter: none; }
-        body.gv .gv-btn.cl-done { background: #fff; color: #1f6b43; border: 1.5px solid #2a8a52; }
-        body.gv .gv-btn.cl-no { background: #eef1ef; color: #6b776f; font-size: 12.5px; white-space: normal; }
-    
+body.gv .gv-card.cl-locked h5, body.gv .gv-card.cl-locked .meta, body.gv .gv-card.cl-locked .stat, body.gv .gv-card.cl-locked .ctop {
+    opacity: .45;
+}
+
+body.gv .gv-btn.cl-done, body.gv .gv-btn.cl-no {
+    cursor: default;
+    box-shadow: none;
+    transform: none;
+    filter: none;
+}
+
+body.gv .gv-btn.cl-done {
+    background: #fff;
+    color: #1f6b43;
+    border: 1.5px solid #2a8a52;
+}
+
+body.gv .gv-btn.cl-no {
+    background: #eef1ef;
+    color: #6b776f;
+    font-size: 12.5px;
+    white-space: normal;
+}
