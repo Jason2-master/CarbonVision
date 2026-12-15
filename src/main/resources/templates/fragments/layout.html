@@ -12,7 +12,9 @@
       <div class="breadcrumb">
         <a th:href="@{/}">홈</a>
         <span>·</span>
-        <span th:text="${midLabel}">분류</span>
+        <a th:if="${midLabel == '고지서 분석'}" th:href="@{/bill-analysis}" th:text="${midLabel}">분류</a>
+        <a th:if="${midLabel == '사용량 통계'}" th:href="@{/usage-stats}" th:text="${midLabel}">분류</a>
+        <span th:if="${midLabel != '고지서 분석' and midLabel != '사용량 통계'}" th:text="${midLabel}">분류</span>
         <span>·</span>
         <span class="current" id="breadcrumbTitle" th:text="${currentLabel}">현재</span>
       </div>

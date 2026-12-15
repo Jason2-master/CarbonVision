@@ -303,7 +303,7 @@ body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 
 				<small>CARBONVISION</small>
 				<h1>전기·가스·수도 절약으로<br>탄소중립포인트를 모으는<br><em>에너지 커뮤니티</em></h1>
 				<p>내 에너지 사용을 한눈에 확인하고,<br>절약 챌린지와 함께 포인트를 받아보세요!</p>
-				<a th:href="@{/challenge/list}" class="hbtn fill"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg>챌린지 참여하기 →</a><a th:href="@{/usage-stats}" class="hbtn line"><svg class="li" aria-hidden="true"><use href="#i-chart"/></svg>내 사용량 보기</a>
+				<a th:href="@{/challenge/list}" class="hbtn fill"><svg class="li" aria-hidden="true"><use href="#i-leaf"/></svg>챌린지 참여하기 →</a><a th:href="${session.loginUser != null} ? @{/usage-stats} : @{/member/logIn}" class="hbtn line"><svg class="li" aria-hidden="true"><use href="#i-chart"/></svg>내 사용량 보기</a>
 			</div>
 		</section>
 

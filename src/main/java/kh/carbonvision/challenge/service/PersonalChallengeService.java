@@ -5,6 +5,8 @@ import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -248,6 +250,19 @@ public class PersonalChallengeService {
     // 회원별 개인 챌린지 목록 조회
     public ArrayList<PersonalChallenge> selectPersonalChallengeList(int memberNo) {
         return personalChallengeMapper.selectPersonalChallengeList(memberNo);
+    }
+
+    // 선택한 달에 이미 참여한 챌린지 (에너지 번호별)
+    public Map<Integer, PersonalChallenge> selectJoinedChallenges(int memberNo, String month) {
+        Map<Integer, PersonalChallenge> joined = new HashMap<>();
+
+        for (PersonalChallenge challenge : selectPersonalChallengeList(memberNo)) {
+            if (toYearMonth(challenge.getStartDate()).toString().equals(month)) {
+                joined.put(challenge.getEnergyTypeNo(), challenge);
+            }
+        }
+
+        return joined;
     }
 
     // 개인 챌린지 등록

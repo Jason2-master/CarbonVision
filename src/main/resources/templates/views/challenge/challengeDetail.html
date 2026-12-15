@@ -8,6 +8,21 @@
     <style>
         .detail th { width: 160px; text-align: left; }
         .detail td { text-align: left; }
+        .cd-card { margin-bottom: 16px; padding: 22px 24px; background: #fff; border: 1px solid #e3ede7; border-radius: 20px; }
+        .cd-label { font-size: 13px; color: #6b776f; }
+        .cd-big { margin: 4px 0; font-size: 26px; font-weight: 800; color: #14201a; }
+        .cd-steps { display: flex; gap: 8px; margin: 18px 0 12px; }
+        .cd-step { flex: 1; padding: 10px 6px; border-radius: 12px; background: #f4f6f5; text-align: center; font-size: 13px; color: #8a948e; }
+        .cd-step b { display: block; font-size: 16px; }
+        .cd-step.done { color: #1f6b43; }
+        .cd-step.now { background: #e3f4ea; color: #1f6b43; font-weight: 700; }
+        .cd-badge { display: inline-block; padding: 4px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; background: #e3f4ea; color: #1f6b43; }
+        .cd-badge.fail { background: #fdecec; color: #c0392b; }
+        .cd-row { display: flex; justify-content: space-between; margin: 16px 0 6px; font-size: 14px; font-weight: 700; }
+        .cd-fail .gv-bar div { background: #e0605a; }
+        .cd-mid { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e3ede7; }
+        .cd-goal { margin-bottom: 12px; font-size: 16px; font-weight: 800; color: #1f6b43; }
+        .cd-tip { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: #e3f4ea; color: #1f6b43; font-size: 14px; font-weight: 700; }
     </style>
 </head>
 <body class="gv">
@@ -17,6 +32,58 @@
         <div class="gv-main">
             <h2 class="gv-title">챌린지 상세</h2>
             <p class="gv-desc">참여한 챌린지의 목표와 결과를 확인하세요.</p>
+
+            <div class="cd-card" th:if="${detail.baseline != null and detail.challenge.status == 'PROGRESS'}">
+                <div class="cd-label">이번 달 목표</div>
+                <div class="cd-big" th:text="|${detail.targetUsageText}로 쓰기|"></div>
+                <div class="cd-label" th:text="|${detail.baselineName} ${detail.baselineText}에서 ${#numbers.formatDecimal(detail.challenge.targetValue, 1, 0)}% 줄이기|"></div>
+                <div class="cd-steps">
+                    <div class="cd-step done"><b>✓</b>참여 완료</div>
+                    <div class="cd-step now"><b>2</b>고지서 기다리는 중</div>
+                    <div class="cd-step"><b>3</b>결과 확인</div>
+                </div>
+                <div class="cd-label">고지서를 등록하고 챌린지 화면을 열면 결과가 한 번에 나와요.</div>
+
+                <div class="cd-mid"
+                     th:with="ym=${#dates.format(detail.challenge.startDate, 'yyyyMM')},
+                              nowYm=${#dates.format(#dates.createNow(), 'yyyyMM')},
+                              total=${#dates.day(detail.challenge.endDate)},
+                              today=${#dates.day(#dates.createNow())},
+                              type=${detail.challenge.energyTypeNo}">
+                    <div class="cd-goal"
+                         th:text="|하루 ${#numbers.formatDecimal(detail.targetUsage.doubleValue() / total, 1, type == 1 ? 1 : 2)}${detail.challenge.usageUnit} 이하로 쓰면 성공|"></div>
+                    <th:block th:if="${ym == nowYm}">
+                        <div class="cd-row">
+                            <span th:text="|챌린지 기간 ${total}일 중 ${today}일째|"></span>
+                            <span th:text="${total == today ? '오늘 마지막 날' : (total - today) + '일 남음'}"></span>
+                        </div>
+                        <div class="gv-bar"><div th:style="|width:${today * 100 / total}%|"></div></div>
+                    </th:block>
+                    <div class="cd-label" th:if="${ym > nowYm}">아직 시작 전이에요. 시작하면 남은 날짜가 보여요.</div>
+                    <div class="cd-label" th:if="${ym < nowYm}">기간이 끝났어요. 고지서를 등록하면 결과가 나와요.</div>
+                    <div class="cd-tip" th:if="${ym >= nowYm}"
+                         th:text="${type == 1 ? '실천 팁: 방에서 나갈 때 불 끄기' : (type == 2 ? '실천 팁: 양치할 때 컵 사용하기' : '실천 팁: 외출할 때 보일러 외출 모드 켜기')}"></div>
+                </div>
+            </div>
+
+            <div class="cd-card" th:if="${detail.baseline != null and detail.challenge.status != 'PROGRESS'}"
+                 th:classappend="${detail.challenge.status == 'FAIL'} ? 'cd-fail'"
+                 th:with="ok=${detail.challenge.status == 'SUCCESS'},
+                          gap=${detail.usage != null ? detail.usage.subtract(detail.targetUsage).abs().stripTrailingZeros().toPlainString() + detail.challenge.usageUnit : null}">
+                <span class="cd-badge" th:classappend="${ok} ? '' : 'fail'" th:text="${ok} ? '성공' : '실패'"></span>
+                <div class="cd-big" th:if="${gap != null}"
+                     th:text="${ok} ? |목표보다 ${gap} 덜 썼어요| : |${gap} 모자랐어요|"></div>
+                <div class="cd-label" th:text="|목표 ${detail.targetUsageText}, 실제 ${detail.usageText}|"></div>
+                <div class="cd-row">
+                    <span th:text="|목표 ${#numbers.formatDecimal(detail.challenge.targetValue, 1, 0)}% 절감 중 실제 ${detail.challenge.achievedValueText}|"></span>
+                    <span th:text="|달성률 ${detail.achievementRate != null ? detail.achievementRate : 0}%|"></span>
+                </div>
+                <div class="gv-bar">
+                    <div th:style="|width:${detail.achievementRate != null ? detail.achievementRate : 0}%|"></div>
+                </div>
+                <div class="cd-label" style="margin-top: 14px;"
+                     th:text="${ok} ? |받은 포인트 ${detail.challenge.earnedPointText}| : |받은 포인트 0P (성공하면 ${#numbers.formatInteger(detail.challenge.rewardPoint, 1, 'COMMA')}P)|"></div>
+            </div>
 
             <div class="gv-panel">
                 <table class="gv-table detail">
@@ -64,22 +131,7 @@
                         <th>절감량</th>
                         <td th:text="${detail.challenge.achievedAmountText}"></td>
                     </tr>
-                    <tr th:if="${detail.baseline != null}">
-                        <th>목표 달성률</th>
-                        <td>
-                            <div class="gv-bar">
-                                <div th:style="|width:${detail.achievementRate != null ? detail.achievementRate : 0}%|"></div>
-                            </div>
-                            <div style="margin-top: 6px; font-weight: bold;"
-                                 th:text="${detail.achievementRate != null ? detail.achievementRate + '%' : '0% (결과 대기 중)'}"></div>
-                        </td>
-                    </tr>
                 </table>
-            </div>
-
-            <div class="gv-notice" style="margin-top: 16px;" th:if="${detail.challenge.status == 'PROGRESS' and detail.baseline != null}">
-                이번 달 사용량이 목표 사용량 이하가 되면 성공입니다.<br>
-                고지서를 등록하고 챌린지 화면을 열면 결과와 달성률이 나옵니다.
             </div>
 
             <p style="margin-top: 18px;"><a th:href="@{/challenge/my}" class="gv-btn line">나의 챌린지로 돌아가기</a></p>
