@@ -23,12 +23,14 @@
 	.board-table { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
 	.board-table th, .board-table td { padding: 12px 10px; border-bottom: 1px solid; text-align: center; }
 	.board-table th { border-top: 1px solid; }
-	.board-table td.title { padding: 0 10px; text-align: left; }
-	.board-table td.title .title-wrap { display: flex; align-items: center; gap: 6px; padding: 12px 0; min-width: 0; }
-	.board-table td.title a.title-link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; min-width: 0; }
+	.board-table td.title { padding: 0; text-align: left; cursor: pointer; }
+	.board-table td.title a.title-link { display: flex; align-items: center; gap: 6px; padding: 12px 10px; width: 100%; height: 100%; box-sizing: border-box; text-decoration: none; min-width: 0; }
+	.board-table td.title a.title-link .title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 	.board-table td.title .reply-count { flex-shrink: 0; font-size: 12px; font-weight: 600; color: #059669; }
 	.board-table td.writer-cell { white-space: nowrap; }
 	.board-table tr.notice-row { background-color: #fff8e6; font-weight: bold; }
+	.board-table td.title a.title-link.admin-post-title,
+	.board-table td.title a.title-link.admin-post-title:visited { color: #be123c; font-weight: 700; }
 	.board-empty { padding: 40px 0; }
 	.board-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 	.btn-write { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
@@ -166,13 +168,13 @@
 						<span th:case="*" th:text="${best.categoryNo}">기타</span>
 					</td>
 					<td class="title">
-						<div class="title-wrap">
-							<a class="title-link"
-							   th:href="@{/board/detail(boardNo=${best.boardNo})}"
-							   th:text="${best.boardTitle}"
-							   th:title="${best.boardTitle}">제목</a>
+						<a class="title-link"
+						   th:classappend="${best.writerTier == 'ADMIN'} ? 'admin-post-title'"
+						   th:href="@{/board/detail(boardNo=${best.boardNo})}"
+						   th:title="${best.boardTitle}">
+							<span class="title-text" th:text="${best.boardTitle}">제목</span>
 							<span class="reply-count" th:if="${best.replyCount > 0}" th:text="|[${best.replyCount}]|">[0]</span>
-						</div>
+						</a>
 					</td>
 					<td class="writer-cell">
 						<button type="button" class="writer-profile-btn" th:data-member-no="${best.memberNo}" th:data-nickname="${best.writerNickname}" onclick="openWriterModal(this)" th:text="${best.writerNickname}">작성자</button>
@@ -267,15 +269,16 @@
 					<span th:case="*" th:text="${b.categoryNo}">기타</span>
 				</td>
 				<td class="title">
-					<div class="title-wrap">
-						<a class="title-link"
-						   th:href="@{/board/detail(boardNo=${b.boardNo}, page=${currentPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}"
-						   th:title="${b.isNotice == 'Y' ? '[공지] ' + b.boardTitle : b.boardTitle}">
+					<a class="title-link"
+					   th:classappend="${b.writerTier == 'ADMIN'} ? 'admin-post-title'"
+					   th:href="@{/board/detail(boardNo=${b.boardNo}, page=${currentPage}, categoryNo=${categoryNo}, condition=${condition}, keyword=${keyword}, writerNo=${writerNo}, sort=${sort})}"
+					   th:title="${b.isNotice == 'Y' ? '[공지] ' + b.boardTitle : b.boardTitle}">
+						<span class="title-text">
 							<span th:if="${b.isNotice == 'Y'}">[공지]</span>
 							<span th:text="${b.boardTitle}">제목</span>
-						</a>
+						</span>
 						<span class="reply-count" th:if="${b.replyCount > 0}" th:text="|[${b.replyCount}]|">[0]</span>
-					</div>
+					</a>
 				</td>
 				<td class="writer-cell">
 					<button type="button" class="writer-profile-btn" th:data-member-no="${b.memberNo}" th:data-nickname="${b.writerNickname}" onclick="openWriterModal(this)" th:text="${b.writerNickname}">작성자</button>
@@ -536,3 +539,5 @@
 	</script>
 </body>
 </html>
+
+
