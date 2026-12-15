@@ -372,6 +372,9 @@
             pwd.addEventListener("input", () => {
                 errorMsg.textContent = '';
             });
+            pwd.addEventListener("keydown",(e) =>{
+				const isCapsLock = e.getModifierState('CapsLock')
+            });
         });
     </script>
 </body>
