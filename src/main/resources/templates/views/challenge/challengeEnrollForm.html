@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>챌린지 목록</title>
     <link rel="stylesheet" th:href="@{/css/green.css}">
+    <style>
+        body.gv .gv-card.cl-mine { border: 2px solid #2a8a52; background: #f1faf5; }
+        body.gv .gv-card.cl-locked h5, body.gv .gv-card.cl-locked .meta, body.gv .gv-card.cl-locked .stat, body.gv .gv-card.cl-locked .ctop { opacity: .45; }
+        body.gv .gv-btn.cl-done, body.gv .gv-btn.cl-no { cursor: default; box-shadow: none; transform: none; filter: none; }
+        body.gv .gv-btn.cl-done { background: #fff; color: #1f6b43; border: 1.5px solid #2a8a52; }
+        body.gv .gv-btn.cl-no { background: #eef1ef; color: #6b776f; font-size: 12.5px; white-space: normal; }
+    </style>
 </head>
 <body class="gv">
     <header th:replace="~{fragments/green :: header('challenge')}"></header>
@@ -45,7 +52,10 @@
                 <p class="gv-desc"><strong th:text="${month}"></strong> 달에 모든 회원이 참여한 현황입니다.</p>
 
                 <div class="gv-cards">
-                    <div class="gv-card" th:each="preset : ${presetList}" th:attr="data-energy=${preset.energyTypeNo}">
+                    <div class="gv-card" th:each="preset : ${presetList}" th:attr="data-energy=${preset.energyTypeNo}"
+                         th:with="mine=${joined.get(preset.energyTypeNo)},
+                                  same=${mine != null and mine.targetValue.compareTo(preset.targetValue) == 0}"
+                         th:classappend="${same} ? 'cl-mine' : (${mine != null} ? 'cl-locked' : '')">
                         <div class="ctop">
                             <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 1}"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffc400"/></svg>
                             <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 2}"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#2fa0f5"/></svg>
@@ -59,8 +69,12 @@
                             성공 인원 <span th:text="|${preset.participation.successCount}명|"></span> ·
                             성공률 <span th:text="${preset.participation.successRateText}"></span>
                         </div>
-                        <button type="submit" class="gv-btn" name="preset"
+                        <button type="submit" class="gv-btn" name="preset" th:if="${mine == null}"
                                 th:value="|${preset.energyTypeNo}_${preset.targetValue}|">참여</button>
+                        <button type="button" class="gv-btn cl-done" disabled th:if="${same}"
+                                th:text="${mine.status == 'SUCCESS'} ? '성공한 챌린지' : (${mine.status == 'FAIL'} ? '실패한 챌린지' : '✓ 참여 중')">✓ 참여 중</button>
+                        <button type="button" class="gv-btn cl-no" disabled th:if="${mine != null and !same}"
+                                th:text="|참여 불가 · ${mine.challengeName} 참여함|">참여 불가</button>
                     </div>
                 </div>
             </form>

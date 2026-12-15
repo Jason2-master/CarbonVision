@@ -95,7 +95,7 @@ public class PersonalChallengeController {
             }
         }
 
-        return showEnrollForm(model, selectedMonth, null);
+        return showEnrollForm(model, loginUser.getMemberNo(), selectedMonth, null);
     }
 
     // 개인 챌린지 등록
@@ -115,7 +115,7 @@ public class PersonalChallengeController {
         PersonalChallenge challenge = personalChallengeService.createChallenge(preset, month);
 
         if (challenge == null) {
-            return showEnrollForm(model, month, "도전할 달과 챌린지를 다시 선택해 주세요.");
+            return showEnrollForm(model, loginUser.getMemberNo(), month, "도전할 달과 챌린지를 다시 선택해 주세요.");
         }
 
         challenge.setMemberNo(loginUser.getMemberNo());
@@ -123,7 +123,7 @@ public class PersonalChallengeController {
         String errorMessage = personalChallengeService.checkChallenge(challenge);
 
         if (errorMessage != null) {
-            return showEnrollForm(model, month, errorMessage);
+            return showEnrollForm(model, loginUser.getMemberNo(), month, errorMessage);
         }
 
         personalChallengeService.insertPersonalChallenge(challenge);
@@ -220,7 +220,8 @@ public class PersonalChallengeController {
         return "redirect:/challenge/my";
     }
 
-    private String showEnrollForm(Model model, String month, String errorMessage) {
+    private String showEnrollForm(Model model, int memberNo, String month, String errorMessage) {
+        model.addAttribute("joined", personalChallengeService.selectJoinedChallenges(memberNo, month));
         model.addAttribute("presetList", personalChallengeService.selectPresetList(month));
         model.addAttribute("thisMonth", YearMonth.now().toString());
         model.addAttribute("month", month);
@@ -229,7 +230,7 @@ public class PersonalChallengeController {
     }
 
     private String showUpdateForm(Model model, PersonalChallenge challenge, String month, String errorMessage) {
-        showEnrollForm(model, month, errorMessage);
+        showEnrollForm(model, challenge.getMemberNo(), month, errorMessage);
         model.addAttribute("challenge", challenge);
         return "views/challenge/challengeUpdateForm";
     }
