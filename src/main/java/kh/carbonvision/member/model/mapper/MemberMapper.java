@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import kh.carbonvision.member.model.dto.EnergyUsageDto;
 import kh.carbonvision.member.model.dto.MonthlyPoint;
 import kh.carbonvision.member.model.dto.MyCommunityDto;
 import kh.carbonvision.member.model.vo.Member;
@@ -63,5 +64,10 @@ public interface MemberMapper {
 	        @Param("memberNo") int memberNo,
 	        @Param("startRow") int startRow,
 	        @Param("endRow") int endRow);
+	
+	List<EnergyUsageDto> selectEnergyUsageForComparison(
+	        @Param("memberNo") int memberNo,
+	        @Param("prevYear") String prevYear,
+	        @Param("currYear") String currYear);
 
 }

@@ -4126,7 +4126,77 @@ body.gv-mypage .wd-alt-card em {
         grid-template-columns: minmax(0, 1fr);
     }
 }
-
+body.gv-mypage .energy-header { 
+	display: flex; 
+	justify-content: space-between; 
+	align-items: flex-start; 
+	flex-wrap: wrap; 
+	gap: 10px 14px; 
+	margin-bottom: 12px; 
+}
+body.gv-mypage .energy-title-wrap { 
+	display: flex; 
+	flex-direction: column; 
+	gap: 4px; 
+	min-width: 0;
+}
+body.gv-mypage .energy-title-wrap h2 { 
+	margin: 0; 
+}
+body.gv-mypage .energy-sub-desc { 
+	margin: 0; 
+	font-size: 12.5px; 
+	color: #7a8880; 
+	line-height: 1.45;
+}
+body.gv-mypage .energy-sub-desc strong {
+	color: #1f6b43; 
+	font-weight: 700; 
+}
+body.gv-mypage .energy-toggle { 
+	display: flex; 
+	flex-wrap: wrap; 
+	gap: 6px; 
+}
+body.gv-mypage .energy-toggle-btn {
+	display: inline-flex; 
+	align-items: center; 
+	justify-content: center; 
+	height: 32px; 
+	padding: 0 13px; 
+	border: 1px solid #dcebe2; 
+	border-radius: 16px; 
+	background: #fff; 
+	color: #4a5950; 
+	font: 700 12.5px var(--gv-font); 
+	white-space: nowrap; 
+	cursor: pointer; 
+	transition: background .15s, color .15s, border-color .15s; 
+}
+body.gv-mypage .energy-toggle-btn:hover { 
+	background: #eef8f1; 
+	color: #1f6b43; 
+}
+body.gv-mypage .energy-toggle-btn.active { 
+	background: #1f6b43; 
+	border-color: #1f6b43; 
+	color: #fff; 
+}
+body.gv-mypage #energyChartWrap {
+	position: relative; 
+	height: 290px; 
+	padding: 0; 
+}
+body.gv-mypage .energy-empty { 
+	display: none; 
+	position: absolute; 
+	inset: 0; 
+	align-items: center; 
+	justify-content: center; 
+	background: rgba(255, 255, 255, .86); 
+	font-size: 14px; color: #8a978f; 
+}
+@media (max-width: 700px) { body.gv-mypage #energyChartWrap { height: 250px; } }
 body.gv-sub .floating-tabs {
     padding: 14px 16px;
     gap: 4px;

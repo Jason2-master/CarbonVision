@@ -11,6 +11,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -490,5 +491,22 @@ public class MemberRestController {
 	    Map<String, Object> data = mService.selectMyCommunity(loginUser.getMemberNo(), tab, page);
 	    data.put("success", true);
 	    return ResponseEntity.ok(data);
+	}
+	
+	@GetMapping("energy-comparison")
+	public ResponseEntity<?> getEnergyComparison(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .cacheControl(CacheControl.noStore())
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    Map<String, Object> data = mService.selectEnergyComparison(loginUser.getMemberNo());
+	    data.put("success", true);
+
+	    return ResponseEntity.ok()
+	            .cacheControl(CacheControl.noStore())
+	            .body(data);
 	}
 }
