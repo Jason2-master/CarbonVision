@@ -495,7 +495,7 @@ body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 
 				<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-users"/></svg></i>CarbonVision 커뮤니티</h3>
 				<p class="sub">회원들과 함께 친환경 이야기를 나눠보세요.</p>
 				<div class="community-post-list">
-					<a th:each="board : ${communityList}" th:href="@{/board/detail(boardNo=${board.boardNo})}" class="community-post">
+					<a th:each="board : ${communityList}" th:href="@{/board/detail(boardNo=${board.boardNo}, categoryNo=${board.categoryNo})}" class="community-post">
 						<div class="community-post-title" th:text="${board.boardTitle}">게시글 제목</div>
 						<div class="community-post-meta">
 							<span th:text="${board.writerNickname}">작성자</span>
