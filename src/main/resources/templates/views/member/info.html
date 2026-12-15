@@ -5,6 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>내 정보 조회</title>
     <link rel="stylesheet" th:href="@{/css/green.css}">
+    <style>
+    	.tooltip-wrap {
+	    position: relative;
+	    display: inline-block; /* 입력창 너비에 맞추려면 100% 또는 block으로 조절 */
+	  }
+	
+	  .tooltip-bubble {
+	    display: none; /* 기본은 숨김, .show 붙을 때만 노출 */
+	    position: absolute;
+	    top: calc(100% + 8px); /* 입력창 바로 아래 8px 띄움 */
+	    left: 0;
+	    z-index: 20;
+	    padding: 8px 12px;
+	    border-radius: 6px;
+	    background-color: #222;
+	    color: #fff;
+	    font-size: 12px;
+	    line-height: 1.4;
+	    white-space: nowrap;
+	    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	  }
+	
+	  /* 말풍선 위쪽 삼각형 꼬리 */
+	  .tooltip-bubble::before {
+	    content: "";
+	    position: absolute;
+	    top: -6px;
+	    left: 14px;
+	    border-width: 0 6px 6px 6px;
+	    border-style: solid;
+	    border-color: transparent transparent #222 transparent;
+	  }
+	
+	  .tooltip-bubble.show {
+	    display: block;
+	  }
+    </style>
 </head>
 <body class="gv gv-mypage">
     <header th:replace="~{fragments/green :: header('mypage')}"></header>
@@ -55,7 +92,10 @@
 	            
 	            <div class="field">
 	                <label for="memberPwd">새 비밀번호</label>
-	                <input type="password" placeholder="영문·숫자·특수문자 중 3가지 이상 조합 (6자 이상)" id="memberPwd" name="memberPwd" maxlength="30"  required>
+	                <div class="tooltip-wrap">
+		                <input type="password" placeholder="영문·숫자·특수문자 중 3가지 이상 조합 (6자 이상)" id="memberPwd" name="memberPwd" maxlength="30"  required>
+		                <div id="capsBubble" class="tooltip-bubble">Caps Lock이 켜져 있습니다.</div>
+	                </div>
 	                <span id="pwdMsg"></span>
 	            </div>
 	
@@ -116,6 +156,7 @@
     	
     	const changePwd = document.getElementById("changePwd");
     	const memberPwd = document.getElementById("memberPwd");
+    	const capsBubble = document.getElementById('capsBubble');
     	const pwdConfirm = document.getElementById("memberPwdConfirm");
     	const emailId = document.getElementById("emailId");
     	const emailDomain = document.getElementById("emailDomain");
@@ -168,6 +209,12 @@
 	    		});
     			
     		memberPwd.addEventListener('input',validatePwd);
+    		memberPwd.addEventListener('keydown',isCapsLock);
+    		memberPwd.addEventListener('keyup',isCapsLock);
+    		memberPwd.addEventListener('focus',isCapsLock);
+    		memberPwd.addEventListener('blur',()=>{
+    			capsBubble.classList.remove('show');
+    		});
     		pwdConfirm.addEventListener('input',validatePwdConfirm);
     			
     		if(emailDomain.value === 'direct'){
@@ -465,6 +512,12 @@
    		    if (verifyBtn) verifyBtn.disabled = false;
    		    if (verifyMsg) verifyMsg.innerText = '';
    		}
+   		
+   	 	const isCapsLock = (e)=>{
+	     	if(typeof e.getModifierState !== 'function') return;
+				const isCapsOn = e.getModifierState('CapsLock');
+				capsBubble.classList.toggle('show',isCapsOn);
+	     }
 		
     	
     </script>
