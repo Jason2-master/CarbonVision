@@ -1,15 +1,19 @@
 package kh.carbonvision.member.model.Service;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import kh.carbonvision.member.model.dto.EnergyUsageDto;
 import kh.carbonvision.member.model.dto.MonthlyPoint;
 import kh.carbonvision.member.model.dto.MyCommunityDto;
 import kh.carbonvision.member.model.dto.PageInfo;
@@ -226,6 +230,111 @@ public class MemberService {
 	    result.put("boardCount", boardCount);
 	    result.put("replyCount", replyCount);
 	    result.put("likeCount", likeCount);
+	    return result;
+	}
+	
+	public Map<String, Object> selectEnergyComparison(int memberNo) {
+	    LocalDate now = LocalDate.now();
+	    int currYear = now.getYear();
+	    int prevYear = currYear - 1;
+	    int currMonth = now.getMonthValue();
+
+	    String prevYearStr = String.valueOf(prevYear);
+	    String currYearStr = String.valueOf(currYear);
+
+	    List<EnergyUsageDto> rows = mapper.selectEnergyUsageForComparison(memberNo, prevYearStr, currYearStr);
+
+	    // key: "energyTypeNo_YYYY-MM" -> usageAmount
+	    Map<String, Double> usageMap = new HashMap<>();
+	    if (rows != null) {
+	        for (EnergyUsageDto row : rows) {
+	            if (row.getUsageYm() != null && row.getUsageAmount() != null) {
+	                usageMap.put(row.getEnergyTypeNo() + "_" + row.getUsageYm(), row.getUsageAmount());
+	            }
+	        }
+	    }
+
+	    int[] energyTypes = {1, 2, 3};
+	    String[] energyNames = {"전기", "수도", "가스"};
+	    String[] units = {"kWh", "m³", "m³"};
+
+	    String prevCurrYm = String.format("%04d-%02d", prevYear, currMonth);
+	    String thisCurrYm = String.format("%04d-%02d", currYear, currMonth);
+
+	    // 1. 이번 달 비교 (전년 동월 = 100% 기준 정규화)
+	    ArrayList<Map<String, Object>> currentMonthList = new ArrayList<>();
+	    for (int i = 0; i < energyTypes.length; i++) {
+	        int etNo = energyTypes[i];
+	        Double prevUsage = usageMap.get(etNo + "_" + prevCurrYm);
+	        Double currUsage = usageMap.get(etNo + "_" + thisCurrYm);
+
+	        Double prevRate = null;
+	        Double currRate = null;
+	        Double diffAmount = null;
+	        Double diffPercent = null;
+
+	        if (prevUsage != null && prevUsage > 0) {
+	            prevRate = 100.0;
+	            if (currUsage != null) {
+	                currRate = Math.round((currUsage / prevUsage) * 1000.0) / 10.0;
+	                diffAmount = Math.round((currUsage - prevUsage) * 10.0) / 10.0;
+	                diffPercent = Math.round(((currUsage - prevUsage) / prevUsage) * 1000.0) / 10.0;
+	            }
+	        } else if (currUsage != null) {
+	            // 전년 기준 데이터가 없고 금년만 있는 경우
+	            currRate = 100.0;
+	        }
+
+	        Map<String, Object> item = new LinkedHashMap<>();
+	        item.put("energyTypeNo", etNo);
+	        item.put("energyName", energyNames[i]);
+	        item.put("unit", units[i]);
+	        item.put("prevUsage", prevUsage);
+	        item.put("currUsage", currUsage);
+	        item.put("prevRate", prevRate);
+	        item.put("currRate", currRate);
+	        item.put("diffAmount", diffAmount);
+	        item.put("diffPercent", diffPercent);
+	        currentMonthList.add(item);
+	    }
+
+	    // 2. 연간 에너지별 1~12월 비교 (전기/수도/가스)
+	    List<String> monthLabels = new ArrayList<>();
+	    for (int m = 1; m <= 12; m++) {
+	        monthLabels.add(m + "월");
+	    }
+
+	    Map<String, Object> yearlyMap = new LinkedHashMap<>();
+	    for (int i = 0; i < energyTypes.length; i++) {
+	        int etNo = energyTypes[i];
+	        Double[] prevUsages = new Double[12];
+	        Double[] currUsages = new Double[12];
+
+	        for (int m = 1; m <= 12; m++) {
+	            String pYm = String.format("%04d-%02d", prevYear, m);
+	            String cYm = String.format("%04d-%02d", currYear, m);
+
+	            prevUsages[m - 1] = usageMap.get(etNo + "_" + pYm);
+	            // 미래 월은 강제로 null 처리 (전년 막대만 표시)
+	            currUsages[m - 1] = (m <= currMonth) ? usageMap.get(etNo + "_" + cYm) : null;
+	        }
+
+	        Map<String, Object> etData = new LinkedHashMap<>();
+	        etData.put("energyTypeNo", etNo);
+	        etData.put("energyName", energyNames[i]);
+	        etData.put("unit", units[i]);
+	        etData.put("labels", monthLabels);
+	        etData.put("prevUsages", Arrays.asList(prevUsages));
+	        etData.put("currUsages", Arrays.asList(currUsages));
+	        yearlyMap.put(String.valueOf(etNo), etData);
+	    }
+
+	    Map<String, Object> result = new HashMap<>();
+	    result.put("currYear", currYear);
+	    result.put("prevYear", prevYear);
+	    result.put("currMonth", currMonth);
+	    result.put("currentMonth", currentMonthList);
+	    result.put("yearly", yearlyMap);
 	    return result;
 	}
 }
