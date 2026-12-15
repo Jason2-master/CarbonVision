@@ -11,6 +11,10 @@
 	.board-table th { border-top: 1px solid; }
 	.board-table td.title { padding: 0; text-align: left; }
 	.board-table td.title a { display: block; padding: 12px 10px; text-decoration: none; }
+	body.gv-scrap .board-table td.title a.admin-post-title,
+	body.gv-scrap .board-table td.title a.admin-post-title:visited,
+	.board-table td.title a.admin-post-title,
+	.board-table td.title a.admin-post-title:visited { color: #be123c; font-weight: 700; }
 	.board-table td.writer-cell { white-space: nowrap; }
 	.board-empty { padding: 40px 0; }
 	.board-pagination { display: flex; justify-content: center; gap: 6px; margin-top: 20px; }
@@ -82,7 +86,8 @@
 					<span th:case="*" th:text="${b.categoryNo}">기타</span>
 				</td>
 				<td class="title">
-					<a th:href="@{/board/detail(boardNo=${b.boardNo})}">
+					<a th:href="@{/board/detail(boardNo=${b.boardNo})}"
+					   th:classappend="${b.writerTier == 'ADMIN'} ? 'admin-post-title'">
 						<span th:if="${b.isNotice == 'Y'}">[공지]</span>
 						<span th:text="${b.boardTitle}">제목</span>
 					</a>

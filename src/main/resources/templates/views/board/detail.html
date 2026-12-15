@@ -61,6 +61,7 @@
 	.tier-SPROUT { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 	.tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 	.tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+	.detail-header h1.admin-post-title { color: #be123c; }
 	.tier-badge-btn { cursor: pointer; font-family: inherit; }
 	.tier-badge-btn:hover { opacity: 0.85; }
 	.writer-profile-btn { padding: 0; border: none; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
@@ -96,7 +97,7 @@
 	</div>
 	<article class="post-card">
 	<div class="detail-header">
-		<h1>
+		<h1 th:classappend="${board.writerTier == 'ADMIN'} ? 'admin-post-title'">
 			<span th:if="${board.isNotice == 'Y'}">[공지]</span>
 			<span id="postTitle" th:text="${board.boardTitle}">제목</span>
 		</h1>
