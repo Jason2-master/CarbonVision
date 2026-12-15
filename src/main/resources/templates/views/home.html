@@ -50,6 +50,10 @@ html, body.gv { overflow-x: clip; }
 .pd .step { width: 100%; height: var(--h); border-radius: 10px 10px 0 0; background: var(--soft); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; color: #555; font-size: 11px; font-weight: 600; }
 .pd .step b { font-size: 17px; line-height: 1; margin-right: 1px; }
 .podium-empty { align-self: center; color: #777; font-size: 12px; }
+.pd .rk-tie { min-height: 14px; line-height: 14px; font-size: 10.5px; font-weight: 800; color: #1b7a45; white-space: nowrap; }
+.pd > .nm, .pd .rk-roll .nm { height: 20px; line-height: 20px; }
+.pd .rk-roll { width: 100%; height: 20px; overflow: hidden; }
+.pd:hover .rk-strip { animation-play-state: paused !important; }
 
 .eco-slider { display: flex; align-items: center; gap: 8px; flex: 1; }
 .eco-slides { flex: 1; min-width: 0; overflow: hidden; align-self: stretch; display: flex; }
@@ -383,14 +387,33 @@ body.gv .eco-slide .eco-join-btn { grid-area: btn; display: block; padding: 8px 
 					<a th:href="@{/ranking/list}" class="more">전체 보기 &gt;</a>
 				</div>
 				<p class="sub">지금 바로 참여하고, 더 많은 포인트를 받아보세요!</p>
-				<div class="podium">
-					<div class="pd" th:each="item, stat : ${rankingList}" th:classappend="'r' + ${item.ranking} + ' s' + ${stat.count}">
-						<i class="crown" aria-hidden="true"></i>
-						<div class="nm" th:text="${item.nickname}" th:title="${item.nickname}"></div>
-						<div class="pt" th:text="${#numbers.formatInteger(item.totalPoint, 0, 'COMMA')} + 'P'"></div>
-						<div class="step"><b th:text="${item.ranking}"></b>위</div>
-					</div>
-					<div th:if="${#lists.isEmpty(rankingList)}" class="podium-empty">아직 등록된 랭킹이 없습니다.</div>
+				<div class="podium" th:with="all=${@rankingService.selectRankingList('ALL')}">
+					<th:block th:each="n : ${#numbers.sequence(1, 3)}">
+						<th:block th:with="group=${all.?[ranking == __${n}__]}">
+							<div class="pd" th:if="${!group.isEmpty()}" th:classappend="'r' + ${n} + ' s' + ${n}">
+								<i class="crown" aria-hidden="true"></i>
+								<div class="rk-tie" th:text="${group.size() > 1} ? |공동 ${group.size()}명| : ''"></div>
+								<div class="nm" th:if="${group.size() == 1}" th:text="${group[0].nickname}" th:title="${group[0].nickname}"></div>
+								<div class="rk-roll" th:if="${group.size() > 1}" th:title="${#strings.listJoin(group.![nickname], ', ')}">
+									<div class="rk-strip" th:style="|animation: home-roll-${n} ${group.size() * 2}s ease-in-out infinite;|">
+										<div class="nm" th:each="m : ${group}" th:text="${m.nickname}"></div>
+										<div class="nm" th:text="${group[0].nickname}" aria-hidden="true"></div>
+									</div>
+								</div>
+								<style th:if="${group.size() > 1}" th:inline="css">
+									@keyframes home-roll-[[${n}]] {
+									[# th:each="i : ${#numbers.sequence(0, group.size() - 1)}"]
+										[[${i * 100.0 / group.size()}]]%, [[${(i + 0.75) * 100.0 / group.size()}]]% { transform: translateY(-[[${i * 20}]]px); }
+									[/]
+										100% { transform: translateY(-[[${group.size() * 20}]]px); }
+									}
+								</style>
+								<div class="pt" th:text="${#numbers.formatInteger(group[0].totalPoint, 0, 'COMMA')} + 'P'"></div>
+								<div class="step"><b th:text="${n}"></b>위</div>
+							</div>
+						</th:block>
+					</th:block>
+					<div th:if="${#lists.isEmpty(all)}" class="podium-empty">아직 등록된 랭킹이 없습니다.</div>
 				</div>
 			</div>
 			<div class="card">
