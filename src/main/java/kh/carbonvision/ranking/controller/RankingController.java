@@ -29,11 +29,8 @@ public class RankingController {
 
         int thisYear = Year.now().getValue();
 
-        if (period.equals("YEAR")) {
+        if (!period.equals("MONTH")) {
             period = "SEASON";
-        }
-        if (!period.equals("MONTH") && !period.equals("SEASON")) {
-            period = "ALL";
         }
 
         if (season == null || season < FIRST_SEASON || season > thisYear) {
@@ -45,7 +42,7 @@ public class RankingController {
                 : rankingService.selectRankingList(period);
 
         ArrayList<Integer> seasons = new ArrayList<>();
-        for (int y = FIRST_SEASON; y <= thisYear; y++) {
+        for (int y = thisYear; y >= FIRST_SEASON; y--) {
             seasons.add(y);
         }
 

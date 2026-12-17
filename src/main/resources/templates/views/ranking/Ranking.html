@@ -13,10 +13,10 @@
   <div class="gv-wrap gv-layout">
     <div class="rk-left">
       <aside th:replace="~{fragments/green :: side('ranking', ${period})}"></aside>
-      <details class="rk-season" th:open="${period == 'SEASON'}">
+      <details class="rk-season" th:if="${period == 'SEASON'}" open>
         <summary th:text="${period == 'SEASON'} ? |${season} 시즌| : '시즌 선택'">2026 시즌</summary>
         <div class="rk-list">
-          <a th:each="s : ${seasons}" th:href="${period == 'SEASON' and season == s} ? @{/ranking/list(period='ALL')} : @{/ranking/list(period='SEASON', season=${s})}" th:classappend="${period == 'SEASON' and season == s} ? 'on'" th:text="|${s} 시즌|">2026 시즌</a>
+          <a th:each="s : ${seasons}" th:href="@{/ranking/list(period='SEASON', season=${s})}" th:classappend="${period == 'SEASON' and season == s} ? 'on'" th:text="|${s} 시즌|">2026 시즌</a>
         </div>
       </details>
     </div>
@@ -28,7 +28,6 @@
           <p class="gv-desc" style="margin: 0;" th:text="${period == 'MONTH' ? '이번 달에 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : (period == 'SEASON' ? season + '년 1월 1일부터 12월 31일까지 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : '회원별 누적 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.')}">설명</p>
         </div>
         <div class="gv-pills">
-          <a th:href="@{/ranking/list(period='ALL')}" th:classappend="${period == 'ALL'} ? 'active'">전체</a>
           <a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${period == 'MONTH'} ? 'active'">이번 달</a>
         </div>
       </div>
