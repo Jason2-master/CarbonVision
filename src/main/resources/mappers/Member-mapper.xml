@@ -272,4 +272,40 @@
 	    WHERE RN = 1
 	    ORDER BY ENERGY_TYPE_NO ASC, USAGE_YM ASC
 	</select>
+	
+	<select id="selectSeasonRecordList" parameterType="_int"
+        resultType="kh.carbonvision.member.model.dto.SeasonRecordDto">
+    SELECT
+        SEASON_YEAR,
+        TOTAL_POINT,
+        RANKING,
+        SAME_RANK_COUNT,
+        ORDER_NO,
+        TOTAL_MEMBERS
+    FROM (
+        SELECT
+            SEASON_YEAR,
+            MEMBER_NO,
+            TOTAL_POINT,
+            DENSE_RANK() OVER (PARTITION BY SEASON_YEAR ORDER BY TOTAL_POINT DESC) AS RANKING,
+            COUNT(*) OVER (PARTITION BY SEASON_YEAR, TOTAL_POINT) AS SAME_RANK_COUNT,
+            ROW_NUMBER() OVER (PARTITION BY SEASON_YEAR ORDER BY TOTAL_POINT DESC, MEMBER_NO ASC) AS ORDER_NO,
+            COUNT(*) OVER (PARTITION BY SEASON_YEAR) AS TOTAL_MEMBERS
+        FROM (
+            SELECT
+                TO_NUMBER(TO_CHAR(P.POINT_DATE, 'YYYY')) AS SEASON_YEAR,
+                P.MEMBER_NO,
+                NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) AS TOTAL_POINT
+            FROM POINT_HISTORY P
+            JOIN MEMBER M ON P.MEMBER_NO = M.MEMBER_NO
+            WHERE P.POINT_DATE IS NOT NULL
+              AND M.MEMBER_STATUS = 'Y'
+              AND M.MEMBER_ROLE = 'USER'
+            GROUP BY TO_NUMBER(TO_CHAR(P.POINT_DATE, 'YYYY')), P.MEMBER_NO
+            HAVING NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) &gt; 0
+        )
+    )
+    WHERE MEMBER_NO = #{memberNo}
+    ORDER BY SEASON_YEAR DESC
+</select>
 </mapper>

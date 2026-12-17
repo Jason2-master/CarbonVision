@@ -509,4 +509,17 @@ public class MemberRestController {
 	            .cacheControl(CacheControl.noStore())
 	            .body(data);
 	}
+	
+	@GetMapping("season")
+	public ResponseEntity<?> getSeasonRecords(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+	                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+	    }
+
+	    Map<String, Object> data = mService.selectSeasonRecords(loginUser.getMemberNo());
+	    data.put("success", true);
+	    return ResponseEntity.ok(data);
+	}
 }

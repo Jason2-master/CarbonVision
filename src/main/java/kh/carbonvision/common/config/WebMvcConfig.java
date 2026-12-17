@@ -14,7 +14,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(new CheckLoginInterceptor())
-				.addPathPatterns("/member/myPage","/member/withdraw","/member/info","/member/point","/member/community");
+				.addPathPatterns("/member/myPage","/member/withdraw","/member/info","/member/point","/member/community","/member/season");
 		registry.addInterceptor(new CheckAdminInterceptor())
         .addPathPatterns("/admin/**");
 	}
