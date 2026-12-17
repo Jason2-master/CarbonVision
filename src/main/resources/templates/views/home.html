@@ -64,7 +64,102 @@
 			</div>
 		</div>
 
-		<div class="grid3 main-grid">
+		
+<script src="/js/donation-demo.js"></script>
+<style>
+  .dn2 { color: #1a1a1a; font-size: 13px; }
+  .dn2 .ht { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #ff9aa9, #ff6f86); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .dn2 .ht svg { width: 12px; height: 12px; fill: #fff; }
+  .dn2 .rl { display: inline-block; height: 22px; overflow: hidden; vertical-align: middle; min-width: 8.2em; }
+  .dn2 .rl .ln { display: block; height: 22px; line-height: 22px; font-weight: 800; white-space: nowrap; }
+  .dn2 .rl .ln b { color: #1f6b43; margin-right: 5px; font-size: 12px; }
+  .dn2 a { color: inherit; text-decoration: none; }
+  .dn2:hover .dn-strip { animation-play-state: paused !important; }
+  .dn2 em { font-style: normal; font-weight: 800; color: #e4566e; }
+  .dn2 .tg { font-style: normal; font-size: 10.5px; background: #fff7e0; border: 1px solid #f0dca0; border-radius: 20px; padding: 0 7px; margin-left: 4px; }
+  /* A: slim bar */
+  .dn2-a { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e3ece6; border-radius: 30px; padding: 7px 16px; margin: 0 0 14px; }
+  .dn2-a .lb { font-weight: 800; white-space: nowrap; }
+  .dn2-a .rl { flex: 1; min-width: 0; border-left: 1px solid #e3ece6; padding-left: 12px; }
+  .dn2-a .rl .ln { overflow: hidden; }
+  .dn2-a .rl .ln.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 8px; }
+  .dn2-a .rl .ln.cols > span { max-width: 100%; }
+  .dn2-a .rl .ln.cols { padding: 0 10%; }
+  .dn2-a .c1 { color: #1f6b43; font-weight: 800; font-size: 12px; background: #e4f5ea; border-radius: 20px; padding: 0 10px; line-height: 20px; }
+  .dn2-a .c1, .dn2-a .c2, .dn2-a .c4 { flex: none; }
+  .dn2-a .c2 { font-weight: 800; white-space: nowrap; font-size: 15px; }
+  .dn2-a .c3 { font-weight: 700; color: #4a5a50; font-size: 12px; background: #f1f4f2; border-radius: 20px; padding: 0 10px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .dn2-a .c4 { font-weight: 800; color: #e4566e; font-size: 14px; white-space: nowrap; }
+  @media (max-width: 560px) { .dn2-a .c3 { display: none; } .dn2-a .rl .ln.cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .dn2-a .go { font-weight: 700; color: #1f6b43; white-space: nowrap; }
+  /* B: inside ranking card */
+  .dn2-b { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #e1f5e9, #ffeeea); border: 1.5px solid #b9dcc6; border-radius: 14px; padding: 9px 12px; margin-top: 12px; }
+  .dn2-b .ht { width: 32px; height: 32px; }
+  .dn2-b .ht svg { width: 17px; height: 17px; }
+  .dn2-b .bx { flex: 1; min-width: 0; }
+  .dn2-b .lb { display: block; font-weight: 700; font-size: 11px; color: #4a5a50; line-height: 15px; }
+  .dn2-b .lb em { margin-left: 4px; }
+  .dn2-b .rl { display: block; min-width: 0; }
+  .dn2-b .rl .ln { font-size: 15px; }
+  .dn2-b .go { color: #fff; background: #1f6b43; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }  /* C: top strip */
+  .dn2-c { background: linear-gradient(90deg, #e6f6ec, #fff3ef); border-radius: 12px; padding: 5px 12px; margin: 0 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .dn2-c .go { color: #1f6b43; font-weight: 800; white-space: nowrap; }
+  .dn2-c .rl { min-width: 9em; }
+  @media (max-width: 520px) { .dn2-a .lb span { display: none; } .dn2-a em { display: none; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  DN.injectStyle();
+  var HEART = '<span class="ht"><svg viewBox="0 0 24 24"><path d="M12 20.500l-1.300-1.200C5.800 14.900 3 12.300 3 9.200 3 6.700 5 4.800 7.400 4.800c1.400 0 2.800.700 3.600 1.800l1 1.300 1-1.300c.8-1.100 2.200-1.800 3.600-1.800C19 4.800 21 6.700 21 9.200c0 3.100-2.800 5.700-7.700 10.100z"/></svg></span>';
+  function roll(withAmt) {
+    var s = DN.load(), g = DN.groups(s), items = [], idx = {};
+    [1, 2, 3].forEach(function (r) {
+      var members = DN.WIN.filter(function (w) { return w.rank === r; });
+      g[r].forEach(function (n, i) {
+        var w = members[i], ar = w ? DN.areaOf(DN.areaFor(s, w)) : DN.areaOf(DN.DEFAULT_AREA);
+        if (withAmt) {
+          items.push('<span class="c1">' + (DN.tie(r) ? '공동 ' : '') + r + '위</span><span class="c2">' + n + '</span><span class="c3">' + ar.icon + ' ' + ar.name.replace(' 피해지역', '') + '</span><span class="c4">' + (DN.tie(r) ? '각 ' : '') + DN.num(DN.AMT[r]) + '원</span>');
+        } else {
+          items.push('<b>' + (DN.tie(r) ? '공동 ' : '') + r + '위</b>' + n);
+        }
+      });
+    });
+    var k = items.length;
+    var cls = withAmt ? 'ln cols' : 'ln';
+    var lines = items.concat(items[0]).map(function (x) { return '<span class="' + cls + '">' + x + '</span>'; }).join('');
+    return '<span class="rl"><span class="dn-strip" style="display:block;animation: dn-roll-' + k + ' ' + (k * 2) + 's ease-in-out infinite;">' + lines + '</span></span>';
+  }    function build(v) {
+    var s = DN.load(), url = '/donation-page-test.html', amt = DN.num(DN.total()) + '원';
+    var e = document.createElement('div');
+    e.className = 'dn2 dn2-' + v;
+    if (v === 'a') {
+      e.innerHTML = HEART + '<span class="lb">12월 나눔 주인공<i class="tg">예시</i></span>' + roll(true) + '<a class="go" href="' + url + '">보기 →</a>';
+    } else if (v === 'b') {
+      e.innerHTML = HEART + '<div class="bx"><span class="lb">12월 나눔 주인공 · <em>' + amt + '</em></span>' + roll() + '</div><a class="go" href="' + url + '">→</a>';
+    } else {
+      e.innerHTML = HEART + '<span>12월 나눔 주인공</span>' + roll() + '<span><em>' + amt + '</em> 기부<i class="tg">예시</i></span><a class="go" href="' + url + '">자세히 보기 →</a>';
+    }
+    return e;
+  }
+  var cur = null;
+  function show(v) {
+    if (cur) { cur.remove(); }
+    cur = build(v);
+    if (v === 'a') {
+      var grid = document.querySelector('.main-grid');
+      grid.parentElement.insertBefore(cur, grid);
+    } else if (v === 'b') {
+      document.querySelector('.podium').parentElement.appendChild(cur);
+    } else {
+      var hero = document.querySelector('.hero');
+      hero.parentElement.insertBefore(cur, hero);
+    }
+    document.querySelectorAll('.dn2-sw button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  }
+  show('a');
+});
+</script>
+<div class="grid3 main-grid">
 			<div class="card weather-card">
 				<h3><i class="hi"><svg class="li" aria-hidden="true"><use href="#i-sun"/></svg></i>오늘의 날씨</h3>
 				<p id="weatherLocation" style="color: #777; font-size: 12px; margin-top: 5px;">위치 확인 중...</p>
