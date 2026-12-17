@@ -1,29 +1,32 @@
 (function () {
-  var KEY = 'dnDemo4';
+  var KEY = 'dnDemo5';
   var AREAS = [
     { id: 'fire', icon: '🔥', name: '산불 피해지역', sub: '예시 · 경북' },
     { id: 'rain', icon: '🌧️', name: '집중호우 피해지역', sub: '예시 · 충남' },
     { id: 'typhoon', icon: '🌀', name: '태풍 피해지역', sub: '예시 · 제주' }
   ];
   var DEFAULT_AREA = 'fire';
-  var WIN = [
-    { rank: 1, nick: '초록나무', me: true },
-    { rank: 2, nick: '지구지킴이', consent: true, area: 'rain' },
-    { rank: 2, nick: '바람개비', consent: false, area: 'fire' },
-    { rank: 3, nick: '절전왕', consent: true, area: 'typhoon' },
-    { rank: 3, nick: '에코맘', consent: true, area: 'rain' },
-    { rank: 3, nick: '햇살가득', consent: false, area: null }
-  ];  var AMT = { 1: 50000, 2: 30000, 3: 20000 };
+  var SEED = window.DN_SEED || (function () { var el = document.getElementById('dnSeed'); try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } })() || { season: new Date().getFullYear() - 1, myNo: 0, myRank: 0, winners: [] };
+  var SEASON = SEED.season;
+  var CYCLE = ['rain', 'fire', 'typhoon'];
+  var ME_NICK = '';
+  var WIN = SEED.winners.map(function (w, i) {
+    if (SEED.myNo > 0 && w.no === SEED.myNo) { ME_NICK = w.nick; return { rank: w.rank, nick: w.nick, me: true }; }
+    return { rank: w.rank, nick: w.nick, consent: i % 3 !== 2, area: CYCLE[i % 3] };
+  });
+    var AMT = { 1: 50000, 2: 30000, 3: 20000 };
 
   function num(n) { return n.toLocaleString('ko-KR'); }
   function fresh() {
     return {
       consent: null, myArea: null, settled: null,
-      history: [
-        { month: '11월', who: '바람개비', rank: '1위', area: '집중호우 피해지역 (충남)', amount: 50000 },
-        { month: '11월', who: '익명', rank: '2위', area: '집중호우 피해지역 (충남)', amount: 30000 },
-        { month: '11월', who: '에코맘', rank: '3위', area: '집중호우 피해지역 (충남)', amount: 20000 }
-      ]
+      history: WIN.map(function (w, i) {
+        return {
+          year: String(SEASON), who: (w.me || w.consent) ? w.nick : '익명',
+          rank: (tie(w.rank) ? '공동 ' : '') + w.rank + '위',
+          area: areaText(areaOf(w.me ? DEFAULT_AREA : w.area)), amount: AMT[w.rank]
+        };
+      })
     };
   }
   function load() {
@@ -62,7 +65,7 @@
     WIN.slice().reverse().forEach(function (w) {
       var a = areaOf(areaFor(s, w));
       s.history.unshift({
-        month: '12월', who: (w.me && s.declined) ? '서비스(대신 기부)' : disp(s, w),
+        year: String(SEASON), who: (w.me && s.declined) ? '서비스(대신 기부)' : disp(s, w),
         rank: (tie(w.rank) ? '공동 ' : '') + w.rank + '위',
         area: areaText(a) + ((w.me && s.declined) ? ' · 참여 안 함' : (picked(s, w) ? '' : ' · 다수 선택')), amount: AMT[w.rank]
       });
@@ -76,7 +79,7 @@
   }
   function rollCss() {
     var css = '';
-    for (var k = 2; k <= 6; k++) {
+    for (var k = 2; k <= 12; k++) {
       var st = '';
       for (var i = 0; i < k; i++) {
         st += (i * 100 / k).toFixed(3) + '%, ' + ((i + 0.75) * 100 / k).toFixed(3) + '% { transform: translateY(-' + (i * 22) + 'px); } ';
@@ -132,6 +135,6 @@
       + '<div class="dn-r"><small>11월 랭킹 1~3위 · 동의한 회원만 닉네임이 보여요</small>' + rows + '</div></div>';
   }
 
-  window.DN = { AREAS: AREAS, WIN: WIN, AMT: AMT, num: num, fresh: fresh, load: load, save: save, areaOf: areaOf, areaText: areaText,
+  window.DN = { SEASON: SEASON, ME_NICK: ME_NICK, MY_RANK: SEED.myRank, AREAS: AREAS, WIN: WIN, AMT: AMT, num: num, fresh: fresh, load: load, save: save, areaOf: areaOf, areaText: areaText,
     disp: disp, tie: tie, groups: groups, total: total, areaFor: areaFor, picked: picked, areaCount: areaCount, settle: settle, topArea: topArea, DEFAULT_AREA: DEFAULT_AREA, injectStyle: injectStyle, renderBanner: renderBanner };
 })();

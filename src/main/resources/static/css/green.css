@@ -5678,3 +5678,24 @@ body.gv-mypage .hygro-empty {
     color: #888;
     background: rgba(255, 255, 255, .85);
 }
+
+/* header: nav stays centered whether logged in or out */
+.gv-header {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+}
+
+.gv-header .gv-nav {
+    margin: 0;
+    justify-self: center;
+}
+
+.gv-header .gv-user {
+    justify-self: end;
+}
+
+@media (max-width: 1000px) {
+    .gv-header {
+        display: flex;
+    }
+}

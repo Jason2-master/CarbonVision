@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나눔 주인공 (시험 화면) - CarbonVision</title>
-<link rel="stylesheet" href="/css/green.css"><link rel="stylesheet" href="/css/ranking.css"><script src="/js/donation-demo.js"></script>
+<link rel="stylesheet" href="/css/green.css"><link rel="stylesheet" href="/css/ranking.css"><script th:inline="javascript">window.DN_SEED = /*[(${seedJson})]*/ null;</script><script src="/js/donation-demo.js"></script>
 <style>
   .dn-wrap { max-width: 920px; margin: 0 auto; padding: 24px 18px 60px; }
   .dn-test { background: #fff7e0; border: 1px solid #f0dca0; border-radius: 12px; padding: 8px 14px; font-size: 13px; margin-bottom: 18px; }
@@ -98,13 +98,15 @@
 
 <div class="gv-wrap gv-layout"><aside th:replace="~{fragments/green :: side('ranking', 'DONATE')}"></aside><main class="gv-main">
   <h1 class="dn-title">나눔 주인공</h1>
-  <p class="dn-lead">매달 랭킹 <em class="key">1~3위 회원의 닉네임으로</em> <b>국내 기후재난 피해지역</b>에 기부합니다.</p>
+  <p class="dn-lead">매년 시즌 랭킹 <em class="key">1~3위 회원의 닉네임으로</em> <b>국내 기후재난 피해지역</b>에 기부합니다.</p>
 
+  <th:block th:if="${isWinner}">
   <h2 class="dn-h">① 기부처 선택 <span style="font-weight:400;font-size:12px;color:#66736b;">나눔 주인공 본인이 직접 선택 · 마감 전까지 변경 가능</span></h2>
   <div id="votes" class="dn-grid"></div>
   <div class="dn-callout" id="voteNote"></div>
+  </th:block>
 
-  <h2 class="dn-h">② 이번 달 주인공 선택 현황</h2>
+  <h2 class="dn-h">② 이전 시즌 주인공 선택 현황</h2>
   <table class="dn-table">
     <thead><tr><th>등수</th><th>닉네임</th><th>고른 곳</th><th>금액</th></tr></thead>
     <tbody id="stat"></tbody>
@@ -112,23 +114,23 @@
 
   <h2 class="dn-h">③ 기부 내역</h2>
   <table class="dn-table">
-    <thead><tr><th>달</th><th>닉네임</th><th>등수</th><th>기부한 곳</th><th>금액</th></tr></thead>
+    <thead><tr><th>연도</th><th>닉네임</th><th>등수</th><th>기부한 곳</th><th>금액</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
 
+  <th:block th:if="${isWinner}">
   <h2 class="dn-h">④ 닉네임 공개 동의</h2>
   <div class="dn-card" id="consentCard"></div>
+  </th:block>
 
   <h2 class="dn-h">진행 방법</h2>
   <ul class="dn-rule">
-    <li>매달 1일에 지난달 랭킹 1~3위가 나눔 주인공으로 정해져요. 점수가 같으면 공동 순위예요.</li>
+    <li>매년 1월 1일에 지난 시즌 랭킹 1~3위가 나눔 주인공으로 정해져요. 점수가 같으면 공동 순위예요.</li>
     <li>주인공은 <b>닉네임 공개에 동의</b>해야 닉네임이 나와요. 동의하지 않거나 마감까지 답이 없으면 <b>익명</b>으로 기부돼요.</li>
-    <li>기부할 곳은 <b>주인공 각자가 직접 골라요.</b> 공동 순위여도 각자 자기 금액을 자기가 고른 곳에 기부해서 서로 겹치지 않아요. 마감까지 못 골랐다면 그달 주인공들이 <b>가장 많이 고른 곳</b>으로 가요. 같은 수면 더 높은 등수 주인공이 고른 곳이 먼저예요.</li>
-    <li>기부하고 싶지 않으면 <b>참여 안 함</b>을 누르면 돼요. 내 몫은 <b>서비스 이름으로</b> 기부되고 내 닉네임은 나오지 않아요. 포인트나 랭킹에는 영향이 없어요.</li>
+    <li>기부할 곳은 <b>주인공 각자가 직접 골라요.</b> 공동 순위여도 각자 자기 금액을 자기가 고른 곳에 기부해서 서로 겹치지 않아요. 마감까지 못 골랐다면 주인공들이 <b>가장 많이 고른 곳</b>으로 가요. 같은 수면 더 높은 등수 주인공이 고른 곳이 먼저예요.</li>
     <li>동의와 기부처 선택은 마감 전까지 바꿀 수 있어요.</li>
   </ul>
 
-  <div class="dn-sim">🧪 시험용: <button type="button" class="dn-btn fill" id="btnSettle">마감하고 기부 확정</button><button type="button" class="dn-btn" id="btnReset">처음 상태로</button><span id="simNote"></span></div>
   <a class="dn-home" href="/home">← 메인으로</a>
   <div class="pk-back" id="pk"><div class="pk-card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><button type="button" class="pk-x" id="pkX" aria-label="닫기">×</button><div id="pkBody"></div></div></div>
 </main></div>
@@ -136,6 +138,8 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  var NICK = DN.ME_NICK || '회원';
+  var MYAMT = DN.AMT[DN.MY_RANK] || DN.AMT[1];
   var DESC = {
     fire: '산불로 삶의 터전을 잃은 이웃의 주거 복구와 긴급 구호를 돕습니다.',
     rain: '집중호우로 침수 피해를 입은 가구의 복구와 생활 안정을 돕습니다.',
@@ -145,12 +149,12 @@
   function openPick(a) {
     var st = DN.load();
     var prev = st.myArea && st.myArea !== a.id ? DN.areaOf(st.myArea) : null;
-    var shown = st.consent ? '초록나무' : '익명 (닉네임 공개 동의 전)';
+    var shown = st.consent ? NICK : '익명 (닉네임 공개 동의 전)';
     $('pkBody').innerHTML = '<div class="pk-top"><span class="pk-ico">' + a.icon + '</span>'
       + '<p class="pk-q" id="pkTitle">이 기부처로 선택하시겠습니까?</p><h3 class="pk-name">' + a.name + '</h3><p class="pk-sub">' + a.sub + '</p></div>'
       + '<p class="pk-desc">' + DESC[a.id] + '</p>'
       + (prev ? '<p class="pk-chg">현재 선택: <b>' + prev.name + '</b> → <b>' + a.name + '</b>으로 변경됩니다.</p>' : '')
-      + '<dl class="pk-sum"><div><dt>기부 명의</dt><dd>' + shown + '</dd></div><div><dt>기부 금액</dt><dd>' + DN.num(DN.AMT[1]) + '원</dd></div></dl>'
+      + '<dl class="pk-sum"><div><dt>기부 명의</dt><dd>' + shown + '</dd></div><div><dt>기부 금액</dt><dd>' + DN.num(MYAMT) + '원</dd></div></dl>'
       + '<ul class="pk-note"><li>마감 전까지는 언제든 다른 기부처로 바꿀 수 있습니다.</li><li>마감 후에는 기부가 확정되어 변경하거나 취소할 수 없습니다.</li></ul>'
       + '<div class="pk-act"><button type="button" id="pkNo">취소</button><button type="button" class="fill" id="pkYes">이 기부처로 선택</button></div>';
     $('pk').classList.add('on');
@@ -158,7 +162,7 @@
     $('pkYes').onclick = function () {
       var s2 = DN.load(); s2.myArea = a.id; DN.save(s2); render();
       $('pkBody').innerHTML = '<div class="pk-done"><span class="pk-check"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>'
-        + '<h3>선택이 완료되었습니다</h3><p><b>' + a.name + '</b>이 기부처로 선택되었습니다.<br>마감일에 ' + (s2.consent ? '초록나무' : '익명') + ' 명의로 ' + DN.num(DN.AMT[1]) + '원이 기부됩니다.</p>'
+        + '<h3>선택이 완료되었습니다</h3><p><b>' + a.name + '</b>이 기부처로 선택되었습니다.<br>마감일에 ' + (s2.consent ? NICK : '익명') + ' 명의로 ' + DN.num(MYAMT) + '원이 기부됩니다.</p>'
         + '<p style="font-size:12px;color:#8a978f">마감 전까지 다른 기부처로 변경할 수 있습니다.</p>'
         + '<div class="pk-act"><button type="button" class="fill" id="pkOk">확인</button></div></div>';
       $('pkOk').onclick = closePick;
@@ -166,53 +170,47 @@
   }
   $('pkX').onclick = closePick;
   $('pk').addEventListener('click', function (e) { if (e.target === $('pk')) { closePick(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePick(); } });  function render() {
-    var s = DN.load(), settled = !!s.settled;
-    // consent
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePick(); } });
+
+  function renderConsent(s, settled) {
     var c = $('consentCard');
     var done = s.consent !== null;
-    var o = s.opt || { promo: false, notify: false };
+    var o = s.opt || { promo: false };
     var dis = (done ? ' checked disabled' : '');
-    var txt = s.declined ? '<b>참여 안 함</b> · 내 몫은 <b>서비스 이름으로</b> 기부돼요. 내 닉네임은 어디에도 나오지 않아요.' : done ? (s.consent ? '<b>동의함</b> · 닉네임 <b>초록나무</b>로 공개돼요.' : '<b>동의 안 함</b> · <b>익명</b>으로 기부돼요.') : '아직 답하지 않았어요. (답이 없으면 익명)';
-    var optTxt = '';
-    if (done) { optTxt = '<p class="dn-state" style="color:#66736b">선택 동의 · 홍보 활용: <b>' + (o.promo ? '동의' : '안 함') + '</b> · 알림 수신: <b>' + (o.notify ? '동의' : '안 함') + '</b></p>'; }
-    c.innerHTML = '<div class="dn-me">🎉 <b>초록나무</b>님은 11월 랭킹 <b>1위</b>, 12월 나눔 주인공이에요. (예시 50,000원)</div>'
+    var txt = done ? (s.consent ? '<b>동의함</b> · 닉네임 <b>' + NICK + '</b>로 공개돼요.' : '<b>동의 안 함</b> · <b>익명</b>으로 기부돼요.') : '아직 답하지 않았어요. (답이 없으면 익명)';
+    var optTxt = done ? '<p class="dn-state" style="color:#66736b">선택 동의 · 홍보 활용: <b>' + (o.promo ? '동의' : '안 함') + '</b></p>' : '';
+    c.innerHTML = '<div class="dn-me">🎉 <b>' + NICK + '</b>님은 ' + DN.SEASON + ' 시즌 랭킹 <b>' + DN.MY_RANK + '위</b>, 나눔 주인공이에요. (예시 ' + DN.num(MYAMT) + '원)</div>'
       + '<div class="dn-grp">필수 동의</div>'
       + '<label class="dn-chk"><input type="checkbox" id="ck1"' + dis + '> (필수) 나눔 주인공으로 닉네임이 메인과 나눔 페이지에 공개되는 것에 동의해요.</label>'
-      + '<label class="dn-chk"><input type="checkbox" id="ck2"' + dis + '> (필수) 기부 내역에 내 닉네임과 등수가 남는 것에 동의해요. 포인트는 줄지 않아요.</label>'
-      + '<label class="dn-chk"><input type="checkbox" id="ck3"' + dis + '> (필수) 기부받는 단체에 "닉네임 님 명의"로 전달되는 것에 동의해요. 실명·연락처는 전달하지 않아요.</label>'
+      + '<label class="dn-chk"><input type="checkbox" id="ck2"' + dis + '> (필수) 기부받는 단체에 "닉네임 님 명의"로 전달되는 것에 동의해요. 실명·연락처는 전달하지 않아요.</label>'
       + '<div class="dn-grp">선택 동의 <span>체크하지 않아도 참여할 수 있어요</span></div>'
       + '<label class="dn-chk"><input type="checkbox" id="op1"' + (done ? (o.promo ? ' checked' : '') + ' disabled' : '') + '> (선택) 공지·SNS·발표 자료 등 홍보에 내 닉네임을 써도 좋아요.</label>'
-      + '<label class="dn-chk"><input type="checkbox" id="op2"' + (done ? (o.notify ? ' checked' : '') + ' disabled' : '') + '> (선택) 나눔 주인공 선정 결과를 알림으로 받을게요.</label>'
       + '<div class="dn-withdraw">ⓘ <b>동의 철회 안내</b> · 마감 전에는 언제든 답을 바꿀 수 있어요. 마감 뒤에 철회하면 메인과 내역에서 닉네임이 <b>익명</b>으로 바뀌어요. 다만 <b>이미 끝난 기부는 취소되지 않아요.</b></div>'
       + '<div class="dn-acts"><button type="button" class="dn-btn fill" id="btnYes"' + ((done || settled) ? ' disabled' : '') + '>동의하고 닉네임 공개</button>'
       + '<button type="button" class="dn-btn" id="btnNo"' + ((done || settled) ? ' disabled' : '') + '>동의 안 함(익명으로 기부)</button>'
-      + '<button type="button" class="dn-btn" id="btnDecline"' + ((done || settled) ? ' disabled' : '') + '>참여 안 함</button>'
       + (done && !settled ? '<button type="button" class="dn-btn" id="btnUndo">답 바꾸기</button>' : '')
       + (done && settled && s.consent ? '<button type="button" class="dn-btn" id="btnWd">동의 철회(익명으로 바꾸기)</button>' : '') + '</div>'
       + '<p class="dn-state">' + txt + '</p>' + optTxt;
-    var y = $('btnYes'), n = $('btnNo'), u = $('btnUndo'), w = $('btnWd'), d = $('btnDecline');
+    var y = $('btnYes'), n = $('btnNo'), u = $('btnUndo'), w = $('btnWd');
     if (y) y.onclick = function () {
-      if (!$('ck1').checked || !$('ck2').checked || !$('ck3').checked) { alert('필수 항목 3개에 모두 체크해야 동의할 수 있어요.'); return; }
-      var st = DN.load(); st.consent = true; st.declined = false; st.opt = { promo: $('op1').checked, notify: $('op2').checked }; DN.save(st); render();
+      if (!$('ck1').checked || !$('ck2').checked) { alert('필수 항목에 모두 체크해야 동의할 수 있어요.'); return; }
+      var st = DN.load(); st.consent = true; st.opt = { promo: $('op1').checked }; DN.save(st); render();
     };
-    if (d) d.onclick = function () {
-      if (!confirm('나눔 주인공에 참여하지 않을까요? 내 몫은 서비스 이름으로 기부되고, 내 닉네임은 나오지 않아요. 마감 전까지 바꿀 수 있어요. (시험 화면)')) { return; }
-      var st = DN.load(); st.consent = false; st.declined = true; st.myArea = null; st.opt = { promo: false, notify: false }; DN.save(st); render();
-    };
-    if (n) n.onclick = function () { var st = DN.load(); st.consent = false; st.declined = false; st.opt = { promo: false, notify: false }; DN.save(st); render(); };
-    if (u) u.onclick = function () { var st = DN.load(); st.consent = null; st.declined = false; st.opt = { promo: false, notify: false }; DN.save(st); render(); };
+    if (n) n.onclick = function () { var st = DN.load(); st.consent = false; st.opt = { promo: false }; DN.save(st); render(); };
+    if (u) u.onclick = function () { var st = DN.load(); st.consent = null; st.opt = { promo: false }; DN.save(st); render(); };
     if (w) w.onclick = function () {
-      if (!confirm('동의를 철회하면 닉네임이 익명으로 바뀌어요. 이미 끝난 기부는 취소되지 않아요. 철회할까요? (시험 화면)')) { return; }
-      var st = DN.load(); st.consent = false; st.opt = { promo: false, notify: false };
-      st.history.forEach(function (r) { if (r.month === '12월' && r.who === '초록나무') { r.who = '익명'; } });
+      if (!confirm('동의를 철회하면 닉네임이 익명으로 바뀌어요. 이미 끝난 기부는 취소되지 않아요. 철회할까요?')) { return; }
+      var st = DN.load(); st.consent = false; st.opt = { promo: false };
+      st.history.forEach(function (r) { if (r.year === String(DN.SEASON) && r.who === NICK) { r.who = '익명'; } });
       DN.save(st); render();
     };
-    // area choice (winner only)
+  }
+
+  function renderVotes(s, settled) {
     var h = '';
     DN.AREAS.forEach(function (a) {
       var mine = s.myArea === a.id;
-      var btn = s.declined ? '' : settled ? (mine ? '<span class="dn-note">✔ 내 선택</span>' : '') : '<button type="button" class="dn-btn' + (mine ? ' fill' : '') + '" data-a="' + a.id + '">' + (mine ? '✔ 선택됨' : '선택하기') + '</button>';
+      var btn = settled ? (mine ? '<span class="dn-note">✔ 내 선택</span>' : '') : '<button type="button" class="dn-btn' + (mine ? ' fill' : '') + '" data-a="' + a.id + '">' + (mine ? '✔ 선택됨' : '선택하기') + '</button>';
       h += '<div class="dn-box' + (mine ? ' on' : '') + '"><span class="dn-icon">' + a.icon + '</span><strong>' + a.name + '</strong><em>' + a.sub + '</em>' + btn + '</div>';
     });
     $('votes').innerHTML = h;
@@ -225,28 +223,25 @@
     });
     var topName = '<b>' + DN.areaOf(DN.topArea(s)).name + '</b>';
     var vn = $('voteNote');
-    vn.className = 'dn-callout' + ((s.myArea && !s.declined) || settled ? ' ok' : '');
-    var vt = s.declined ? '현재 참여 안 함 상태라 기부처를 선택할 수 없습니다. 회원님의 몫은 이번 달 가장 많이 선택된 ' + topName + '에 서비스 명의로 기부됩니다. 참여하려면 아래 동의 영역에서 <b>답 바꾸기</b>를 눌러 주세요.' : settled ? '마감되었습니다. 기부가 확정되었습니다.' : (s.myArea ? '<b class="hl">' + DN.areaOf(s.myArea).icon + ' ' + DN.areaOf(s.myArea).name + '</b>을 선택하셨습니다. 마감 전까지 변경할 수 있습니다.' : '아직 기부처를 선택하지 않으셨습니다. <b>마감일까지 선택하지 않으면</b> 이번 달 가장 많이 선택된 ' + topName + '으로 기부됩니다.');
+    vn.className = 'dn-callout' + (s.myArea || settled ? ' ok' : '');
+    var vt = settled ? '마감되었습니다. 기부가 확정되었습니다.' : (s.myArea ? '<b class="hl">' + DN.areaOf(s.myArea).icon + ' ' + DN.areaOf(s.myArea).name + '</b>을 선택하셨습니다. 마감 전까지 변경할 수 있습니다.' : '아직 기부처를 선택하지 않으셨습니다. <b>마감일까지 선택하지 않으면</b> 가장 많이 선택된 ' + topName + '으로 기부됩니다.');
     vn.innerHTML = '<span>' + vt + '</span>';
-    $('stat').innerHTML = DN.WIN.map(function (w) {
+  }
+
+  function render() {
+    var s = DN.load(), settled = !!s.settled;
+    if ($('consentCard')) { renderConsent(s, settled); }
+    if ($('votes')) { renderVotes(s, settled); }
+    $('stat').innerHTML = DN.WIN.length ? DN.WIN.map(function (w) {
       var g = DN.tie(w.rank) ? '공동 ' : '';
       var ar = DN.areaOf(DN.areaFor(s, w));
-      var dec = w.me && s.declined;
-      var ch = dec ? '<span style="color:#8a978f">참여 안 함 · 서비스가 ' + ar.name + '에 기부</span>' : DN.picked(s, w) ? ar.icon + ' ' + ar.name : '<span style="color:#8a978f">아직 안 골랐어요 (다수 선택: ' + ar.name + ')</span>';
-      return '<tr><td>' + g + w.rank + '위</td><td>' + (w.me ? '초록나무 (나)' + (dec ? ' · 참여 안 함' : '') : DN.disp(s, w)) + '</td><td>' + ch + '</td><td>' + DN.num(DN.AMT[w.rank]) + '원</td></tr>';
-    }).join('');
-    // history
-    $('rows').innerHTML = s.history.map(function (r) {
-      return '<tr><td>' + r.month + '</td><td>' + r.who + '</td><td>' + r.rank + '</td><td>' + r.area + '</td><td>' + DN.num(r.amount) + '원</td></tr>';
-    }).join('');
-    $('btnSettle').disabled = settled;
-    $('simNote').textContent = settled ? '→ 마감됨. 메인 배너도 확인해봐요.' : '';
+      var ch = DN.picked(s, w) ? ar.icon + ' ' + ar.name : '<span style="color:#8a978f">아직 안 골랐어요 (다수 선택: ' + ar.name + ')</span>';
+      return '<tr><td>' + g + w.rank + '위</td><td>' + (w.me ? NICK + ' (나)' : DN.disp(s, w)) + '</td><td>' + ch + '</td><td>' + DN.num(DN.AMT[w.rank]) + '원</td></tr>';
+    }).join('') : '<tr><td colspan="4" style="color:#8a978f">표시할 나눔 주인공이 없어요.</td></tr>';
+    $('rows').innerHTML = s.history.length ? s.history.map(function (r) {
+      return '<tr><td>' + r.year + '</td><td>' + r.who + '</td><td>' + r.rank + '</td><td>' + r.area + '</td><td>' + DN.num(r.amount) + '원</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="color:#8a978f">아직 기부 내역이 없어요.</td></tr>';
   }
-  $('btnSettle').onclick = function () {
-    if (!confirm('마감하고 기부를 확정할까요? (시험용)')) { return; }
-    DN.settle(); render();
-  };
-  $('btnReset').onclick = function () { localStorage.removeItem('dnDemo4'); render(); };
   render();
 })();
 </script>
