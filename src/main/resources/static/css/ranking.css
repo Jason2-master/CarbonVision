@@ -3,4 +3,14 @@ body.gv-rank .rk-pd > .nm { height: 24px; line-height: 24px; }
 body.gv-rank .rk-roll { width: 100%; height: 24px; overflow: hidden; }
 body.gv-rank .rk-roll .nm { height: 24px; line-height: 24px; }
 body.gv-rank .rk-pd:hover .rk-strip { animation-play-state: paused !important; }
+body.gv-rank .gv-table td.rk-tier { text-align: center; white-space: nowrap; }
+body.gv-rank .tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.3; border: 1px solid; }
+body.gv-rank .tier-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
+body.gv-rank .tier-MASTER { background: linear-gradient(135deg, #f3e8ff, #ede9fe); color: #6d28d9; border-color: #c4b5fd; }
+body.gv-rank .tier-FOREST { background: #dcfce7; color: #15803d; border-color: #86efac; }
+body.gv-rank .tier-TREE { background: #ecfccb; color: #3f6212; border-color: #bef264; }
+body.gv-rank .tier-FLOWER { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+body.gv-rank .tier-SPROUT { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+body.gv-rank .tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+body.gv-rank .tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
   

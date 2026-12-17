@@ -5,6 +5,7 @@ public class Ranking {
     private int memberNo;
     private String nickname;
     private int totalPoint;
+    private String tier;
 	public int getRanking() {
 		return ranking;
 	}
@@ -25,6 +26,12 @@ public class Ranking {
 	}
 	public int getTotalPoint() {
 		return totalPoint;
+	}
+	public String getTier() {
+		return tier;
+	}
+	public void setTier(String tier) {
+		this.tier = tier;
 	}
 	public void setTotalPoint(int totalPoint) {
 		this.totalPoint = totalPoint;
