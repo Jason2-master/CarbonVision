@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나눔 주인공 (시험 화면) - CarbonVision</title>
+<link rel="stylesheet" href="/css/green.css"><link rel="stylesheet" href="/css/ranking.css"><script src="/js/donation-demo.js"></script>
+<style>
+  .dn-wrap { max-width: 920px; margin: 0 auto; padding: 24px 18px 60px; }
+  .dn-test { background: #fff7e0; border: 1px solid #f0dca0; border-radius: 12px; padding: 8px 14px; font-size: 13px; margin-bottom: 18px; }
+  .dn-title { font-size: 28px; font-weight: 800; margin: 6px 0 6px; color: #1a1a1a; }
+  .dn-desc { color: #66736b; margin: 0 0 22px; font-size: 14px; }
+  .dn-lead { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.65; color: #17432b; letter-spacing: -.2px; }
+  .dn-lead b { color: #1f6b43; font-weight: 700; }
+  .dn-lead .key { font-style: normal; font-size: 1.28em; font-weight: 800; color: #fff; background: #1f6b43; border-radius: 10px; padding: 2px 12px; margin-right: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .dn-lead-sub { margin: 0 0 6px; font-size: 14px; color: #66736b; }
+  .dn-h { font-size: 17px; font-weight: 800; margin: 30px 0 12px; }
+  .dn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dn-box { background: #fff; border: 1px solid #e3ece6; border-radius: 16px; padding: 14px; text-align: center; }
+  .dn-box img { height: 24px; }
+  .dn-box strong { display: block; margin: 4px 0 2px; font-size: 15px; }
+  .dn-box em { display: block; font-style: normal; color: #66736b; font-size: 12px; }
+  .dn-box b { display: block; margin-top: 4px; color: #1f6b43; font-size: 14px; }
+  .dn-icon { font-size: 28px; display: block; }
+  .dn-btn { margin-top: 10px; padding: 8px 16px; border-radius: 26px; border: 1.5px solid #1f6b43; background: #fff; color: #1f6b43; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .dn-btn:disabled { border-color: #cfdcd3; color: #9aa8a0; cursor: default; }
+  .dn-box.on { border: 2px solid #1f6b43; background: #f1faf4; }
+  .dn-note { font-size: 13px; color: #1f6b43; min-height: 20px; margin: 8px 0 0; }
+  .dn-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  .dn-table th, .dn-table td { border-bottom: 1px solid #e3ece6; padding: 9px 8px; text-align: center; }
+  .dn-table th { border-top: 2px solid #1f6b43; }
+  .dn-rule { background: #fff; border: 1px solid #e3ece6; border-radius: 16px; padding: 12px 18px 12px 34px; margin: 0; font-size: 13px; line-height: 1.9; }
+  .dn-card { background: #fff; border: 1px solid #e3ece6; border-radius: 16px; padding: 14px 18px; }
+  .dn-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+  .dn-me b { color: #1f6b43; }
+  .dn-chk { display: block; font-size: 13px; line-height: 1.8; margin: 2px 0; cursor: pointer; }
+  .dn-chk input { margin-right: 6px; }
+  .dn-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .dn-btn.fill { background: #1f6b43; color: #fff; }
+  .dn-btn.fill:disabled { background: #cfdcd3; color: #fff; }
+  .dn-state { font-size: 13px; margin: 8px 0 0; color: #1f6b43; min-height: 18px; }
+  .dn-vote { position: relative; overflow: hidden; text-align: left; background: #fff; border: 1px solid #e3ece6; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .dn-vote .bar { position: absolute; left: 0; top: 0; bottom: 0; background: #e4f5ea; z-index: 0; transition: width .4s; }
+  .dn-vote > * { position: relative; z-index: 1; }
+  .dn-vote .dn-icon { font-size: 24px; }
+  .dn-vote .nm { flex: 1; font-weight: 800; font-size: 14px; }
+  .dn-vote .nm em { display: block; font-style: normal; font-weight: 400; color: #66736b; font-size: 12px; }
+  .dn-vote .ct { font-size: 13px; font-weight: 700; color: #1f6b43; white-space: nowrap; }
+  .dn-vote.mine { border: 2px solid #1f6b43; }
+  .dn-vote .dn-btn { margin: 0; }
+  .dn-sim { background: #f6f8f7; border: 1px dashed #b9c8be; border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dn-sim .dn-btn { margin: 0; }
+  .dn-bn { margin-top: 8px; }  .dn-callout { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 13px 16px; border-radius: 14px; background: #fff4d6; border: 1.5px solid #f0c75e; font-size: 15px; font-weight: 600; line-height: 1.6; color: #3a2e0a; }
+  .dn-callout { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 18px; border-radius: 16px; background: linear-gradient(100deg, #e6f6ec 0%, #f6fbf3 100%); border: 1.5px solid #a9d8ba; border-left: 7px solid #1f6b43; font-size: 15px; font-weight: 600; line-height: 1.65; color: #17432b; }
+  .dn-callout::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #1f6b43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-14 15-14 0 9-5 15-13 15'/%3E%3Cpath d='M5 19 13 11'/%3E%3C/svg%3E") center / 17px 17px no-repeat; box-shadow: 0 0 0 4px #d3efdc; }
+  .dn-callout b { white-space: nowrap; color: #14532d; font-weight: 800; background: #cdeed9; border-radius: 6px; padding: 0 5px; }
+  .dn-callout.ok { background: #1f6b43; border-color: #1f6b43; border-left-color: #124a2c; color: #fff; }
+  .dn-callout.ok::before { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center / 16px 16px no-repeat; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); background-color: #2f9a63; }
+  .dn-callout.ok b { color: #fff; background: rgba(255, 255, 255, .22); }
+  .dn-callout.ok { align-items: center; }
+  .dn-callout.ok b.hl { display: inline-block; font-size: 1.35em; font-weight: 800; color: #14532d; background: #fff; border-radius: 999px; padding: 3px 16px 4px; margin: 0 4px 0 0; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); letter-spacing: -.2px; }
+  .dn-grp { font-size: 12px; font-weight: 800; color: #1f6b43; margin: 10px 0 2px; }
+  .dn-grp span { font-weight: 400; color: #8a978f; margin-left: 4px; }
+  .dn-withdraw { background: #f6f8f7; border-radius: 10px; padding: 8px 12px; font-size: 12px; line-height: 1.7; color: #4a5a50; margin-top: 10px; }  .pk-back { position: fixed; inset: 0; z-index: 10000; background: rgba(16, 38, 26, .5); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .pk-back.on { display: flex; }
+  .pk-card { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 22px; padding: 26px 26px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .28); animation: pk-in .22s ease-out; }
+  @keyframes pk-in { from { transform: translateY(14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  .pk-x { position: absolute; right: 14px; top: 10px; border: 0; background: none; font-size: 26px; color: #8a978f; cursor: pointer; line-height: 1; }
+  .pk-top { text-align: center; }
+  .pk-ico { width: 64px; height: 64px; border-radius: 50%; background: #e6f6ec; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 0 0 6px #f1faf4; }
+  .pk-q { margin: 14px 0 2px; font-size: 13px; color: #66736b; font-weight: 600; }
+  .pk-name { margin: 0; font-size: 22px; font-weight: 800; color: #17432b; }
+  .pk-sub { margin: 2px 0 8px; font-size: 12px; color: #8a978f; }
+  .pk-desc { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: #4a5a50; text-align: center; }
+  .pk-sum { background: #f4faf6; border: 1px solid #d3e9db; border-radius: 14px; padding: 4px 16px; margin: 0 0 12px; }
+  .pk-sum div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #cfe3d6; font-size: 13.5px; }
+  .pk-sum div:last-child { border-bottom: 0; }
+  .pk-sum dt { color: #66736b; }
+  .pk-sum dd { margin: 0; font-weight: 800; color: #17432b; text-align: right; }
+  .pk-sum dd.pt { color: #e4566e; }
+  .pk-chg { text-align: center; font-size: 12.5px; background: #fff7e0; border: 1px solid #f0dca0; border-radius: 10px; padding: 7px 10px; margin: 0 0 12px; }
+  .pk-note { margin: 0 0 16px; padding: 0 0 0 18px; font-size: 12px; line-height: 1.8; color: #66736b; }
+  .pk-act { display: flex; gap: 8px; }
+  .pk-act button { flex: 1; padding: 12px 0; border-radius: 28px; font-size: 14px; font-weight: 800; cursor: pointer; border: 1.5px solid #1f6b43; background: #fff; color: #1f6b43; }
+  .pk-act button.fill { background: #1f6b43; color: #fff; flex: 1.4; }
+  .pk-done { text-align: center; padding: 8px 0 2px; }
+  .pk-check { width: 72px; height: 72px; border-radius: 50%; background: #1f6b43; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px #d3efdc; animation: pk-pop .4s ease-out; }
+  .pk-check svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes pk-pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+  .pk-done h3 { margin: 18px 0 6px; font-size: 20px; font-weight: 800; color: #17432b; }
+  .pk-done p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.7; color: #4a5a50; }
+  .pk-done .pk-act { margin-top: 16px; }  .dn-home { display: inline-block; margin-top: 20px; color: #1f6b43; font-weight: 700; text-decoration: none; }
+  @media (max-width: 440px) { .dn-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="gv gv-rank">
+<header class="gv-header">
+  <a class="gv-logo" href="/home"><img src="/images/logo.png" alt="CarbonVision"></a>
+  <nav class="gv-nav">
+    <a href="/home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+    <a href="/usage-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>사용량</a>
+    <a href="/challenge/list"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>챌린지</a>
+    <a href="/ranking/list"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>랭킹</a>
+    <a class="on" href="/donation-page-test.html"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>나눔</a>
+    <a href="/board/list"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>커뮤니티</a>
+  </nav>
+  <div class="gv-user">
+    <a class="gv-name" href="#"><i class="gv-av"></i><span>초록나무님</span></a>
+  </div>
+</header>
+
+<div class="gv-wrap gv-layout"><aside class="gv-side"><h4>랭킹</h4><a href="/ranking/list?period=ALL">전체 랭킹</a><a href="/ranking/list?period=MONTH">월간 랭킹</a><a href="/ranking/list?period=YEAR">연간 랭킹</a><a class="on" href="/donation-page-test.html">나눔 주인공</a></aside><main class="gv-main">
+  <h1 class="dn-title">나눔 주인공</h1>
+  <p class="dn-lead">매달 랭킹 <em class="key">1~3위 회원의 닉네임으로</em> <b>국내 기후재난 피해지역</b>에 기부합니다.</p>
+
+  <h2 class="dn-h">① 기부처 선택 <span style="font-weight:400;font-size:12px;color:#66736b;">나눔 주인공 본인이 직접 선택 · 마감 전까지 변경 가능</span></h2>
+  <div id="votes" class="dn-grid"></div>
+  <div class="dn-callout" id="voteNote"></div>
+
+  <h2 class="dn-h">② 이번 달 주인공 선택 현황</h2>
+  <table class="dn-table">
+    <thead><tr><th>등수</th><th>닉네임</th><th>고른 곳</th><th>금액</th></tr></thead>
+    <tbody id="stat"></tbody>
+  </table>
+
+  <h2 class="dn-h">③ 기부 내역</h2>
+  <table class="dn-table">
+    <thead><tr><th>달</th><th>닉네임</th><th>등수</th><th>기부한 곳</th><th>금액</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <h2 class="dn-h">④ 닉네임 공개 동의</h2>
+  <div class="dn-card" id="consentCard"></div>
+
+  <h2 class="dn-h">진행 방법</h2>
+  <ul class="dn-rule">
+    <li>매달 1일에 지난달 랭킹 1~3위가 나눔 주인공으로 정해져요. 점수가 같으면 공동 순위예요.</li>
+    <li>주인공은 <b>닉네임 공개에 동의</b>해야 닉네임이 나와요. 동의하지 않거나 마감까지 답이 없으면 <b>익명</b>으로 기부돼요.</li>
+    <li>기부할 곳은 <b>주인공 각자가 직접 골라요.</b> 공동 순위여도 각자 자기 금액을 자기가 고른 곳에 기부해서 서로 겹치지 않아요. 마감까지 못 골랐다면 그달 주인공들이 <b>가장 많이 고른 곳</b>으로 가요. 같은 수면 더 높은 등수 주인공이 고른 곳이 먼저예요.</li>
+    <li>기부하고 싶지 않으면 <b>참여 안 함</b>을 누르면 돼요. 내 몫은 <b>서비스 이름으로</b> 기부되고 내 닉네임은 나오지 않아요. 포인트나 랭킹에는 영향이 없어요.</li>
+    <li>동의와 기부처 선택은 마감 전까지 바꿀 수 있어요.</li>
+  </ul>
+
+  <div class="dn-sim">🧪 시험용: <button type="button" class="dn-btn fill" id="btnSettle">마감하고 기부 확정</button><button type="button" class="dn-btn" id="btnReset">처음 상태로</button><span id="simNote"></span></div>
+  <a class="dn-home" href="/home">← 메인으로</a>
+  <div class="pk-back" id="pk"><div class="pk-card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><button type="button" class="pk-x" id="pkX" aria-label="닫기">×</button><div id="pkBody"></div></div></div>
+</main></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DESC = {
+    fire: '산불로 삶의 터전을 잃은 이웃의 주거 복구와 긴급 구호를 돕습니다.',
+    rain: '집중호우로 침수 피해를 입은 가구의 복구와 생활 안정을 돕습니다.',
+    typhoon: '태풍 피해를 입은 주민과 농어가의 시설 복구와 재건을 돕습니다.'
+  };
+  function closePick() { $('pk').classList.remove('on'); }
+  function openPick(a) {
+    var st = DN.load();
+    var prev = st.myArea && st.myArea !== a.id ? DN.areaOf(st.myArea) : null;
+    var shown = st.consent ? '초록나무' : '익명 (닉네임 공개 동의 전)';
+    $('pkBody').innerHTML = '<div class="pk-top"><span class="pk-ico">' + a.icon + '</span>'
+      + '<p class="pk-q" id="pkTitle">이 기부처로 선택하시겠습니까?</p><h3 class="pk-name">' + a.name + '</h3><p class="pk-sub">' + a.sub + '</p></div>'
+      + '<p class="pk-desc">' + DESC[a.id] + '</p>'
+      + (prev ? '<p class="pk-chg">현재 선택: <b>' + prev.name + '</b> → <b>' + a.name + '</b>으로 변경됩니다.</p>' : '')
+      + '<dl class="pk-sum"><div><dt>기부 명의</dt><dd>' + shown + '</dd></div><div><dt>기부 금액</dt><dd>' + DN.num(DN.AMT[1]) + '원</dd></div></dl>'
+      + '<ul class="pk-note"><li>마감 전까지는 언제든 다른 기부처로 바꿀 수 있습니다.</li><li>마감 후에는 기부가 확정되어 변경하거나 취소할 수 없습니다.</li></ul>'
+      + '<div class="pk-act"><button type="button" id="pkNo">취소</button><button type="button" class="fill" id="pkYes">이 기부처로 선택</button></div>';
+    $('pk').classList.add('on');
+    $('pkNo').onclick = closePick;
+    $('pkYes').onclick = function () {
+      var s2 = DN.load(); s2.myArea = a.id; DN.save(s2); render();
+      $('pkBody').innerHTML = '<div class="pk-done"><span class="pk-check"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>'
+        + '<h3>선택이 완료되었습니다</h3><p><b>' + a.name + '</b>이 기부처로 선택되었습니다.<br>마감일에 ' + (s2.consent ? '초록나무' : '익명') + ' 명의로 ' + DN.num(DN.AMT[1]) + '원이 기부됩니다.</p>'
+        + '<p style="font-size:12px;color:#8a978f">마감 전까지 다른 기부처로 변경할 수 있습니다.</p>'
+        + '<div class="pk-act"><button type="button" class="fill" id="pkOk">확인</button></div></div>';
+      $('pkOk').onclick = closePick;
+    };
+  }
+  $('pkX').onclick = closePick;
+  $('pk').addEventListener('click', function (e) { if (e.target === $('pk')) { closePick(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePick(); } });  function render() {
+    var s = DN.load(), settled = !!s.settled;
+    // consent
+    var c = $('consentCard');
+    var done = s.consent !== null;
+    var o = s.opt || { promo: false, notify: false };
+    var dis = (done ? ' checked disabled' : '');
+    var txt = s.declined ? '<b>참여 안 함</b> · 내 몫은 <b>서비스 이름으로</b> 기부돼요. 내 닉네임은 어디에도 나오지 않아요.' : done ? (s.consent ? '<b>동의함</b> · 닉네임 <b>초록나무</b>로 공개돼요.' : '<b>동의 안 함</b> · <b>익명</b>으로 기부돼요.') : '아직 답하지 않았어요. (답이 없으면 익명)';
+    var optTxt = '';
+    if (done) { optTxt = '<p class="dn-state" style="color:#66736b">선택 동의 · 홍보 활용: <b>' + (o.promo ? '동의' : '안 함') + '</b> · 알림 수신: <b>' + (o.notify ? '동의' : '안 함') + '</b></p>'; }
+    c.innerHTML = '<div class="dn-me">🎉 <b>초록나무</b>님은 11월 랭킹 <b>1위</b>, 12월 나눔 주인공이에요. (예시 50,000원)</div>'
+      + '<div class="dn-grp">필수 동의</div>'
+      + '<label class="dn-chk"><input type="checkbox" id="ck1"' + dis + '> (필수) 나눔 주인공으로 닉네임이 메인과 나눔 페이지에 공개되는 것에 동의해요.</label>'
+      + '<label class="dn-chk"><input type="checkbox" id="ck2"' + dis + '> (필수) 기부 내역에 내 닉네임과 등수가 남는 것에 동의해요. 포인트는 줄지 않아요.</label>'
+      + '<label class="dn-chk"><input type="checkbox" id="ck3"' + dis + '> (필수) 기부받는 단체에 "닉네임 님 명의"로 전달되는 것에 동의해요. 실명·연락처는 전달하지 않아요.</label>'
+      + '<div class="dn-grp">선택 동의 <span>체크하지 않아도 참여할 수 있어요</span></div>'
+      + '<label class="dn-chk"><input type="checkbox" id="op1"' + (done ? (o.promo ? ' checked' : '') + ' disabled' : '') + '> (선택) 공지·SNS·발표 자료 등 홍보에 내 닉네임을 써도 좋아요.</label>'
+      + '<label class="dn-chk"><input type="checkbox" id="op2"' + (done ? (o.notify ? ' checked' : '') + ' disabled' : '') + '> (선택) 나눔 주인공 선정 결과를 알림으로 받을게요.</label>'
+      + '<div class="dn-withdraw">ⓘ <b>동의 철회 안내</b> · 마감 전에는 언제든 답을 바꿀 수 있어요. 마감 뒤에 철회하면 메인과 내역에서 닉네임이 <b>익명</b>으로 바뀌어요. 다만 <b>이미 끝난 기부는 취소되지 않아요.</b></div>'
+      + '<div class="dn-acts"><button type="button" class="dn-btn fill" id="btnYes"' + ((done || settled) ? ' disabled' : '') + '>동의하고 닉네임 공개</button>'
+      + '<button type="button" class="dn-btn" id="btnNo"' + ((done || settled) ? ' disabled' : '') + '>동의 안 함(익명으로 기부)</button>'
+      + '<button type="button" class="dn-btn" id="btnDecline"' + ((done || settled) ? ' disabled' : '') + '>참여 안 함</button>'
+      + (done && !settled ? '<button type="button" class="dn-btn" id="btnUndo">답 바꾸기</button>' : '')
+      + (done && settled && s.consent ? '<button type="button" class="dn-btn" id="btnWd">동의 철회(익명으로 바꾸기)</button>' : '') + '</div>'
+      + '<p class="dn-state">' + txt + '</p>' + optTxt;
+    var y = $('btnYes'), n = $('btnNo'), u = $('btnUndo'), w = $('btnWd'), d = $('btnDecline');
+    if (y) y.onclick = function () {
+      if (!$('ck1').checked || !$('ck2').checked || !$('ck3').checked) { alert('필수 항목 3개에 모두 체크해야 동의할 수 있어요.'); return; }
+      var st = DN.load(); st.consent = true; st.declined = false; st.opt = { promo: $('op1').checked, notify: $('op2').checked }; DN.save(st); render();
+    };
+    if (d) d.onclick = function () {
+      if (!confirm('나눔 주인공에 참여하지 않을까요? 내 몫은 서비스 이름으로 기부되고, 내 닉네임은 나오지 않아요. 마감 전까지 바꿀 수 있어요. (시험 화면)')) { return; }
+      var st = DN.load(); st.consent = false; st.declined = true; st.myArea = null; st.opt = { promo: false, notify: false }; DN.save(st); render();
+    };
+    if (n) n.onclick = function () { var st = DN.load(); st.consent = false; st.declined = false; st.opt = { promo: false, notify: false }; DN.save(st); render(); };
+    if (u) u.onclick = function () { var st = DN.load(); st.consent = null; st.declined = false; st.opt = { promo: false, notify: false }; DN.save(st); render(); };
+    if (w) w.onclick = function () {
+      if (!confirm('동의를 철회하면 닉네임이 익명으로 바뀌어요. 이미 끝난 기부는 취소되지 않아요. 철회할까요? (시험 화면)')) { return; }
+      var st = DN.load(); st.consent = false; st.opt = { promo: false, notify: false };
+      st.history.forEach(function (r) { if (r.month === '12월' && r.who === '초록나무') { r.who = '익명'; } });
+      DN.save(st); render();
+    };
+    // area choice (winner only)
+    var h = '';
+    DN.AREAS.forEach(function (a) {
+      var mine = s.myArea === a.id;
+      var btn = s.declined ? '' : settled ? (mine ? '<span class="dn-note">✔ 내 선택</span>' : '') : '<button type="button" class="dn-btn' + (mine ? ' fill' : '') + '" data-a="' + a.id + '">' + (mine ? '✔ 선택됨' : '선택하기') + '</button>';
+      h += '<div class="dn-box' + (mine ? ' on' : '') + '"><span class="dn-icon">' + a.icon + '</span><strong>' + a.name + '</strong><em>' + a.sub + '</em>' + btn + '</div>';
+    });
+    $('votes').innerHTML = h;
+    $('votes').querySelectorAll('[data-a]').forEach(function (b) {
+      b.onclick = function () {
+        var st = DN.load(), a = DN.areaOf(b.dataset.a);
+        if (st.myArea === a.id) { return; }
+        openPick(a);
+      };
+    });
+    var topName = '<b>' + DN.areaOf(DN.topArea(s)).name + '</b>';
+    var vn = $('voteNote');
+    vn.className = 'dn-callout' + ((s.myArea && !s.declined) || settled ? ' ok' : '');
+    var vt = s.declined ? '현재 참여 안 함 상태라 기부처를 선택할 수 없습니다. 회원님의 몫은 이번 달 가장 많이 선택된 ' + topName + '에 서비스 명의로 기부됩니다. 참여하려면 아래 동의 영역에서 <b>답 바꾸기</b>를 눌러 주세요.' : settled ? '마감되었습니다. 기부가 확정되었습니다.' : (s.myArea ? '<b class="hl">' + DN.areaOf(s.myArea).icon + ' ' + DN.areaOf(s.myArea).name + '</b>을 선택하셨습니다. 마감 전까지 변경할 수 있습니다.' : '아직 기부처를 선택하지 않으셨습니다. <b>마감일까지 선택하지 않으면</b> 이번 달 가장 많이 선택된 ' + topName + '으로 기부됩니다.');
+    vn.innerHTML = '<span>' + vt + '</span>';
+    $('stat').innerHTML = DN.WIN.map(function (w) {
+      var g = DN.tie(w.rank) ? '공동 ' : '';
+      var ar = DN.areaOf(DN.areaFor(s, w));
+      var dec = w.me && s.declined;
+      var ch = dec ? '<span style="color:#8a978f">참여 안 함 · 서비스가 ' + ar.name + '에 기부</span>' : DN.picked(s, w) ? ar.icon + ' ' + ar.name : '<span style="color:#8a978f">아직 안 골랐어요 (다수 선택: ' + ar.name + ')</span>';
+      return '<tr><td>' + g + w.rank + '위</td><td>' + (w.me ? '초록나무 (나)' + (dec ? ' · 참여 안 함' : '') : DN.disp(s, w)) + '</td><td>' + ch + '</td><td>' + DN.num(DN.AMT[w.rank]) + '원</td></tr>';
+    }).join('');
+    // history
+    $('rows').innerHTML = s.history.map(function (r) {
+      return '<tr><td>' + r.month + '</td><td>' + r.who + '</td><td>' + r.rank + '</td><td>' + r.area + '</td><td>' + DN.num(r.amount) + '원</td></tr>';
+    }).join('');
+    $('btnSettle').disabled = settled;
+    $('simNote').textContent = settled ? '→ 마감됨. 메인 배너도 확인해봐요.' : '';
+  }
+  $('btnSettle').onclick = function () {
+    if (!confirm('마감하고 기부를 확정할까요? (시험용)')) { return; }
+    DN.settle(); render();
+  };
+  $('btnReset').onclick = function () { localStorage.removeItem('dnDemo4'); render(); };
+  render();
+})();
+</script>
+</body>
+</html>

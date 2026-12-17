@@ -81,13 +81,14 @@
           <thead>
             <tr>
               <th style="width: 100px">순위</th>
+              <th style="width: 130px">티어</th>
               <th style="text-align: left">닉네임</th>
               <th class="num" style="width: 180px">포인트</th>
             </tr>
           </thead>
           <tbody>
             <tr th:if="${#lists.isEmpty(list)}">
-              <td colspan="3" style="padding: 40px; color: #888;">아직 랭킹에 표시할 회원이 없습니다.</td>
+              <td colspan="4" style="padding: 40px; color: #888;">아직 랭킹에 표시할 회원이 없습니다.</td>
             </tr>
 
             <tr th:each="r : ${list}"
@@ -96,6 +97,18 @@
                 <span class="gv-rankno"
                       th:classappend="${r.ranking <= 3} ? ('rank-' + ${r.ranking})"
                       th:text="${r.ranking}">1</span>
+              </td>
+              <td class="rk-tier">
+                <th:block th:switch="${r.tier}">
+                  <th:block th:case="'BANNED'"></th:block>
+                  <span th:case="'MASTER'" class="tier-badge tier-MASTER"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>에코 마스터</span>
+                  <span th:case="'FOREST'" class="tier-badge tier-FOREST"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>숲</span>
+                  <span th:case="'TREE'" class="tier-badge tier-TREE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>나무</span>
+                  <span th:case="'FLOWER'" class="tier-badge tier-FLOWER"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>꽃</span>
+                  <span th:case="'SPROUT'" class="tier-badge tier-SPROUT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>새싹</span>
+                  <span th:case="'ADMIN'" class="tier-badge tier-ADMIN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>관리자</span>
+                  <span th:case="*" class="tier-badge tier-SEED"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>씨앗</span>
+                </th:block>
               </td>
               <td class="nick">
                 <div class="rk-who">
