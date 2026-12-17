@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>시즌 기록/기부</title>
+    <link rel="stylesheet" th:href="@{/css/green.css}">
+</head>
+<body class="gv gv-mypage">
+    <header th:replace="~{fragments/green :: header('mypage')}"></header>
+
+    <div id="myPageWrap" class="gv-wrap gv-layout">
+        <!-- 왼쪽 사이드바 -->
+        <aside th:replace="~{fragments/green :: side('mypage', 'season')}"></aside>
+
+        <!-- 오른쪽 메인 영역 -->
+        <section id="mypageContent" class="gv-main">
+            <h1 class="gv-title">전체 시즌 기록/기부 내역</h1>
+            <p class="gv-desc">매년 누적 포인트만큼 기부하고, 시즌제로 초기화되는 나의 역대 기록을 확인해요.</p>
+
+            <!-- 상단 요약 카드 3개 -->
+            <div class="season-summary-grid">
+                <div class="season-stat-card">
+                    <span class="season-stat-label">참여 시즌 수</span>
+                    <span class="season-stat-value" id="statSeasonCount">-</span>
+                    <span class="season-stat-sub" id="statSeasonRange">조회 중...</span>
+                </div>
+
+                <div class="season-stat-card">
+                    <span class="season-stat-label">역대 최고 성적</span>
+                    <span class="season-stat-value" id="statBestRank">-</span>
+                    <span class="season-stat-sub" id="statBestMeta">조회 중...</span>
+                </div>
+
+                <div class="season-stat-card">
+                    <span class="season-stat-label">누적 기부 금액</span>
+                    <span class="season-stat-value highlight" id="statTotalDonation">0원</span>
+                    <span class="season-stat-sub">1포인트 = 1원 · 1~3위(공동순위 포함) 기부 대상</span>
+                </div>
+            </div>
+
+            <!-- 시즌별 성적 및 기부 내역 테이블 -->
+            <div class="season-table-card">
+                <h2>시즌별 최종 성적 및 기부 내역</h2>
+                <div class="season-table-wrap">
+                    <table class="season-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 17%;">시즌</th>
+                                <th style="width: 13%;">최종 순위</th>
+                                <th style="width: 15%;">최종 티어</th>
+                                <th style="width: 14%;">획득 포인트</th>
+                                <th style="width: 12%;">기부 현황</th>
+                                <th style="width: 13%;">기부 금액 (1pt=1원)</th>
+                                <th style="width: 16%;">비고</th>
+                            </tr>
+                        </thead>
+                        <tbody id="seasonTableBody">
+                            <tr>
+                                <td colspan="7" class="rank-empty">시즌 기록을 불러오는 중...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 시즌제 및 기부 안내 -->
+            <div class="season-notice-box">
+                <h3>시즌제 및 기부 안내</h3>
+                <ul>
+                    <li>매년 12월 31일 기준으로 한 해 동안 획득한 누적 포인트를 집계하여 최종 순위와 에코 티어를 확정합니다.</li>
+                    <li>해당 연도 포인트 적립 이력이 있는 전체 회원 기준 1~3위(공동순위 포함) 달성 시, 획득 포인트만큼 1포인트당 1원으로 환산하여 전액 기부됩니다.</li>
+                    <li>매년 1월 1일에는 모든 사용자의 순위와 티어가 초기화되며, 포인트 적립 내역이 없어도 기본 등급(씨앗)으로 시작합니다.</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const sidebarRankEl = document.getElementById("sidebarRank");
+        const statSeasonCountEl = document.getElementById("statSeasonCount");
+        const statSeasonRangeEl = document.getElementById("statSeasonRange");
+        const statBestRankEl = document.getElementById("statBestRank");
+        const statBestMetaEl = document.getElementById("statBestMeta");
+        const statTotalDonationEl = document.getElementById("statTotalDonation");
+        const seasonTableBodyEl = document.getElementById("seasonTableBody");
+
+        const WRITER_TIER_MAP = {
+            MASTER: { cls: 'tier-MASTER', label: '에코 마스터', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>' },
+            FOREST: { cls: 'tier-FOREST', label: '숲', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>' },
+            TREE: { cls: 'tier-TREE', label: '나무', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>' },
+            FLOWER: { cls: 'tier-FLOWER', label: '꽃', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>' },
+            SPROUT: { cls: 'tier-SPROUT', label: '새싹', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>' },
+            ADMIN: { cls: 'tier-ADMIN', label: '관리자', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>' },
+            SEED: { cls: 'tier-SEED', label: '씨앗', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>' }
+        };
+
+        function createTierBadge(tierKey) {
+            const info = WRITER_TIER_MAP[tierKey] || WRITER_TIER_MAP.SEED;
+            const span = document.createElement("span");
+            span.className = `tier-badge ${info.cls}`;
+            span.innerHTML = `${info.svg}<span>${info.label}</span>`;
+            return span;
+        }
+
+        function createDonationBadge(status) {
+            const span = document.createElement("span");
+            if (status === "COMPLETED") {
+                span.className = "donation-badge completed";
+                span.textContent = "기부 완료";
+            } else if (status === "PENDING") {
+                span.className = "donation-badge pending";
+                span.textContent = "기부 대기";
+            } else {
+                span.className = "donation-badge none";
+                span.textContent = "미대상";
+            }
+            return span;
+        }
+
+        function formatRankText(item) {
+            if (item.ranking == null) return "-";
+            const base = item.tied ? `${item.ranking}위 (공동)` : `${item.ranking}위`;
+            return item.currentSeason ? `현재 ${base}` : base;
+        }
+
+        function renderSummary(data) {
+        	if (sidebarRankEl) {
+        	    sidebarRankEl.textContent = data.currentRank != null
+        	        ? `랭킹 ${data.currentRank}위`
+        	        : "랭킹 집계 전";
+        	}
+
+            statSeasonCountEl.textContent = `${Number(data.seasonCount || 0)}개 시즌`;
+            statSeasonRangeEl.textContent = data.seasonRange || "-";
+
+            statBestMetaEl.innerHTML = "";
+            if (data.bestRecord) {
+                const b = data.bestRecord;
+                statBestRankEl.textContent = b.tied ? `${b.ranking}위 (공동)` : `${b.ranking}위`;
+
+                const yearSpan = document.createElement("span");
+                yearSpan.textContent = `${b.seasonYear} 시즌 ·`;
+                statBestMetaEl.append(yearSpan, createTierBadge(b.tier));
+            } else {
+                statBestRankEl.textContent = "기록 없음";
+                const baseSpan = document.createElement("span");
+                baseSpan.textContent = "기본 등급 ·";
+                statBestMetaEl.append(baseSpan, createTierBadge("SEED"));
+            }
+
+            statTotalDonationEl.textContent = `${Number(data.totalDonationAmount || 0).toLocaleString()}원`;
+        }
+
+        function renderSeasonTable(seasons) {
+            seasonTableBodyEl.innerHTML = "";
+
+            if (!seasons || seasons.length === 0) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 7;
+                td.className = "rank-empty";
+                td.textContent = "조회된 시즌 기록이 없습니다.";
+                tr.appendChild(td);
+                seasonTableBodyEl.appendChild(tr);
+                return;
+            }
+
+            seasons.forEach((item) => {
+                const tr = document.createElement("tr");
+
+                // 1. 시즌
+                const yearTd = document.createElement("td");
+                const yearText = document.createElement("strong");
+                yearText.textContent = `${item.seasonYear} 시즌`;
+                yearTd.appendChild(yearText);
+                if (item.currentSeason) {
+                    const badge = document.createElement("span");
+                    badge.className = "season-year-badge";
+                    badge.textContent = "(진행 중)";
+                    yearTd.appendChild(badge);
+                }
+
+                // 2. 최종 순위
+                const rankTd = document.createElement("td");
+                rankTd.textContent = formatRankText(item);
+
+                // 3. 최종 티어
+                const tierTd = document.createElement("td");
+                tierTd.appendChild(createTierBadge(item.tier));
+
+                // 4. 획득 포인트
+                const pointTd = document.createElement("td");
+                pointTd.textContent = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
+
+                // 5. 기부 현황
+                const statusTd = document.createElement("td");
+                statusTd.appendChild(createDonationBadge(item.donationStatus));
+
+                // 6. 기부 금액
+                const amountTd = document.createElement("td");
+                if (item.currentSeason) {
+                    amountTd.textContent = "-";
+                } else {
+                    amountTd.textContent = `${Number(item.donationAmount || 0).toLocaleString()}원`;
+                }
+
+                // 7. 비고
+                const noteTd = document.createElement("td");
+                noteTd.textContent = item.note || "-";
+
+                tr.append(yearTd, rankTd, tierTd, pointTd, statusTd, amountTd, noteTd);
+                seasonTableBodyEl.appendChild(tr);
+            });
+        }
+
+        async function loadSeasonRecords() {
+            try {
+                const res = await fetch("/rest/member/season");
+
+                if (res.status === 401) {
+                    alert("로그인이 필요합니다.");
+                    location.href = "/member/logIn";
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || "시즌 기록을 불러오지 못했습니다.");
+                    return;
+                }
+
+                renderSummary(data);
+                renderSeasonTable(data.seasons);
+            } catch (err) {
+                console.error("시즌 기록 조회 오류:", err);
+                alert("서버 통신 중 오류가 발생했습니다.");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadSeasonRecords);
+    </script>
+</body>
+</html>

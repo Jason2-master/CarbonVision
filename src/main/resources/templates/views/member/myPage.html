@@ -26,7 +26,8 @@
             <nav class="mypage-menu">
                 <a href="/member/community">나의 커뮤니티 활동</a>
                 <a href="/member/info">내 정보 조회/수정</a>
-                <a href="/member/point">포인트 적립 내역 조회</a>
+                <a href="/member/point">포인트 적립 내역</a>
+                <a href="/member/season">시즌 기록/기부</a>
                 <a href="/member/withdraw">회원 탈퇴</a>
             </nav>
         </aside>
@@ -97,11 +98,15 @@
                 </div>
 
                 <div class="widget-group">
-                    <h2>현재 랭킹</h2>
-                    <div class="ranking-box" id="rankingList">
-                        <div class="rank-empty">랭킹을 불러오는 중...</div>
-                    </div>
-                </div>
+				    <h2>현재 랭킹</h2>
+				    <a href="/member/season" class="prev-season-summary" id="prevSeasonSummary">
+				        <span class="prev-season-left">지난 시즌 기록 조회 중...</span>
+				        <span class="prev-season-link">전체 기록/기부 보기 ›</span>
+				    </a>
+				    <div class="ranking-box" id="rankingList">
+				        <div class="rank-empty">랭킹을 불러오는 중...</div>
+				    </div>
+				</div>
             </div>
 
             <div class="notice-area">
@@ -134,6 +139,91 @@
         let energyChartInstance = null;
         let hygroChartInstance = null;
         let energyComparisonCache = null;
+        
+        const prevSeasonSummaryEl = document.getElementById("prevSeasonSummary");
+
+        const WRITER_TIER_MAP = {
+            MASTER: { cls: 'tier-MASTER', label: '에코 마스터', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4-2 10z"/></svg>' },
+            FOREST: { cls: 'tier-FOREST', label: '숲', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7z"/><path d="M12 16v5"/></svg>' },
+            TREE: { cls: 'tier-TREE', label: '나무', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3a5 5 0 0 1 5 5c0 2.5-2 4.5-5 4.5S7 10.5 7 8a5 5 0 0 1 5-5z"/></svg>' },
+            FLOWER: { cls: 'tier-FLOWER', label: '꽃', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/></svg>' },
+            SPROUT: { cls: 'tier-SPROUT', label: '새싹', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>' },
+            ADMIN: { cls: 'tier-ADMIN', label: '관리자', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>' },
+            SEED: { cls: 'tier-SEED', label: '씨앗', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 7.5 6 11a6 6 0 1 1-12 0c0-3.5 2-7 6-11z"/></svg>' }
+        };
+
+        function createTierBadge(tierKey) {
+            const info = WRITER_TIER_MAP[tierKey] || WRITER_TIER_MAP.SEED;
+            const span = document.createElement("span");
+            span.className = `tier-badge ${info.cls}`;
+            span.innerHTML = `${info.svg}<span>${info.label}</span>`;
+            return span;
+        }
+
+        function renderPrevSeasonSummary(prevSeason) {
+            if (!prevSeasonSummaryEl) return;
+            prevSeasonSummaryEl.innerHTML = "";
+
+            const leftWrap = document.createElement("span");
+            leftWrap.className = "prev-season-left";
+
+            if (prevSeason) {
+                const rankText = prevSeason.ranking != null
+                    ? (prevSeason.tied ? `${prevSeason.ranking}위 (공동)` : `${prevSeason.ranking}위`)
+                    : "순위 없음";
+                const textSpan = document.createElement("span");
+                textSpan.textContent = `지난 시즌(${prevSeason.seasonYear}년): ${rankText}`;
+                leftWrap.append(textSpan, createTierBadge(prevSeason.tier));
+            } else {
+                const textSpan = document.createElement("span");
+                textSpan.textContent = "지난 시즌 기록 없음 · 기본 등급";
+                leftWrap.append(textSpan, createTierBadge("SEED"));
+            }
+
+            const linkSpan = document.createElement("span");
+            linkSpan.className = "prev-season-link";
+            linkSpan.textContent = "전체 기록/기부 보기 ›";
+
+            prevSeasonSummaryEl.append(leftWrap, linkSpan);
+        }
+
+        function renderRanking(myRank, aroundRanking) {
+            sidebarRankEl.textContent = myRank != null ? `랭킹 ${myRank}위` : "랭킹 집계 제외";
+            rankingListEl.innerHTML = "";
+
+            if (!aroundRanking || aroundRanking.length === 0) {
+                const emptyDiv = document.createElement("div");
+                emptyDiv.className = "rank-empty";
+                emptyDiv.textContent = "현재 랭킹 집계 대상이 아닙니다.";
+                rankingListEl.appendChild(emptyDiv);
+                return;
+            }
+
+            aroundRanking.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = item.isMe ? "rank-item my-rank" : "rank-item";
+
+                const leftSpan = document.createElement("span");
+                leftSpan.className = "rank-left";
+
+                const numSpan = document.createElement("span");
+                numSpan.className = "rank-num";
+                numSpan.textContent = `${item.ranking}위`;
+
+                const nickSpan = document.createElement("span");
+                nickSpan.className = "rank-nick";
+                nickSpan.textContent = `${item.nickname || "-"}님`;
+
+                // 순위와 닉네임 사이에 칭호 뱃지 배치
+                leftSpan.append(numSpan, createTierBadge(item.tier), nickSpan);
+
+                const rightSpan = document.createElement("span");
+                rightSpan.textContent = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
+
+                div.append(leftSpan, rightSpan);
+                rankingListEl.appendChild(div);
+            });
+        }
 
         const ENERGY_COLORS = {
             1: { prev: "#a3c4b3", curr: "#2a8a52" }, // 전기 (그린)
@@ -656,32 +746,6 @@
             });
         }
 
-        function renderRanking(myRank, aroundRanking) {
-            sidebarRankEl.textContent = myRank != null ? `랭킹 ${myRank}위` : "랭킹 집계 제외";
-            rankingListEl.innerHTML = "";
-
-            if (!aroundRanking || aroundRanking.length === 0) {
-                const emptyDiv = document.createElement("div");
-                emptyDiv.className = "rank-empty";
-                emptyDiv.textContent = "현재 랭킹 집계 대상이 아닙니다.";
-                rankingListEl.appendChild(emptyDiv);
-                return;
-            }
-
-            aroundRanking.forEach((item) => {
-                const div = document.createElement("div");
-                div.className = item.isMe ? "rank-item my-rank" : "rank-item";
-
-                const leftSpan = document.createElement("span");
-                leftSpan.textContent = `${item.ranking}위 ${item.nickname || "-"}님`;
-
-                const rightSpan = document.createElement("span");
-                rightSpan.textContent = `${Number(item.totalPoint || 0).toLocaleString()}pt`;
-
-                div.append(leftSpan, rightSpan);
-                rankingListEl.appendChild(div);
-            });
-        }
 
         async function loadMyPageDashboard() {
             try {
@@ -703,6 +767,7 @@
                 renderMonthlyChart(data.monthlyPoints);
                 renderRecentPoints(data.recentPoints);
                 renderRanking(data.myRank, data.aroundRanking);
+                renderPrevSeasonSummary(data.prevSeason);
             } catch (err) {
                 console.error(err);
                 alert("서버 통신 중 오류가 발생했습니다.");

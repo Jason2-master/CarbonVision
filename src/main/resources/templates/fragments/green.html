@@ -69,7 +69,8 @@
 			<th:block th:unless="${session.loginUser.memberRole == 'ADMIN'}">
 				<a th:href="@{/member/community}" th:classappend="${active == 'community'} ? 'on'">나의 커뮤니티 활동</a>
 				<a th:href="@{/member/info}" th:classappend="${active == 'info'} ? 'on'">내 정보 조회/수정</a>
-				<a th:href="@{/member/point}" th:classappend="${active == 'point'} ? 'on'">포인트 적립 내역 조회</a>
+				<a th:href="@{/member/point}" th:classappend="${active == 'point'} ? 'on'">포인트 적립 내역</a>
+				<a th:href="@{/member/season}" th:classappend="${active == 'season'} ? 'on'">시즌 기록/기부</a>
 				<a th:href="@{/member/withdraw}" th:classappend="${active == 'withdraw'} ? 'on'">회원 탈퇴</a>
 			</th:block>
 			<th:block th:if="${session.loginUser.memberRole == 'ADMIN'}">
