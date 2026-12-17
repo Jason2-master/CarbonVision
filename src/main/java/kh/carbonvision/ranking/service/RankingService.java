@@ -19,6 +19,11 @@ public class RankingService {
         return rankingMapper.selectRankingList(period);
 
     }
+    public ArrayList<Ranking> selectRankingList(String period, Integer season) {
+
+        return rankingMapper.selectRankingList(period, season);
+
+    }
     public long getTotalIssuedPoint() {
         return rankingMapper.selectTotalIssuedPoint();
     }

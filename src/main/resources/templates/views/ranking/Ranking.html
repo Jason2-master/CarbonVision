@@ -11,18 +11,25 @@
 
   <header th:replace="~{fragments/green :: header('ranking')}"></header>
   <div class="gv-wrap gv-layout">
-    <aside th:replace="~{fragments/green :: side('ranking', ${period})}"></aside>
+    <div class="rk-left">
+      <aside th:replace="~{fragments/green :: side('ranking', ${period})}"></aside>
+      <details class="rk-season" th:open="${period == 'SEASON'}">
+        <summary th:text="${period == 'SEASON'} ? |${season} 시즌| : '시즌 선택'">2026 시즌</summary>
+        <div class="rk-list">
+          <a th:each="s : ${seasons}" th:href="${period == 'SEASON' and season == s} ? @{/ranking/list(period='ALL')} : @{/ranking/list(period='SEASON', season=${s})}" th:classappend="${period == 'SEASON' and season == s} ? 'on'" th:text="|${s} 시즌|">2026 시즌</a>
+        </div>
+      </details>
+    </div>
     <div class="gv-main">
 
       <div class="gv-tools">
         <div>
-          <h1 class="gv-title" th:text="${period == 'MONTH' ? '이번 달 포인트 랭킹' : (period == 'YEAR' ? '올해 포인트 랭킹' : '전체 포인트 랭킹')}">포인트 랭킹</h1>
-          <p class="gv-desc" style="margin: 0;" th:text="${period == 'MONTH' ? '이번 달에 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : (period == 'YEAR' ? '올해 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : '회원별 누적 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.')}">설명</p>
+          <h1 class="gv-title" th:text="${period == 'MONTH' ? '이번 달 포인트 랭킹' : (period == 'SEASON' ? season + ' 시즌 포인트 랭킹' : '전체 포인트 랭킹')}">포인트 랭킹</h1>
+          <p class="gv-desc" style="margin: 0;" th:text="${period == 'MONTH' ? '이번 달에 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : (period == 'SEASON' ? season + '년 1월 1일부터 12월 31일까지 받은 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.' : '회원별 누적 포인트가 많은 순서입니다. 포인트가 같으면 같은 순위입니다.')}">설명</p>
         </div>
         <div class="gv-pills">
           <a th:href="@{/ranking/list(period='ALL')}" th:classappend="${period == 'ALL'} ? 'active'">전체</a>
           <a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${period == 'MONTH'} ? 'active'">이번 달</a>
-          <a th:href="@{/ranking/list(period='YEAR')}" th:classappend="${period == 'YEAR'} ? 'active'">올해</a>
         </div>
       </div>
 
@@ -54,7 +61,7 @@
 
       <th:block th:if="${session.loginUser != null}">
         <div class="rk-sum" th:each="r : ${list}" th:if="${r.memberNo == session.loginUser.memberNo}">
-          <p class="rk-head"><strong th:text="${session.loginUser.nickname}">닉네임</strong>님의 <span th:text="${period == 'MONTH' ? '이번 달' : (period == 'YEAR' ? '올해' : '누적')}">누적</span> 기록</p>
+          <p class="rk-head"><strong th:text="${session.loginUser.nickname}">닉네임</strong>님의 <span th:text="${period == 'MONTH' ? '이번 달' : (period == 'SEASON' ? season + ' 시즌' : '누적')}">누적</span> 기록</p>
           <ul>
             <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg></i><span>내 순위</span><b th:text="|${r.ranking}위|">1위</b></li>
             <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg></i><span>내 포인트</span><b th:text="|${#numbers.formatInteger(r.totalPoint, 1, 'COMMA')}P|">0P</b></li>

@@ -13,4 +13,14 @@ body.gv-rank .tier-FLOWER { background: #fef3c7; color: #b45309; border-color: #
 body.gv-rank .tier-SPROUT { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 body.gv-rank .tier-SEED { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 body.gv-rank .tier-ADMIN { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
-  
+body.gv-rank .rk-left { display: flex; flex-direction: column; gap: 14px; }
+body.gv-rank .rk-season { background: #fff; border: 1px solid #edf5f0; border-radius: 20px; box-shadow: 0 14px 34px -18px rgba(16, 86, 52, .2); padding: 10px; }
+body.gv-rank .rk-season summary { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-radius: 999px; background: #1f6b43; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; list-style: none; user-select: none; box-shadow: 0 2px 6px rgba(31, 107, 67, .3); }
+body.gv-rank .rk-season summary::-webkit-details-marker { display: none; }
+body.gv-rank .rk-season summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+body.gv-rank .rk-season[open] summary::after { transform: rotate(-135deg) translate(-1px, -1px); }
+body.gv-rank .rk-list { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
+body.gv-rank .rk-list a { display: block; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #555; text-decoration: none; }
+body.gv-rank .rk-list a:not(.on):hover { background: #f3faf5; }
+body.gv-rank .rk-list a.on { background: #e3f3e8; color: #1f7a4a; font-weight: 800; }
+body.gv-rank .rk-list a.on::after { content: '✓'; float: right; }
