@@ -3,6 +3,10 @@
     --gv-font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
+html {
+    scrollbar-gutter: stable;
+}
+
 body.gv, body.gv button, body.gv input, body.gv select, body.gv textarea {
     font-family: var(--gv-font);
 }
