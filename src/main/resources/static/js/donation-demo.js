@@ -128,7 +128,7 @@
         + '<span class="dots"></span><span class="am">' + (tieLb ? '각 ' : '') + num(AMT[r]) + '원</span></div>';
     });
     el.innerHTML = '<div class="dn-vb"><div class="dn-l"><small>12월 나눔 주인공<i class="dn-tag" style="color:#1a1a1a">예시</i></small><strong>' + num(total())
-      + '원</strong><small>주인공 닉네임으로 기부</small><small class="st">' + status + '</small><a href="/donation-page-test.html">나눔 페이지 보기 →</a></div>'
+      + '원</strong><small>주인공 닉네임으로 기부</small><small class="st">' + status + '</small><a href="/donation">나눔 페이지 보기 →</a></div>'
       + '<div class="dn-r"><small>11월 랭킹 1~3위 · 동의한 회원만 닉네임이 보여요</small>' + rows + '</div></div>';
   }
 

@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var lines = items.concat(items[0]).map(function (x) { return '<span class="' + cls + '">' + x + '</span>'; }).join('');
     return '<span class="rl"><span class="dn-strip" style="display:block;animation: dn-roll-' + k + ' ' + (k * 2) + 's ease-in-out infinite;">' + lines + '</span></span>';
   }    function build(v) {
-    var s = DN.load(), url = '/donation-page-test.html', amt = DN.num(DN.total()) + '원';
+    var s = DN.load(), url = '/donation', amt = DN.num(DN.total()) + '원';
     var e = document.createElement('div');
     e.className = 'dn2 dn2-' + v;
     if (v === 'a') {
