@@ -19,7 +19,7 @@
 				<a th:href="@{/info-board/list}">정보게시판</a>
 				<a th:href="@{/notice/list}">공지사항</a>
 				<a th:href="@{/faq}">FAQ</a>
-				<a th:href="@{/support}">고객센터</a>
+				<a th:href="@{/support}" th:classappend="${active == 'support'} ? 'on'">고객센터</a>
 			</div>
 		</div>
 	</nav>
@@ -81,7 +81,7 @@
 		<h4>고객 안내</h4>
 		<a th:href="@{/notice/list}" th:classappend="${active == 'notice'} ? 'on'">공지사항</a>
 		<a th:href="@{/faq}" th:classappend="${active == 'faq'} ? 'on'">자주 하는 질문</a>
-		<a th:href="@{/support}">고객센터</a>
+		<a th:href="@{/support}" th:classappend="${active == 'support'} ? 'on'">고객센터</a>
 	</th:block>
 	<th:block th:if="${group == 'guide'}">
 		<h4>이용 안내</h4>

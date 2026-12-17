@@ -65,6 +65,7 @@
 		</div>
 
 		
+<span id="dnSeed" hidden th:text="${@donationService.seedJsonFor(session.loginUser)}">{}</span>
 <script src="/js/donation-demo.js"></script>
 <style>
   .dn2 { color: #1a1a1a; font-size: 13px; }
@@ -133,11 +134,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var e = document.createElement('div');
     e.className = 'dn2 dn2-' + v;
     if (v === 'a') {
-      e.innerHTML = HEART + '<span class="lb">12월 나눔 주인공<i class="tg">예시</i></span>' + roll(true) + '<a class="go" href="' + url + '">보기 →</a>';
+      e.innerHTML = HEART + '<span class="lb">' + DN.SEASON + ' 시즌 나눔 주인공</span>' + roll(true) + '<a class="go" href="' + url + '">보기 →</a>';
     } else if (v === 'b') {
-      e.innerHTML = HEART + '<div class="bx"><span class="lb">12월 나눔 주인공 · <em>' + amt + '</em></span>' + roll() + '</div><a class="go" href="' + url + '">→</a>';
+      e.innerHTML = HEART + '<div class="bx"><span class="lb">' + DN.SEASON + ' 시즌 나눔 주인공 · <em>' + amt + '</em></span>' + roll() + '</div><a class="go" href="' + url + '">→</a>';
     } else {
-      e.innerHTML = HEART + '<span>12월 나눔 주인공</span>' + roll() + '<span><em>' + amt + '</em> 기부<i class="tg">예시</i></span><a class="go" href="' + url + '">자세히 보기 →</a>';
+      e.innerHTML = HEART + '<span>' + DN.SEASON + ' 시즌 나눔 주인공</span>' + roll() + '<span><em>' + amt + '</em> 기부</span><a class="go" href="' + url + '">자세히 보기 →</a>';
     }
     return e;
   }

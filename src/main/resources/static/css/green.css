@@ -5749,6 +5749,26 @@ body.gv-mypage .hygro-empty {
     background: rgba(255, 255, 255, .85);
 }
 
+/* header: nav stays centered whether logged in or out */
+.gv-header {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+}
+
+.gv-header .gv-nav {
+    margin: 0;
+    justify-self: center;
+}
+
+.gv-header .gv-user {
+    justify-self: end;
+}
+
+@media (max-w-finalidth: 1000px) {
+    .gv-header {
+        display: flex;
+    }
+}
 /* 마이페이지: 에코 티어 뱃지 (타 페이지 충돌 방지를 위해 gv-mypage로 격리) */
 body.gv-mypage .tier-badge {
     display: inline-flex;
