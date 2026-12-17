@@ -96,6 +96,15 @@ public class MemberViewController {
 	    return "community";
 	}
 	
+	@GetMapping("season")
+	public String season(HttpSession session) {
+	    Member loginUser = (Member) session.getAttribute("loginUser");
+	    if (loginUser == null) {
+	        return "redirect:/member/logIn";
+	    }
+	    return "season";
+	}
+	
 	private void saveBeforeUrl(HttpServletRequest request, HttpSession session) {
 	    String referer = request.getHeader("Referer");
 	    String origin = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();

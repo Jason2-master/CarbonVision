@@ -13,6 +13,12 @@
 	.char-count.over { color: #dc3545; font-weight: 700; }
 	.file-list { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
 	.file-list li { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border: 1px solid; border-radius: 4px; }
+	.file-name-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+	.file-name-wrap.has-preview .file-name { cursor: pointer; }
+	.file-name-wrap.has-preview .file-name:hover { text-decoration: underline; color: #1f6b43; }
+	.file-preview-pop { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 1000; padding: 6px; border: 1px solid #d7e6dc; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); pointer-events: none; }
+	.file-preview-pop img { display: block; max-width: 240px; max-height: 180px; width: auto; height: auto; border-radius: 6px; object-fit: contain; }
+	.file-name-wrap.has-preview:hover .file-preview-pop { display: block; }
 	.form-options { display: flex; gap: 16px; margin-bottom: 20px; }
 	.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 	.form-actions a, .form-actions button { padding: 8px 16px; border: 1px solid; border-radius: 4px; text-decoration: none; }
@@ -122,13 +128,44 @@
 		const selectedFiles = new DataTransfer();
 		const maxFileSize = 20 * 1024 * 1024;
 		const maxTotalSize = 50 * 1024 * 1024;
+		let previewObjectUrls = [];
+
+		function clearPreviewUrls() {
+			previewObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+			previewObjectUrls = [];
+		}
+
+		function isImageFile(file) {
+			if (file.type && file.type.startsWith("image/")) return true;
+			return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name);
+		}
 
 		function renderFileList() {
+			clearPreviewUrls();
 			fileListEl.innerHTML = "";
 			Array.from(selectedFiles.files).forEach((file, idx) => {
 				const li = document.createElement("li");
+
+				const nameWrap = document.createElement("span");
+				nameWrap.className = "file-name-wrap";
+
 				const nameSpan = document.createElement("span");
+				nameSpan.className = "file-name";
 				nameSpan.textContent = file.name;
+				nameWrap.appendChild(nameSpan);
+
+				if (isImageFile(file)) {
+					nameWrap.classList.add("has-preview");
+					const previewBox = document.createElement("div");
+					previewBox.className = "file-preview-pop";
+					const previewImg = document.createElement("img");
+					const objectUrl = URL.createObjectURL(file);
+					previewObjectUrls.push(objectUrl);
+					previewImg.src = objectUrl;
+					previewImg.alt = file.name;
+					previewBox.appendChild(previewImg);
+					nameWrap.appendChild(previewBox);
+				}
 
 				const removeBtn = document.createElement("button");
 				removeBtn.type = "button";
@@ -144,7 +181,7 @@
 					renderFileList();
 				});
 
-				li.appendChild(nameSpan);
+				li.appendChild(nameWrap);
 				li.appendChild(removeBtn);
 				fileListEl.appendChild(li);
 			});

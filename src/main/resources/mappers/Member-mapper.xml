@@ -5,19 +5,21 @@
 	namespace="kh.carbonvision.member.model.mapper.MemberMapper">
 
 	<select id="logIn" resultType="Member">
-		SELECT
-		M.*,
-		NVL((
-		SELECT SUM(
-		NVL(P.POINT_AMOUNT, 0) +
-		NVL(P.CHALLENGE_POINT, 0)
-		)
-		FROM POINT_HISTORY P
-		WHERE P.MEMBER_NO = M.MEMBER_NO
-		), 0) AS POINT
-		FROM MEMBER M
-		WHERE M.MEMBER_ID = #{memberId}
-		AND M.MEMBER_STATUS = 'Y'
+	    SELECT
+	        M.*,
+	        NVL((
+	            SELECT SUM(
+	                NVL(P.POINT_AMOUNT, 0) +
+	                NVL(P.CHALLENGE_POINT, 0)
+	            )
+	            FROM POINT_HISTORY P
+	            WHERE P.MEMBER_NO = M.MEMBER_NO
+	              AND P.POINT_DATE &gt;= TRUNC(SYSDATE, 'YYYY')
+	              AND P.POINT_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'YYYY'), 12)
+	        ), 0) AS POINT
+	    FROM MEMBER M
+	    WHERE M.MEMBER_ID = #{memberId}
+	      AND M.MEMBER_STATUS = 'Y'
 	</select>
 
 
@@ -244,4 +246,68 @@
         )
         WHERE RNUM &gt;= #{startRow}
     </select>
+    
+    <!-- 마이페이지: 전년/금년 에너지 사용량 비교 (월별·에너지별 최신 성공 1건만 추출) -->
+	<select id="selectEnergyUsageForComparison" resultType="kh.carbonvision.member.model.dto.EnergyUsageDto">
+	    SELECT
+	        USAGE_YM,
+	        ENERGY_TYPE_NO,
+	        USAGE_AMOUNT
+	    FROM (
+	        SELECT
+	            B.USAGE_YM,
+	            B.ENERGY_TYPE_NO,
+	            B.USAGE_AMOUNT,
+	            ROW_NUMBER() OVER (
+	                PARTITION BY B.USAGE_YM, B.ENERGY_TYPE_NO
+	                ORDER BY B.REG_DATE DESC NULLS LAST, B.ANALYSIS_NO DESC
+	            ) AS RN
+	        FROM BILL_ANALYSIS B
+	        JOIN MEMBER M ON B.MEMBER_NO = M.MEMBER_NO
+	        WHERE B.MEMBER_NO = #{memberNo}
+	          AND M.MEMBER_STATUS = 'Y'
+	          AND B.ANALYSIS_STATUS = 'Y'
+	          AND B.ENERGY_TYPE_NO IN (1, 2, 3)
+	          AND B.USAGE_YM &gt;= #{prevYear} || '-01'
+	          AND B.USAGE_YM &lt;= #{currYear} || '-12'
+	    )
+	    WHERE RN = 1
+	    ORDER BY ENERGY_TYPE_NO ASC, USAGE_YM ASC
+	</select>
+	
+	<select id="selectSeasonRecordList" parameterType="_int"
+        resultType="kh.carbonvision.member.model.dto.SeasonRecordDto">
+    SELECT
+        SEASON_YEAR,
+        TOTAL_POINT,
+        RANKING,
+        SAME_RANK_COUNT,
+        ORDER_NO,
+        TOTAL_MEMBERS
+    FROM (
+        SELECT
+            SEASON_YEAR,
+            MEMBER_NO,
+            TOTAL_POINT,
+            DENSE_RANK() OVER (PARTITION BY SEASON_YEAR ORDER BY TOTAL_POINT DESC) AS RANKING,
+            COUNT(*) OVER (PARTITION BY SEASON_YEAR, TOTAL_POINT) AS SAME_RANK_COUNT,
+            ROW_NUMBER() OVER (PARTITION BY SEASON_YEAR ORDER BY TOTAL_POINT DESC, MEMBER_NO ASC) AS ORDER_NO,
+            COUNT(*) OVER (PARTITION BY SEASON_YEAR) AS TOTAL_MEMBERS
+        FROM (
+            SELECT
+                TO_NUMBER(TO_CHAR(P.POINT_DATE, 'YYYY')) AS SEASON_YEAR,
+                P.MEMBER_NO,
+                NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) AS TOTAL_POINT
+            FROM POINT_HISTORY P
+            JOIN MEMBER M ON P.MEMBER_NO = M.MEMBER_NO
+            WHERE P.POINT_DATE IS NOT NULL
+              AND M.MEMBER_STATUS = 'Y'
+              AND M.MEMBER_ROLE = 'USER'
+            GROUP BY TO_NUMBER(TO_CHAR(P.POINT_DATE, 'YYYY')), P.MEMBER_NO
+            HAVING NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) &gt; 0
+        )
+    )
+    WHERE MEMBER_NO = #{memberNo}
+    ORDER BY SEASON_YEAR DESC
+</select>
 </mapper>
