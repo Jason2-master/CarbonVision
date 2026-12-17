@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -94,22 +94,9 @@
 </style>
 </head>
 <body class="gv gv-rank">
-<header class="gv-header">
-  <a class="gv-logo" href="/home"><img src="/images/logo.png" alt="CarbonVision"></a>
-  <nav class="gv-nav">
-    <a href="/home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
-    <a href="/usage-stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>사용량</a>
-    <a href="/challenge/list"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>챌린지</a>
-    <a href="/ranking/list"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>랭킹</a>
-    <a class="on" href="/donation-page-test.html"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>나눔</a>
-    <a href="/board/list"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>커뮤니티</a>
-  </nav>
-  <div class="gv-user">
-    <a class="gv-name" href="#"><i class="gv-av"></i><span>초록나무님</span></a>
-  </div>
-</header>
+<header th:replace="~{fragments/green :: header('donate')}"></header>
 
-<div class="gv-wrap gv-layout"><aside class="gv-side"><h4>랭킹</h4><a href="/ranking/list?period=SEASON">시즌 랭킹</a><a href="/ranking/list?period=MONTH">월간 랭킹</a><a class="on" href="/donation-page-test.html">나눔 주인공</a></aside><main class="gv-main">
+<div class="gv-wrap gv-layout"><aside th:replace="~{fragments/green :: side('ranking', 'DONATE')}"></aside><main class="gv-main">
   <h1 class="dn-title">나눔 주인공</h1>
   <p class="dn-lead">매달 랭킹 <em class="key">1~3위 회원의 닉네임으로</em> <b>국내 기후재난 피해지역</b>에 기부합니다.</p>
 

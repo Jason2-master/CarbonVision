@@ -10,7 +10,7 @@
 		<a th:href="@{/usage-stats}" th:classappend="${active == 'usage'} ? 'on'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>사용량</a>
 		<a th:href="@{/challenge/list}" th:classappend="${active == 'challenge'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 9-5 15-13 15"/><path d="M5 19 13 11"/></svg>챌린지</a>
 		<a th:href="@{/ranking/list}" th:classappend="${active == 'ranking'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg>랭킹</a>
-		<a th:href="@{/donation-page-test.html}" th:classappend="${active == 'donate'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>나눔</a>
+		<a th:href="@{/donation}" th:classappend="${active == 'donate'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>나눔</a>
 		<a th:href="@{/board/list}" th:classappend="${active == 'community'} ? 'on'"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>커뮤니티</a>
 		<div class="gv-more" th:classappend="${active == 'more'} ? 'on'">
 			<button type="button"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>더보기</button>
@@ -43,7 +43,7 @@
 		<h4>랭킹</h4>
 		<a th:href="@{/ranking/list(period='SEASON')}" th:classappend="${active == 'SEASON'} ? 'on'">시즌 랭킹</a>
 		<a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${active == 'MONTH'} ? 'on'">월간 랭킹</a>
-		<a th:href="@{/donation-page-test.html}">나눔 주인공</a>
+		<a th:href="@{/donation}" th:classappend="${active == 'DONATE'} ? 'on'">나눔 주인공</a>
 	</th:block>
 	<th:block th:if="${group == 'community'}">
 		<h4>커뮤니티</h4>
