@@ -43,7 +43,7 @@
 		<h4>랭킹</h4>
 		<a th:href="@{/ranking/list(period='ALL')}" th:classappend="${active == 'ALL'} ? 'on'">전체 랭킹</a>
 		<a th:href="@{/ranking/list(period='MONTH')}" th:classappend="${active == 'MONTH'} ? 'on'">월간 랭킹</a>
-		<a th:href="@{/ranking/list(period='YEAR')}" th:classappend="${active == 'YEAR'} ? 'on'">연간 랭킹</a>
+		<a th:href="@{/ranking/list(period='SEASON')}" th:classappend="${active == 'SEASON'} ? 'on'">시즌 랭킹</a>
 		<a th:href="@{/donation-page-test.html}">나눔 주인공</a>
 	</th:block>
 	<th:block th:if="${group == 'community'}">
