@@ -13,4 +13,5 @@ public interface RankingMapper {
     ArrayList<Ranking> selectRankingList(@Param("period") String period);
     ArrayList<Ranking> selectRankingList(@Param("period") String period, @Param("season") Integer season);
     long selectTotalIssuedPoint();
+    long selectMemberSeasonPoint(@Param("memberNo") int memberNo, @Param("season") int season);
 }

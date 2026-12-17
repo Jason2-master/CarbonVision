@@ -60,7 +60,7 @@
 			<div class="summary-item" th:if="${session.loginUser != null}">
 				<i class="si"><svg class="li" aria-hidden="true"><use href="#i-gift"/></svg></i>
 					<div class="label">내 보유 포인트</div>
-				<div class="num"><span th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span>P</div>
+				<div class="num"><span th:text="${#numbers.formatInteger(@rankingService.selectMemberSeasonPoint(session.loginUser.memberNo, T(java.time.Year).now().getValue()), 1, 'COMMA')}">0</span>P</div>
 			</div>
 		</div>
 

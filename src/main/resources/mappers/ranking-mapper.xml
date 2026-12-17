@@ -60,6 +60,13 @@
 		) R
 		ORDER BY R.TOTAL_POINT DESC, R.MEMBER_NO
 	</select>
+	<select id="selectMemberSeasonPoint" resultType="long">
+		SELECT NVL(SUM(NVL(POINT_AMOUNT, 0) + NVL(CHALLENGE_POINT, 0)), 0)
+		FROM POINT_HISTORY
+		WHERE MEMBER_NO = #{memberNo}
+		AND POINT_DATE &gt;= TO_DATE(#{season} || '-01-01', 'YYYY-MM-DD')
+		AND POINT_DATE &lt; ADD_MONTHS(TO_DATE(#{season} || '-01-01', 'YYYY-MM-DD'), 12)
+	</select>
 	<select id="selectTotalIssuedPoint" resultType="long">
 		SELECT
 		NVL(
