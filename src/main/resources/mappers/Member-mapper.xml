@@ -5,19 +5,21 @@
 	namespace="kh.carbonvision.member.model.mapper.MemberMapper">
 
 	<select id="logIn" resultType="Member">
-		SELECT
-		M.*,
-		NVL((
-		SELECT SUM(
-		NVL(P.POINT_AMOUNT, 0) +
-		NVL(P.CHALLENGE_POINT, 0)
-		)
-		FROM POINT_HISTORY P
-		WHERE P.MEMBER_NO = M.MEMBER_NO
-		), 0) AS POINT
-		FROM MEMBER M
-		WHERE M.MEMBER_ID = #{memberId}
-		AND M.MEMBER_STATUS = 'Y'
+	    SELECT
+	        M.*,
+	        NVL((
+	            SELECT SUM(
+	                NVL(P.POINT_AMOUNT, 0) +
+	                NVL(P.CHALLENGE_POINT, 0)
+	            )
+	            FROM POINT_HISTORY P
+	            WHERE P.MEMBER_NO = M.MEMBER_NO
+	              AND P.POINT_DATE &gt;= TRUNC(SYSDATE, 'YYYY')
+	              AND P.POINT_DATE &lt; ADD_MONTHS(TRUNC(SYSDATE, 'YYYY'), 12)
+	        ), 0) AS POINT
+	    FROM MEMBER M
+	    WHERE M.MEMBER_ID = #{memberId}
+	      AND M.MEMBER_STATUS = 'Y'
 	</select>
 
 
