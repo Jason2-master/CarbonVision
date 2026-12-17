@@ -24,6 +24,9 @@ public class RankingService {
         return rankingMapper.selectRankingList(period, season);
 
     }
+    public long selectMemberSeasonPoint(int memberNo, int season) {
+        return rankingMapper.selectMemberSeasonPoint(memberNo, season);
+    }
     public long getTotalIssuedPoint() {
         return rankingMapper.selectTotalIssuedPoint();
     }
