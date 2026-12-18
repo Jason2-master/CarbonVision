@@ -160,14 +160,18 @@
     $('pk').classList.add('on');
     $('pkNo').onclick = closePick;
     $('pkYes').onclick = function () {
-      var s2 = DN.load(); s2.myArea = a.id; DN.save(s2); render();
-      $('pkBody').innerHTML = '<div class="pk-done"><span class="pk-check"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>'
-        + '<h3>선택이 완료되었습니다</h3><p><b>' + a.name + '</b>이 기부처로 선택되었습니다.<br>마감일에 ' + (s2.consent ? NICK : '익명') + ' 명의로 ' + DN.num(MYAMT) + '원이 기부됩니다.</p>'
-        + '<p style="font-size:12px;color:#8a978f">마감 전까지 다른 기부처로 변경할 수 있습니다.</p>'
-        + '<div class="pk-act"><button type="button" class="fill" id="pkOk">확인</button></div></div>';
-      $('pkOk').onclick = closePick;
-    };
-  }
+      $('pkYes').disabled = true;
+      DN.post('/donation/choose', { targetNo: a.no }, function (ok) {
+        if (!ok) { closePick(); return; }
+        render();
+        var s2 = DN.load();
+        $('pkBody').innerHTML = '<div class="pk-done"><span class="pk-check"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>'
+          + '<h3>선택이 완료되었습니다</h3><p><b>' + a.name + '</b>이 기부처로 선택되었습니다.<br>마감일에 ' + (s2.consent ? NICK : '익명') + ' 명의로 ' + DN.num(MYAMT) + '원이 기부됩니다.</p>'
+          + '<p style="font-size:12px;color:#8a978f">마감 전까지 다른 기부처로 변경할 수 있습니다.</p>'
+          + '<div class="pk-act"><button type="button" class="fill" id="pkOk">확인</button></div></div>';
+        $('pkOk').onclick = closePick;
+      });
+    };  }
   $('pkX').onclick = closePick;
   $('pk').addEventListener('click', function (e) { if (e.target === $('pk')) { closePick(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePick(); } });
@@ -194,15 +198,13 @@
     var y = $('btnYes'), n = $('btnNo'), u = $('btnUndo'), w = $('btnWd');
     if (y) y.onclick = function () {
       if (!$('ck1').checked || !$('ck2').checked) { alert('필수 항목에 모두 체크해야 동의할 수 있어요.'); return; }
-      var st = DN.load(); st.consent = true; st.opt = { promo: $('op1').checked }; DN.save(st); render();
+      DN.post('/donation/consent', { consentYn: 'Y', promoYn: $('op1').checked ? 'Y' : 'N' }, function (ok) { if (ok) { render(); } });
     };
-    if (n) n.onclick = function () { var st = DN.load(); st.consent = false; st.opt = { promo: false }; DN.save(st); render(); };
-    if (u) u.onclick = function () { var st = DN.load(); st.consent = null; st.opt = { promo: false }; DN.save(st); render(); };
+    if (n) n.onclick = function () { DN.post('/donation/consent', { consentYn: 'N', promoYn: 'N' }, function (ok) { if (ok) { render(); } }); };
+    if (u) u.onclick = function () { DN.post('/donation/consent/reset', {}, function (ok) { if (ok) { render(); } }); };
     if (w) w.onclick = function () {
       if (!confirm('동의를 철회하면 닉네임이 익명으로 바뀌어요. 이미 끝난 기부는 취소되지 않아요. 철회할까요?')) { return; }
-      var st = DN.load(); st.consent = false; st.opt = { promo: false };
-      st.history.forEach(function (r) { if (r.year === String(DN.SEASON) && r.who === NICK) { r.who = '익명'; } });
-      DN.save(st); render();
+      DN.post('/donation/consent', { consentYn: 'N', promoYn: 'N' }, function (ok) { if (ok) { render(); } });
     };
   }
 

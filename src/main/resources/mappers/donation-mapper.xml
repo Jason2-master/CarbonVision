@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.carbonvision.ranking.mapper.DonationMapper">
+
+	<!-- 사용 중인 기부처 목록 -->
+	<select id="selectTargetList"
+		resultType="kh.carbonvision.ranking.model.DonationTarget">
+		SELECT TARGET_NO, TARGET_NAME, DISASTER_TYPE, REGION
+		FROM DONATION_TARGET
+		WHERE TARGET_STATUS = 'ACTIVE'
+		ORDER BY TARGET_NO
+	</select>
+
+	<!-- 해당 시즌에 저장된 기부 기록 -->
+	<select id="selectDonationList"
+		resultType="kh.carbonvision.ranking.model.Donation">
+		SELECT DONATION_NO, MEMBER_NO, TARGET_NO, SEASON, RANKING,
+		DONATION_AMOUNT, CONSENT_YN, PROMO_YN, DONATION_STATUS
+		FROM DONATION
+		WHERE SEASON = #{season}
+	</select>
+
+	<!-- 주인공이 처음 선택·동의할 때 기록 만들기 (이미 있으면 아무것도 안 함) -->
+	<insert id="insertDonationIfAbsent">
+		INSERT INTO DONATION (DONATION_NO, MEMBER_NO, SEASON, RANKING,
+		DONATION_AMOUNT, DONATION_STATUS)
+		SELECT SEQ_DONATION_NO.NEXTVAL, #{memberNo}, #{season}, #{ranking},
+		#{amount}, 'PENDING'
+		FROM DUAL
+		WHERE NOT EXISTS (
+		SELECT 1 FROM DONATION
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		)
+	</insert>
+
+	<!-- 마감 전(PENDING)일 때만 기부처 변경 가능 -->
+	<update id="updateTarget">
+		UPDATE DONATION
+		SET TARGET_NO = #{targetNo}
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND DONATION_STATUS = 'PENDING'
+	</update>
+
+	<update id="updateConsent">
+		UPDATE DONATION
+		SET CONSENT_YN = #{consentYn}, PROMO_YN = #{promoYn}, CONSENT_DATE = SYSDATE
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND DONATION_STATUS = 'PENDING'
+	</update>
+
+	<!-- 동의 답 지우기(답 바꾸기) -->
+	<update id="resetConsent">
+		UPDATE DONATION
+		SET CONSENT_YN = NULL, PROMO_YN = NULL, CONSENT_DATE = NULL
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND DONATION_STATUS = 'PENDING'
+	</update>
+
+</mapper>
