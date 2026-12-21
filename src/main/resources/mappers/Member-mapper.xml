@@ -278,17 +278,18 @@
 	<select id="selectSeasonRecordList" parameterType="_int"
 	        resultType="kh.carbonvision.member.model.dto.SeasonRecordDto">
 	    SELECT
-	        SEASON_YEAR,
-	        TOTAL_POINT,
-	        RANKING,
-	        SAME_RANK_COUNT,
-	        ORDER_NO,
+	        R.SEASON_YEAR,
+	        R.TOTAL_POINT,
+	        R.RANKING,
+	        R.SAME_RANK_COUNT,
+	        R.ORDER_NO,
 	        (
 	            SELECT COUNT(*)
 	            FROM MEMBER
 	            WHERE MEMBER_STATUS = 'Y'
 	              AND MEMBER_ROLE = 'USER'
-	        ) AS TOTAL_MEMBERS
+	        ) AS TOTAL_MEMBERS,
+	        D.DONATION_STATUS
 	    FROM (
 	        SELECT
 	            SEASON_YEAR,
@@ -310,8 +311,19 @@
 	            GROUP BY TO_NUMBER(TO_CHAR(P.POINT_DATE, 'YYYY')), P.MEMBER_NO
 	            HAVING NVL(SUM(NVL(P.POINT_AMOUNT, 0) + NVL(P.CHALLENGE_POINT, 0)), 0) &gt; 0
 	        )
-	    )
-	    WHERE MEMBER_NO = #{memberNo}
-	    ORDER BY SEASON_YEAR DESC
+	    ) R
+	    LEFT JOIN (
+	        SELECT
+	            MEMBER_NO,
+	            SEASON,
+	            CASE
+	                WHEN MAX(CASE WHEN UPPER(TRIM(DONATION_STATUS)) = 'DONE' THEN 1 ELSE 0 END) = 1 THEN 'DONE'
+	                ELSE 'PENDING'
+	            END AS DONATION_STATUS
+	        FROM DONATION
+	        GROUP BY MEMBER_NO, SEASON
+	    ) D ON R.MEMBER_NO = D.MEMBER_NO AND R.SEASON_YEAR = D.SEASON
+	    WHERE R.MEMBER_NO = #{memberNo}
+	    ORDER BY R.SEASON_YEAR DESC
 	</select>
 </mapper>

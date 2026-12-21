@@ -105,7 +105,7 @@
 
         function createDonationBadge(status) {
             const span = document.createElement("span");
-            if (status === "COMPLETED") {
+            if (status === "DONE") {
                 span.className = "donation-badge completed";
                 span.textContent = "기부 완료";
             } else if (status === "PENDING") {
@@ -197,9 +197,9 @@
                 const statusTd = document.createElement("td");
                 statusTd.appendChild(createDonationBadge(item.donationStatus));
 
-                // 6. 기부 금액
+             	// 6. 기부 금액
                 const amountTd = document.createElement("td");
-                if (item.currentSeason) {
+                if (item.donationStatus === "PENDING") {
                     amountTd.textContent = "-";
                 } else {
                     amountTd.textContent = `${Number(item.donationAmount || 0).toLocaleString()}원`;

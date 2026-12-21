@@ -383,21 +383,40 @@ public class MemberService {
 	            item.setTied(item.getSameRankCount() > 1);
 	            item.setTier(calculateEcoTier(item.getTotalPoint(), item.getOrderNo(), item.getTotalMembers()));
 
+	            String dbStatus = item.getDonationStatus(); // DONATION 조회값: "DONE", "PENDING", 또는 null(0행)
+	            boolean isDone = "DONE".equalsIgnoreCase(dbStatus);
 	            boolean isTop3 = (item.getRanking() != null && item.getRanking() <= 3 && item.getTotalPoint() > 0);
 	            item.setDonationTarget(isTop3);
 
 	            if (isCurrent) {
-	                item.setDonationStatus("PENDING");
-	                item.setDonationAmount(0L);
-	                item.setNote(isTop3
-	                        ? "현재 " + item.getRanking() + "위권 (12.31 최종 집계)"
-	                        : "현재 시즌 진행 중 (12.31 집계)");
-	            } else if (isTop3) {
-	                item.setDonationStatus("COMPLETED");
-	                item.setDonationAmount(item.getTotalPoint()); // 1포인트 = 1원
-	                item.setNote(item.isTied()
-	                        ? "공동 " + item.getRanking() + "위 기부 대상 (기부 완료)"
-	                        : item.getRanking() + "위 기부 대상 (기부 완료)");
+	                if (isDone) {
+	                    item.setDonationStatus("DONE");
+	                    item.setDonationAmount(item.getTotalPoint());
+	                    item.setNote(item.isTied()
+	                            ? "공동 " + item.getRanking() + "위 기부 대상 (기부 완료)"
+	                            : item.getRanking() + "위 기부 대상 (기부 완료)");
+	                } else {
+	                    item.setDonationStatus("PENDING");
+	                    item.setDonationAmount(0L);
+	                    item.setNote(isTop3
+	                            ? "현재 " + item.getRanking() + "위권 (12.31 최종 집계)"
+	                            : "현재 시즌 진행 중 (12.31 집계)");
+	                }
+	            } else if (isTop3 || dbStatus != null) {
+	                if (isDone) {
+	                    item.setDonationStatus("DONE");
+	                    item.setDonationAmount(item.getTotalPoint()); // 1포인트 = 1원
+	                    item.setNote(item.isTied()
+	                            ? "공동 " + item.getRanking() + "위 기부 대상 (기부 완료)"
+	                            : item.getRanking() + "위 기부 대상 (기부 완료)");
+	                } else {
+	                    // DONATION 조회 결과 0행(null)이거나 PENDING이면 기부 대기
+	                    item.setDonationStatus("PENDING");
+	                    item.setDonationAmount(0L);
+	                    item.setNote(item.isTied()
+	                            ? "공동 " + item.getRanking() + "위 기부 대상 (기부 대기)"
+	                            : item.getRanking() + "위 기부 대상 (기부 대기)");
+	                }
 	            } else {
 	                item.setDonationStatus("NONE");
 	                item.setDonationAmount(0L);
@@ -453,7 +472,7 @@ public class MemberService {
 	        if (s.isCurrentSeason()) {
 	            currentRank = s.getRanking();
 	        }
-	        if ("COMPLETED".equals(s.getDonationStatus())) {
+	        if ("DONE".equals(s.getDonationStatus())) {
 	            totalDonationAmount += s.getDonationAmount();
 	        }
 	        if (s.getRanking() != null) {
