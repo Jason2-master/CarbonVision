@@ -131,75 +131,6 @@ public class PersonalChallengeController {
         return "redirect:/challenge/my";
     }
 
-    // 개인 챌린지 수정 화면
-    @GetMapping("/updateForm/{personalChallengeNo}")
-    public String updateForm(
-            @PathVariable("personalChallengeNo") int personalChallengeNo,
-            HttpSession session,
-            Model model) {
-
-        Member loginUser = (Member) session.getAttribute("loginUser");
-
-        if (loginUser == null) {
-            return "redirect:/member/logIn";
-        }
-
-        PersonalChallenge challenge =
-                personalChallengeService.selectPersonalChallenge(
-                        personalChallengeNo, loginUser.getMemberNo());
-
-        if (challenge == null || !"PROGRESS".equals(challenge.getStatus())) {
-            return "redirect:/challenge/my";
-        }
-
-        String month = new java.text.SimpleDateFormat("yyyy-MM").format(challenge.getStartDate());
-
-        return showUpdateForm(model, challenge, month, null);
-    }
-
-    // 개인 챌린지 수정
-    @PostMapping("/update")
-    public String updateChallenge(
-            @RequestParam("personalChallengeNo") int personalChallengeNo,
-            @RequestParam("preset") String preset,
-            @RequestParam("month") String month,
-            HttpSession session,
-            Model model) {
-
-        Member loginUser = (Member) session.getAttribute("loginUser");
-
-        if (loginUser == null) {
-            return "redirect:/member/logIn";
-        }
-
-        PersonalChallenge current =
-                personalChallengeService.selectPersonalChallenge(
-                        personalChallengeNo, loginUser.getMemberNo());
-
-        if (current == null || !"PROGRESS".equals(current.getStatus())) {
-            return "redirect:/challenge/my";
-        }
-
-        PersonalChallenge challenge = personalChallengeService.createChallenge(preset, month);
-
-        if (challenge == null) {
-            return showUpdateForm(model, current, month, "도전할 달과 챌린지를 다시 선택해 주세요.");
-        }
-
-        challenge.setPersonalChallengeNo(personalChallengeNo);
-        challenge.setMemberNo(loginUser.getMemberNo());
-
-        String errorMessage = personalChallengeService.checkChallenge(challenge);
-
-        if (errorMessage != null) {
-            return showUpdateForm(model, current, month, errorMessage);
-        }
-
-        personalChallengeService.updatePersonalChallenge(challenge);
-
-        return "redirect:/challenge/my";
-    }
-
     // 개인 챌린지 삭제
     @PostMapping("/delete")
     public String deleteChallenge(
@@ -227,11 +158,5 @@ public class PersonalChallengeController {
         model.addAttribute("month", month);
         model.addAttribute("errorMessage", errorMessage);
         return "views/challenge/challengeEnrollForm";
-    }
-
-    private String showUpdateForm(Model model, PersonalChallenge challenge, String month, String errorMessage) {
-        showEnrollForm(model, challenge.getMemberNo(), month, errorMessage);
-        model.addAttribute("challenge", challenge);
-        return "views/challenge/challengeUpdateForm";
     }
 }
