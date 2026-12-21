@@ -106,43 +106,39 @@ public class MemberService {
 	
 	public Map<String, Object> selectMyPageDashboard(int memberNo) {
 	    // 1. 팀원 RankingMapper("YEAR") 재활용 → 올해(현재 시즌) 본인 랭킹 + 앞뒤 1명 + 시즌 누적 포인트 추출
-	    List<Ranking> yearRankings = rankingMapper.selectRankingList("YEAR");
-	    Integer myRank = null;
-	    long totalPoint = 0L;
-	    ArrayList<Map<String, Object>> aroundRanking = new ArrayList<>();
+		List<Ranking> yearRankings = rankingMapper.selectRankingList("YEAR");
+		Integer myRank = null;
+		long totalPoint = 0L;
+		ArrayList<Map<String, Object>> aroundRanking = new ArrayList<>();
 
-	    if (yearRankings != null && !yearRankings.isEmpty()) {
-	        // 해당 연도 포인트 적립 이력(> 0pt)이 있는 회원 수만 티어 모수로 산정
-	        int activeTotalCount = 0;
-	        int myIndex = -1;
-	        for (int i = 0; i < yearRankings.size(); i++) {
-	            Ranking r = yearRankings.get(i);
-	            if (r.getTotalPoint() > 0) {
-	                activeTotalCount++;
-	            }
-	            if (r.getMemberNo() == memberNo) {
-	                myIndex = i;
-	                myRank = r.getRanking();
-	                totalPoint = r.getTotalPoint();
-	            }
-	        }
+		if (yearRankings != null && !yearRankings.isEmpty()) {
+		    int myIndex = -1;
+		    for (int i = 0; i < yearRankings.size(); i++) {
+		        if (yearRankings.get(i).getMemberNo() == memberNo) {
+		            myIndex = i;
+		            myRank = yearRankings.get(i).getRanking();
+		            totalPoint = yearRankings.get(i).getTotalPoint();
+		            break;
+		        }
+		    }
 
-	        if (myIndex != -1) {
-	            int startIdx = Math.max(0, myIndex - 1);
-	            int endIdx = Math.min(yearRankings.size() - 1, myIndex + 1);
+		    if (myIndex != -1) {
+		        int startIdx = Math.max(0, myIndex - 1);
+		        int endIdx = Math.min(yearRankings.size() - 1, myIndex + 1);
+		        int totalCount = yearRankings.size(); // 0pt 포함 전체 정상 일반회원 수
 
-	            for (int i = startIdx; i <= endIdx; i++) {
-	                Ranking r = yearRankings.get(i);
-	                Map<String, Object> row = new HashMap<>();
-	                row.put("ranking", r.getRanking());
-	                row.put("nickname", r.getNickname());
-	                row.put("totalPoint", r.getTotalPoint());
-	                row.put("tier", calculateEcoTier(r.getTotalPoint(), i + 1, activeTotalCount));
-	                row.put("isMe", i == myIndex);
-	                aroundRanking.add(row);
-	            }
-	        }
-	    }
+		        for (int i = startIdx; i <= endIdx; i++) {
+		            Ranking r = yearRankings.get(i);
+		            Map<String, Object> row = new HashMap<>();
+		            row.put("ranking", r.getRanking());
+		            row.put("nickname", r.getNickname());
+		            row.put("totalPoint", r.getTotalPoint());
+		            row.put("tier", calculateEcoTier(r.getTotalPoint(), i + 1, totalCount));
+		            row.put("isMe", i == myIndex);
+		            aroundRanking.add(row);
+		        }
+		    }
+		}
 
 	    // 2. 기존 selectPointHistoryList 재활용 → 최근 포인트 획득 5건
 	    Map<String, Object> recentParams = new HashMap<>();
@@ -361,12 +357,12 @@ public class MemberService {
 	        return "SEED";
 	    }
 	    double percentile = (orderNo * 100.0) / totalMembers;
-	    if (percentile <= 1.0)  return "MASTER"; // 상위 1% 이내
-	    if (percentile <= 5.0)  return "FOREST"; // 상위 5% 이내
-	    if (percentile <= 15.0) return "TREE";   // 상위 15% 이내
-	    if (percentile <= 30.0) return "FLOWER"; // 상위 30% 이내
-	    if (percentile <= 50.0) return "SPROUT"; // 상위 50% 이내
-	    return "SEED";                           // 기본 등급 (상위 50% 초과)
+	    if (orderNo == 1 || percentile <= 1.0) return "MASTER"; // 상위 1% 이내 (1위 보장)
+	    if (percentile <= 5.0)  return "FOREST";                // 상위 5% 이내
+	    if (percentile <= 15.0) return "TREE";                  // 상위 15% 이내
+	    if (percentile <= 30.0) return "FLOWER";                // 상위 30% 이내
+	    if (percentile <= 50.0) return "SPROUT";                // 상위 50% 이내
+	    return "SEED";                                          // 기본 등급 (상위 50% 초과)
 	}
 
 	// 연도별 시즌 기록 목록 가공 (공통)
