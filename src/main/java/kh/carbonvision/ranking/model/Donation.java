@@ -10,6 +10,7 @@ public class Donation {
     private String consentYn;
     private String promoYn;
     private String donationStatus;
+    private String donatedName;
 
     public int getDonationNo() { return donationNo; }
     public void setDonationNo(int donationNo) { this.donationNo = donationNo; }
@@ -29,4 +30,6 @@ public class Donation {
     public void setPromoYn(String promoYn) { this.promoYn = promoYn; }
     public String getDonationStatus() { return donationStatus; }
     public void setDonationStatus(String donationStatus) { this.donationStatus = donationStatus; }
+    public String getDonatedName() { return donatedName; }
+    public void setDonatedName(String donatedName) { this.donatedName = donatedName; }
 }

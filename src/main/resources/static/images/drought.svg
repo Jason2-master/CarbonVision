@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 108 110" role="img" aria-label="가뭄">
+  <defs>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="30" y1="4" x2="90" y2="68">
+      <stop offset="0" stop-color="#F7C84F"/>
+      <stop offset="1" stop-color="#EE9A32"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#sun)" stroke-width="6" stroke-linecap="round">
+    <line x1="83" y1="36" x2="91" y2="36"/>
+    <line x1="76.3" y1="52.3" x2="81.9" y2="57.9"/>
+    <line x1="60" y1="59" x2="60" y2="67"/>
+    <line x1="43.7" y1="52.3" x2="38.1" y2="57.9"/>
+    <line x1="37" y1="36" x2="29" y2="36"/>
+    <line x1="43.7" y1="19.7" x2="38.1" y2="14.1"/>
+    <line x1="60" y1="13" x2="60" y2="5"/>
+    <line x1="76.3" y1="19.7" x2="81.9" y2="14.1"/>
+  </g>
+  <circle cx="60" cy="36" r="17" fill="url(#sun)"/>
+  <path d="M8 90 Q24 88 38 82 Q50 77 62 84 Q74 77 88 82 Q100 88 112 88 L102 104 Q60 114 18 104 Z" fill="#FCE9C4"/>
+  <g fill="none" stroke="#B87A45" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 90 Q24 88 38 82 Q50 77 62 84 Q74 77 88 82 Q100 88 112 88"/>
+    <path d="M38 82 L41 97 L34 108"/>
+    <path d="M62 82 L56 98 L49 112"/>
+    <path d="M56 98 L70 102 L77 110"/>
+    <path d="M88 82 L85 96 L97 102"/>
+    <path d="M26 87 L32 93 L22 98" stroke-width="4.5"/>
+  </g>
+</svg>

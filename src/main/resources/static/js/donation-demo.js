@@ -1,22 +1,23 @@
 (function () {
   // 나눔 주인공 데이터는 서버(DB)에서 받아와요. 저장도 서버로 보내요.
   var AREAS = [
-    { id: 'fire', type: '산불', icon: '🔥', name: '산불 피해지역', sub: '예시 · 경북', no: null },
-    { id: 'rain', type: '집중호우', icon: '🌧️', name: '집중호우 피해지역', sub: '예시 · 충남', no: null },
-    { id: 'typhoon', type: '태풍', icon: '🌀', name: '태풍 피해지역', sub: '예시 · 제주', no: null }
+    { id: 'fire', type: '산불', icon: '🔥', name: '산불 피해지역', sub: '', no: null },
+    { id: 'drought', type: '가뭄', icon: '<img src="/images/drought.svg" alt="" style="height:1.3em;width:auto;vertical-align:-.28em">', name: '가뭄 피해지역', sub: '', no: null },
+    { id: 'typhoon', type: '태풍', icon: '🌀', name: '태풍 피해지역', sub: '', no: null }
   ];
   var DEFAULT_AREA = 'fire';
-  var AMT = { 1: 50000, 2: 30000, 3: 20000 };
-  var SEED, SEASON, MY_RANK, ME_NICK, MY, WIN;
+  var AMT = { 1: 0, 2: 0, 3: 0 }; // 실제 금액은 DB(DONATION_AMOUNT = 시즌 포인트)에서 받아옴
+  var SEED, SEASON, MY_RANK, ME_NICK, MY, WIN, OPEN, DEADLINE;
 
   function readSeed() {
     if (window.DN_SEED) { return window.DN_SEED; }
     var el = document.getElementById('dnSeed');
     try { if (el) { return JSON.parse(el.textContent); } } catch (e) { }
-    return { season: new Date().getFullYear() - 1, myNo: 0, myRank: 0, targets: [], winners: [] };
+    return { season: new Date().getFullYear() - 1, myNo: 0, myRank: 0, open: false, confirmed: false, deadline: '', targets: [], winners: [], history: [] };
   }
   function build(seed) {
     SEED = seed; SEASON = seed.season; MY_RANK = seed.myRank; ME_NICK = ''; MY = null;
+    OPEN = seed.open !== false; DEADLINE = seed.deadline || '';
     AREAS.forEach(function (a) {
       a.no = null;
       (seed.targets || []).forEach(function (t) { if (t.type === a.type) { a.no = t.no; } });
@@ -28,13 +29,14 @@
       if (o.me) { ME_NICK = w.nick; MY = o; }
       return o;
     });
+    (seed.winners || []).forEach(function (w) { if (w.amount) { AMT[w.rank] = w.amount; } }); // 금액은 DB 값 사용
     if (window.DN) { DN.SEASON = SEASON; DN.ME_NICK = ME_NICK; DN.MY_RANK = MY_RANK; DN.WIN = WIN; }
   }
   build(readSeed());
 
   function num(n) { return n.toLocaleString('ko-KR'); }
   function areaOf(id) { return AREAS.filter(function (a) { return a.id === id; })[0]; }
-  function areaText(a) { return a.name + ' (' + a.sub.replace('예시 · ', '') + ')'; }
+  function areaText(a) { return a.name; }
   function disp(s, w) { var ok = w.me ? !!s.consent : w.consent; return ok ? w.nick : '익명'; }
   function tie(rank) { return WIN.filter(function (w) { return w.rank === rank; }).length > 1; }
   function groups(s) {
@@ -69,15 +71,20 @@
       s.consent = MY.consentRaw === 'Y' ? true : (MY.consentRaw === 'N' ? false : null);
       s.myArea = MY.area; s.opt = { promo: MY.promo };
     }
-    s.settled = WIN.length > 0 && WIN.every(function (w) { return w.status === 'DONE'; });
-    s.history = WIN.map(function (w) {
+    s.closed = !OPEN;
+    s.confirmed = !!SEED.confirmed;
+    s.deadline = DEADLINE;
+    s.settled = s.closed;
+    // 기부 내역은 관리자가 확정하면서 입력한 내용(DB)만 보여줌
+    var cnt = {};
+    (SEED.history || []).forEach(function (h) { var k = h.year + '-' + h.rank; cnt[k] = (cnt[k] || 0) + 1; });
+    s.history = (SEED.history || []).map(function (h) {
       return {
-        year: String(SEASON), who: disp(s, w),
-        rank: (tie(w.rank) ? '공동 ' : '') + w.rank + '위',
-        area: areaText(areaOf(areaFor(s, w))), amount: AMT[w.rank]
+        year: String(h.year), who: h.nick || '익명',
+        rank: (cnt[h.year + '-' + h.rank] > 1 ? '공동 ' : '') + h.rank + '위',
+        area: h.name || '', amount: h.amount
       };
-    });
-    return s;
+    });    return s;
   }
   // 서버에 저장 요청: 성공하면 새 데이터로 바꾸고 cb(true), 실패하면 안내 후 cb(false)
   function post(path, params, cb) {

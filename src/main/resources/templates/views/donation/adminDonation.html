@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나눔 기부 확정 (관리자) - CarbonVision</title>
+<link rel="stylesheet" href="/css/green.css">
+<style>
+  .ad-wrap { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  .ad-title { font-size: 26px; font-weight: 800; margin: 6px 0 6px; color: #1a1a1a; }
+  .ad-desc { color: #66736b; margin: 0 0 18px; font-size: 14px; line-height: 1.7; }
+  .ad-info { background: #fff; border: 1px solid #e3ece6; border-radius: 14px; padding: 12px 18px; font-size: 14px; line-height: 1.9; margin-bottom: 14px; }
+  .ad-info b { color: #1f6b43; }
+  .ad-msg { background: #e6f6ec; border: 1px solid #a9d8ba; color: #17432b; border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 14px; }
+  .ad-warn { background: #fff7e0; border: 1px solid #f0dca0; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+  .ad-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  .ad-table th, .ad-table td { border-bottom: 1px solid #e3ece6; padding: 10px 8px; text-align: center; }
+  .ad-table th { border-top: 2px solid #1f6b43; }
+  .ad-table input[type=text] { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1.5px solid #cfdcd3; border-radius: 8px; font-size: 13px; }
+  .ad-done { color: #1f6b43; font-weight: 800; }
+  .ad-btn { margin-top: 14px; padding: 11px 26px; border-radius: 28px; border: 0; background: #1f6b43; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .ad-btn:disabled { background: #cfdcd3; cursor: default; }
+  .ad-back { display: inline-block; margin-top: 20px; color: #1f6b43; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body class="gv">
+<header th:replace="~{fragments/green :: header('donate')}"></header>
+<main class="ad-wrap">
+  <h1 class="ad-title">나눔 기부 확정 (관리자)</h1>
+  <p class="ad-desc">선택 기간이 끝난 뒤, 실제로 기부한 <b>기부처명을 직접 입력</b>하고 확정하면 나눔 페이지의 기부 내역에 그대로 나와요.<br>
+    확정하면 DB의 기부 상태가 <b>DONE</b>으로 바뀌고, 답을 안 한 주인공도 익명으로 기록이 남아요.</p>
+
+  <div class="ad-msg" th:if="${msg != null}" th:text="${msg}">메시지</div>
+
+  <div class="ad-info">
+    대상 시즌: <b th:text="${season} + ' 시즌'">2025 시즌</b> 랭킹 1~3위<br>
+    선택 기간 마감일: <b th:text="${#temporals.format(deadline, 'yyyy-MM-dd')}">2026-01-31</b>
+    (오늘 <span th:text="${#temporals.format(today, 'yyyy-MM-dd')}">2026-12-18</span>)<br>
+    상태: <b th:text="${open} ? '선택 기간 중' : (${canConfirm} ? '선택 기간 끝 · 확정 가능' : '확정할 수 없음')">상태</b>
+  </div>
+  <div class="ad-warn" th:unless="${canConfirm}">선택 기간이 끝난 뒤(마감일 다음 날부터)에 확정할 수 있어요.</div>
+
+  <form th:action="@{/admin/donation/confirm}" method="post">
+    <table class="ad-table">
+      <thead><tr><th>등수</th><th>닉네임</th><th>닉네임 공개</th><th>주인공이 고른 곳</th><th>금액</th><th>실제 기부처명 (직접 입력)</th></tr></thead>
+      <tbody>
+        <tr th:each="row : ${rows}">
+          <td th:text="${row.rank} + '위'">1위</td>
+          <td th:text="${row.nick}">닉네임</td>
+          <td th:text="${row.consent}">동의</td>
+          <td th:text="${#strings.isEmpty(row.chosen)} ? '고르지 않음' : ${row.chosen}">산불 피해지역</td>
+          <td th:text="${#numbers.formatInteger(row.amount, 0, 'COMMA')} + '원'">50,000원</td>
+          <td>
+            <span class="ad-done" th:if="${row.done}" th:text="'확정: ' + ${row.donatedName}">확정</span>
+            <th:block th:unless="${row.done}">
+              <input type="hidden" name="memberNo" th:value="${row.memberNo}">
+              <input type="text" name="donatedName" maxlength="100" th:value="${row.suggest}" th:disabled="${!canConfirm}" placeholder="예: 경북 산불 피해 이웃돕기 성금">
+            </th:block>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="6" style="color:#8a978f">이 시즌의 나눔 주인공이 없어요.</td></tr>
+      </tbody>
+    </table>
+    <button type="submit" class="ad-btn" th:disabled="${!canConfirm}">입력한 내용으로 기부 확정</button>
+  </form>
+  <a class="ad-back" th:href="@{/donation}">← 나눔 페이지로</a>
+</main>
+</body>
+</html>
