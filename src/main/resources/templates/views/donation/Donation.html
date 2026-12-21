@@ -58,6 +58,8 @@
   .dn-callout.ok::before { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center / 16px 16px no-repeat; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); background-color: #2f9a63; }
   .dn-callout.ok b { color: #fff; background: rgba(255, 255, 255, .22); }
   .dn-callout.ok { align-items: center; }
+  .dn-callout.dn-admin { align-items: center; flex-wrap: wrap; margin: 16px 0 4px; }
+  .dn-callout.dn-admin .dn-btn.fill { padding: 10px 22px; font-size: 14px; }
   .dn-callout.ok b.hl { display: inline-block; font-size: 1.35em; font-weight: 800; color: #14532d; background: #fff; border-radius: 999px; padding: 3px 16px 4px; margin: 0 4px 0 0; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); letter-spacing: -.2px; }
   .dn-grp { font-size: 12px; font-weight: 800; color: #1f6b43; margin: 10px 0 2px; }
   .dn-grp span { font-weight: 400; color: #8a978f; margin-left: 4px; }
@@ -99,6 +101,8 @@
 <div class="gv-wrap gv-layout"><aside th:replace="~{fragments/green :: side('ranking', 'DONATE')}"></aside><main class="gv-main">
   <h1 class="dn-title">나눔 주인공</h1>
   <p class="dn-lead">매년 시즌 랭킹 <em class="key">1~3위 회원의 닉네임으로</em> <b>국내 기후재난 피해지역</b>에 기부합니다.</p>
+
+  <div th:if="${isAdmin}" class="dn-callout dn-admin"><span style="flex:1;">관리자 메뉴 · 선택 기간이 끝나면 <b>기부를 확정</b>할 수 있어요</span><a href="/admin/donation" class="dn-btn fill" style="margin:0;text-decoration:none;white-space:nowrap;">기부 확정하러 가기 →</a></div>
 
   <th:block th:if="${isWinner}">
   <h2 class="dn-h">① 기부처 선택 <span style="font-weight:400;font-size:12px;color:#66736b;">나눔 주인공 본인이 직접 선택 · 마감 전까지 변경 가능</span></h2>
@@ -142,7 +146,7 @@
   var MYAMT = DN.AMT[DN.MY_RANK] || DN.AMT[1];
   var DESC = {
     fire: '산불로 삶의 터전을 잃은 이웃의 주거 복구와 긴급 구호를 돕습니다.',
-    rain: '집중호우로 침수 피해를 입은 가구의 복구와 생활 안정을 돕습니다.',
+    drought: '가뭄으로 물 부족 피해를 입은 농가와 가구의 생활 안정을 돕습니다.',
     typhoon: '태풍 피해를 입은 주민과 농어가의 시설 복구와 재건을 돕습니다.'
   };
   function closePick() { $('pk').classList.remove('on'); }
@@ -151,7 +155,7 @@
     var prev = st.myArea && st.myArea !== a.id ? DN.areaOf(st.myArea) : null;
     var shown = st.consent ? NICK : '익명 (닉네임 공개 동의 전)';
     $('pkBody').innerHTML = '<div class="pk-top"><span class="pk-ico">' + a.icon + '</span>'
-      + '<p class="pk-q" id="pkTitle">이 기부처로 선택하시겠습니까?</p><h3 class="pk-name">' + a.name + '</h3><p class="pk-sub">' + a.sub + '</p></div>'
+      + '<p class="pk-q" id="pkTitle">이 기부처로 선택하시겠습니까?</p><h3 class="pk-name">' + a.name + '</h3></div>'
       + '<p class="pk-desc">' + DESC[a.id] + '</p>'
       + (prev ? '<p class="pk-chg">현재 선택: <b>' + prev.name + '</b> → <b>' + a.name + '</b>으로 변경됩니다.</p>' : '')
       + '<dl class="pk-sum"><div><dt>기부 명의</dt><dd>' + shown + '</dd></div><div><dt>기부 금액</dt><dd>' + DN.num(MYAMT) + '원</dd></div></dl>'
@@ -213,7 +217,7 @@
     DN.AREAS.forEach(function (a) {
       var mine = s.myArea === a.id;
       var btn = settled ? (mine ? '<span class="dn-note">✔ 내 선택</span>' : '') : '<button type="button" class="dn-btn' + (mine ? ' fill' : '') + '" data-a="' + a.id + '">' + (mine ? '✔ 선택됨' : '선택하기') + '</button>';
-      h += '<div class="dn-box' + (mine ? ' on' : '') + '"><span class="dn-icon">' + a.icon + '</span><strong>' + a.name + '</strong><em>' + a.sub + '</em>' + btn + '</div>';
+      h += '<div class="dn-box' + (mine ? ' on' : '') + '"><span class="dn-icon">' + a.icon + '</span><strong>' + a.name + '</strong>' + btn + '</div>';
     });
     $('votes').innerHTML = h;
     $('votes').querySelectorAll('[data-a]').forEach(function (b) {
@@ -225,8 +229,13 @@
     });
     var topName = '<b>' + DN.areaOf(DN.topArea(s)).name + '</b>';
     var vn = $('voteNote');
-    vn.className = 'dn-callout' + (s.myArea || settled ? ' ok' : '');
-    var vt = settled ? '마감되었습니다. 기부가 확정되었습니다.' : (s.myArea ? '<b class="hl">' + DN.areaOf(s.myArea).icon + ' ' + DN.areaOf(s.myArea).name + '</b>을 선택하셨습니다. 마감 전까지 변경할 수 있습니다.' : '아직 기부처를 선택하지 않으셨습니다. <b>마감일까지 선택하지 않으면</b> 가장 많이 선택된 ' + topName + '으로 기부됩니다.');
+    vn.className = 'dn-callout' + (s.myArea || s.confirmed ? ' ok' : '');
+    var mineTxt = s.myArea ? '<b class="hl">' + DN.areaOf(s.myArea).icon + ' ' + DN.areaOf(s.myArea).name + '</b>을 선택하셨습니다. ' : '';
+    var vt;
+    if (s.confirmed) { vt = '마감되었습니다. 기부가 확정되었습니다.'; }
+    else if (settled) { vt = mineTxt + '선택 기간(' + s.deadline + '까지)이 끝났어요. 관리자가 기부를 확정하면 기부 내역에 나와요.'; }
+    else if (s.myArea) { vt = mineTxt + s.deadline + '까지 변경할 수 있습니다.'; }
+    else { vt = '아직 기부처를 선택하지 않으셨습니다. <b>' + s.deadline + '까지 선택하지 않으면</b> 가장 많이 선택된 ' + topName + '으로 기부됩니다.'; }
     vn.innerHTML = '<span>' + vt + '</span>';
   }
 

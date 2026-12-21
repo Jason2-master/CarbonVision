@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
 import kh.carbonvision.member.model.vo.Member;
@@ -29,6 +30,7 @@ public class DonationController {
         model.addAttribute("season", donationService.prevSeason());
         model.addAttribute("myRank", myRank);
         model.addAttribute("isWinner", myRank >= 1 && myRank <= 3);
+        model.addAttribute("isAdmin", loginUser != null && "ADMIN".equals(loginUser.getMemberRole()));
         model.addAttribute("seedJson", donationService.seedJson(memberNo));
         return "views/donation/Donation";
     }
@@ -65,6 +67,46 @@ public class DonationController {
         }
         String err = donationService.resetConsent(loginUser.getMemberNo());
         return result(err, loginUser);
+    }
+
+    // ---------- 관리자: 기부 확정 (/admin/** 은 관리자 인터셉터도 거침) ----------
+
+    @GetMapping("/admin/donation")
+    public String adminDonation(HttpSession session, Model model,
+            @RequestParam(value = "msg", required = false) String msg) {
+        if (!isAdmin(session)) {
+            return "redirect:/";
+        }
+        model.addAttribute("season", donationService.prevSeason());
+        model.addAttribute("rows", donationService.adminRows());
+        model.addAttribute("canConfirm", donationService.canConfirm());
+        model.addAttribute("open", donationService.isOpen());
+        model.addAttribute("deadline", donationService.deadline());
+        model.addAttribute("today", donationService.today());
+        model.addAttribute("msg", msg);
+        return "views/donation/adminDonation";
+    }
+
+    @PostMapping("/admin/donation/confirm")
+    public String adminConfirm(@RequestParam(value = "memberNo", required = false) List<Integer> memberNo,
+            @RequestParam(value = "donatedName", required = false) List<String> donatedName, HttpSession session) {
+        if (!isAdmin(session)) {
+            return "redirect:/";
+        }
+        if (memberNo == null || donatedName == null) {
+            return "redirect:/admin/donation?msg=" + enc("확정할 내용이 없어요.");
+        }
+        String err = donationService.confirm(memberNo, donatedName);
+        return "redirect:/admin/donation?msg=" + enc(err == null ? "기부를 확정했어요." : err);
+    }
+
+    private boolean isAdmin(HttpSession session) {
+        Member loginUser = (Member) session.getAttribute("loginUser");
+        return loginUser != null && "ADMIN".equals(loginUser.getMemberRole());
+    }
+
+    private String enc(String s) {
+        return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private ResponseEntity<String> result(String err, Member loginUser) {

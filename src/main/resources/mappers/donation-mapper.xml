@@ -17,7 +17,7 @@
 	<select id="selectDonationList"
 		resultType="kh.carbonvision.ranking.model.Donation">
 		SELECT DONATION_NO, MEMBER_NO, TARGET_NO, SEASON, RANKING,
-		DONATION_AMOUNT, CONSENT_YN, PROMO_YN, DONATION_STATUS
+		DONATION_AMOUNT, CONSENT_YN, PROMO_YN, DONATION_STATUS, DONATED_NAME
 		FROM DONATION
 		WHERE SEASON = #{season}
 	</select>
@@ -58,4 +58,31 @@
 		AND DONATION_STATUS = 'PENDING'
 	</update>
 
+	<!-- 기부 확정된 내역 (닉네임은 화면에서 동의한 경우에만 보여줌) -->
+	<select id="selectHistoryList"
+		resultType="kh.carbonvision.ranking.model.DonationHistory">
+		SELECT D.SEASON, D.RANKING, D.DONATION_AMOUNT, D.CONSENT_YN,
+		D.DONATED_NAME, M.NICKNAME
+		FROM DONATION D
+		JOIN MEMBER M ON M.MEMBER_NO = D.MEMBER_NO
+		WHERE D.DONATION_STATUS = 'DONE'
+		ORDER BY D.SEASON DESC, D.RANKING, D.DONATION_NO
+	</select>
+
+	<!-- 동의 철회 (마감·확정 뒤에도 가능) -->
+	<update id="withdrawConsent">
+		UPDATE DONATION
+		SET CONSENT_YN = 'N', PROMO_YN = 'N', CONSENT_DATE = SYSDATE
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND CONSENT_YN = 'Y'
+	</update>
+
+	<!-- 관리자 기부 확정: 아직 확정 전(PENDING)인 건만 -->
+	<update id="confirmDonation">
+		UPDATE DONATION
+		SET DONATION_STATUS = 'DONE', DONATED_NAME = #{donatedName},
+		DONATED_DATE = SYSDATE
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND DONATION_STATUS = 'PENDING'
+	</update>
 </mapper>
