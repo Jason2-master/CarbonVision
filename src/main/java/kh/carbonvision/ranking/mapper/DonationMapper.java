@@ -36,4 +36,8 @@ public interface DonationMapper {
     /** 관리자 기부 확정: 실제 기부처명을 저장하고 DONE 으로 바꿈 */
     int confirmDonation(@Param("memberNo") int memberNo, @Param("season") int season,
             @Param("donatedName") String donatedName);
+
+    /** 관리자 확정 수정: 확정(DONE)된 건의 기부처명만 고침 */
+    int updateDonatedName(@Param("memberNo") int memberNo, @Param("season") int season,
+            @Param("donatedName") String donatedName);
 }

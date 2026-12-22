@@ -18,6 +18,9 @@
   .ad-table th { border-top: 2px solid #1f6b43; }
   .ad-table input[type=text] { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1.5px solid #cfdcd3; border-radius: 8px; font-size: 13px; }
   .ad-done { color: #1f6b43; font-weight: 800; }
+  .ad-edit { display: flex; align-items: center; gap: 8px; }
+  .ad-edit .ad-done { white-space: nowrap; }
+  .ad-edit-btn { white-space: nowrap; padding: 7px 14px; border-radius: 8px; border: 1.5px solid #1f6b43; background: #fff; color: #1f6b43; font-weight: 800; font-size: 13px; cursor: pointer; }
   .ad-btn { margin-top: 14px; padding: 11px 26px; border-radius: 28px; border: 0; background: #1f6b43; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
   .ad-btn:disabled { background: #cfdcd3; cursor: default; }
   .ad-back { display: inline-block; margin-top: 20px; color: #1f6b43; font-weight: 700; text-decoration: none; }
@@ -28,7 +31,8 @@
 <main class="ad-wrap">
   <h1 class="ad-title">나눔 기부 확정 (관리자)</h1>
   <p class="ad-desc">선택 기간이 끝난 뒤, 실제로 기부한 <b>기부처명을 직접 입력</b>하고 확정하면 나눔 페이지의 기부 내역에 그대로 나와요.<br>
-    확정하면 DB의 기부 상태가 <b>DONE</b>으로 바뀌고, 답을 안 한 주인공도 익명으로 기록이 남아요.</p>
+    확정하면 DB의 기부 상태가 <b>DONE</b>으로 바뀌고, 답을 안 한 주인공도 익명으로 기록이 남아요.<br>
+    확정한 뒤에 기부처명을 잘못 쓴 것이 있으면 고쳐 쓰고 <b>수정</b>을 누르세요.</p>
 
   <div class="ad-msg" th:if="${msg != null}" th:text="${msg}">메시지</div>
 
@@ -42,7 +46,7 @@
 
   <form th:action="@{/admin/donation/confirm}" method="post">
     <table class="ad-table">
-      <thead><tr><th>등수</th><th>닉네임</th><th>닉네임 공개</th><th>주인공이 고른 곳</th><th>금액</th><th>실제 기부처명 (직접 입력)</th></tr></thead>
+      <thead><tr><th>등수</th><th>닉네임</th><th>닉네임 공개</th><th>주인공이 고른 곳</th><th>금액</th><th>실제 기부처명 (직접 입력)</th><th>수정</th></tr></thead>
       <tbody>
         <tr th:each="row : ${rows}">
           <td th:text="${row.rank} + '위'">1위</td>
@@ -51,18 +55,30 @@
           <td th:text="${#strings.isEmpty(row.chosen)} ? '고르지 않음' : ${row.chosen}">산불 피해지역</td>
           <td th:text="${#numbers.formatInteger(row.amount, 0, 'COMMA')} + '원'">50,000원</td>
           <td>
-            <span class="ad-done" th:if="${row.done}" th:text="'확정: ' + ${row.donatedName}">확정</span>
+            <div class="ad-edit" th:if="${row.done}">
+              <span class="ad-done">확정</span>
+              <input type="text" name="donatedName" maxlength="100" required th:value="${row.donatedName}" th:attr="form='edit-' + ${row.memberNo}" aria-label="확정한 기부처명">
+            </div>
             <th:block th:unless="${row.done}">
               <input type="hidden" name="memberNo" th:value="${row.memberNo}">
               <input type="text" name="donatedName" maxlength="100" th:value="${row.suggest}" th:disabled="${!canConfirm}" placeholder="예: 경북 산불 피해 이웃돕기 성금">
             </th:block>
           </td>
+          <td>
+            <button type="submit" class="ad-edit-btn" th:if="${row.done}" th:attr="form='edit-' + ${row.memberNo}">수정</button>
+          </td>
         </tr>
-        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="6" style="color:#8a978f">이 시즌의 나눔 주인공이 없어요.</td></tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" style="color:#8a978f">이 시즌의 나눔 주인공이 없어요.</td></tr>
       </tbody>
     </table>
     <button type="submit" class="ad-btn" th:disabled="${!canConfirm}">입력한 내용으로 기부 확정</button>
   </form>
+  <!-- 확정한 건 수정용 폼: 위 표의 입력칸·버튼이 form 속성으로 연결됨 (폼 안에 폼은 넣을 수 없음) -->
+  <th:block th:each="row : ${rows}">
+    <form th:if="${row.done}" th:id="'edit-' + ${row.memberNo}" th:action="@{/admin/donation/update}" method="post">
+      <input type="hidden" name="memberNo" th:value="${row.memberNo}">
+    </form>
+  </th:block>
   <a class="ad-back" th:href="@{/donation}">← 나눔 페이지로</a>
 </main>
 </body>
