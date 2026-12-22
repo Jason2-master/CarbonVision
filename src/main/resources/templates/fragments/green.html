@@ -25,6 +25,7 @@
 	</nav>
 	<div class="gv-user">
 		<a th:if="${session.loginUser == null}" th:href="@{/member/logIn}" class="gv-login">로그인</a>
+		<a th:if="${session.loginUser == null}" th:href="@{/member/enroll}" class="gv-join">회원가입</a>
 		<th:block th:if="${session.loginUser != null}">
 			<a th:href="@{/member/myPage}" class="gv-name" title="마이페이지"><i class="gv-av"></i><span th:text="|${session.loginUser.nickname}님|">회원님</span></a>
 			<span class="gv-pt"><i>P</i><span th:text="${#numbers.formatInteger(session.loginUser.point, 1, 'COMMA')}">0</span></span>
