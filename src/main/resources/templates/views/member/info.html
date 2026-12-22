@@ -109,12 +109,12 @@
 		</th:block>
             <div class="field">
                 <label for="name">이름</label>
-                <input type="text" th:value="${session.loginUser.name}" id="name" name="name" maxlength="20">
+                <input type="text" th:value="${session.loginUser.name}" id="name" name="name" maxlength="6">
             </div>
 		
             <div class="field">	
                 <label for="nickname">닉네임*</label>
-                <input type="text" th:value="${session.loginUser.nickname}" id="nickname" name="nickname" maxlength="30" required>
+                <input type="text" th:value="${session.loginUser.nickname}" id="nickname" name="nickname" maxlength="10" required>
                 <span id="nicknameMsg"></span>
             </div>
 
