@@ -163,6 +163,16 @@ body.gv footer {
     font-weight: bold;
 }
 
+/* 로그인 전: 로그인 옆 회원가입 버튼 (테두리 모양) */
+.gv-header .gv-user a.gv-join {
+    background: #fff;
+    color: #1f6b43;
+    border: 1.5px solid #1f6b43;
+    padding: 7.5px 18px;
+    border-radius: 22px;
+    font-weight: bold;
+}
+
 .gv-av {
     display: inline-block;
     width: 30px;

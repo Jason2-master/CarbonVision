@@ -100,6 +100,17 @@ public class DonationController {
         return "redirect:/admin/donation?msg=" + enc(err == null ? "기부를 확정했어요." : err);
     }
 
+    /** 확정한 기부처명 수정 (관리자) */
+    @PostMapping("/admin/donation/update")
+    public String adminUpdate(@RequestParam("memberNo") int memberNo,
+            @RequestParam("donatedName") String donatedName, HttpSession session) {
+        if (!isAdmin(session)) {
+            return "redirect:/";
+        }
+        String err = donationService.updateDonatedName(memberNo, donatedName);
+        return "redirect:/admin/donation?msg=" + enc(err == null ? "기부처명을 수정했어요." : err);
+    }
+
     private boolean isAdmin(HttpSession session) {
         Member loginUser = (Member) session.getAttribute("loginUser");
         return loginUser != null && "ADMIN".equals(loginUser.getMemberRole());
