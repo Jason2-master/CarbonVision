@@ -114,7 +114,7 @@
 		
             <div class="field">	
                 <label for="nickname">닉네임*</label>
-                <input type="text" th:value="${session.loginUser.nickname}" id="nickname" name="nickname" maxlength="10" required>
+                <input type="text" placeholder="최대 10글자" th:value="${session.loginUser.nickname}" id="nickname" name="nickname" maxlength="10" required>
                 <span id="nicknameMsg"></span>
             </div>
 
