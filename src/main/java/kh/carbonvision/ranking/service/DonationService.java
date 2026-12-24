@@ -279,6 +279,21 @@ public class DonationService {
         return null;
     }
 
+    /** 확정한 기부처명 고치기 (관리자 화면에 보이는 시즌). 성공하면 null, 실패하면 이유 */
+    public String updateDonatedName(int memberNo, String name) {
+        String donatedName = name == null ? "" : name.trim();
+        if (donatedName.isEmpty()) {
+            return "기부처명을 입력해 주세요.";
+        }
+        if (donatedName.length() > 100) {
+            return "기부처명은 100자까지 쓸 수 있어요.";
+        }
+        if (donationMapper.updateDonatedName(memberNo, prevSeason(), donatedName) == 0) {
+            return "확정된 기부만 수정할 수 있어요.";
+        }
+        return null;
+    }
+
     // ---------- 화면에 넘길 데이터(JSON) ----------
 
     public String seedJsonFor(Member loginUser) {

@@ -85,4 +85,12 @@
 		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
 		AND DONATION_STATUS = 'PENDING'
 	</update>
+
+	<!-- 관리자 확정 수정: 확정(DONE)된 건의 기부처명만 고침 (기부일은 그대로) -->
+	<update id="updateDonatedName">
+		UPDATE DONATION
+		SET DONATED_NAME = #{donatedName}
+		WHERE MEMBER_NO = #{memberNo} AND SEASON = #{season}
+		AND DONATION_STATUS = 'DONE'
+	</update>
 </mapper>

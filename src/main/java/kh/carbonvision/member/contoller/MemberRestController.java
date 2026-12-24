@@ -55,7 +55,6 @@ public class MemberRestController {
 			        loginUser.getMemberNo(), loginUser.getMemberId(),
 			        loginUser.getMemberRole(), loginUser.getJoinPath());
 			session.setMaxInactiveInterval(60*60);
-			System.out.println(loginUser);
 			return "success";
 		}else {
 			return "fail";

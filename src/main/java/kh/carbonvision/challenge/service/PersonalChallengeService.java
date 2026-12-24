@@ -6,7 +6,9 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -229,7 +231,7 @@ public class PersonalChallengeService {
 
         if (personalChallengeMapper.selectBillUsage(
                 challenge.getMemberNo(), challenge.getEnergyTypeNo(), month.toString()) != null) {
-            return "이미 고지서가 등록된 달은 참여할 수 없습니다.";
+            return "이미 고지서가 등록된 달은 참여할 수 없습니다. 다음 달에 도전해 주세요.";
         }
 
         for (PersonalChallenge other : personalChallengeMapper.selectPersonalChallengeList(challenge.getMemberNo())) {
@@ -263,6 +265,19 @@ public class PersonalChallengeService {
         }
 
         return joined;
+    }
+
+    // 선택한 달에 고지서가 이미 등록된 에너지 번호 (화면에서 참여 버튼을 막을 때 사용)
+    public Set<Integer> selectBilledTypes(int memberNo, String month) {
+        Set<Integer> billed = new HashSet<>();
+
+        for (int type = 1; type <= ENERGY_NAME.length; type++) {
+            if (personalChallengeMapper.selectBillUsage(memberNo, type, month) != null) {
+                billed.add(type);
+            }
+        }
+
+        return billed;
     }
 
     // 개인 챌린지 등록

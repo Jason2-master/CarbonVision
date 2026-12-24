@@ -48,8 +48,9 @@
                 <div class="gv-cards">
                     <div class="gv-card" th:each="preset : ${presetList}" th:attr="data-energy=${preset.energyTypeNo}"
                          th:with="mine=${joined.get(preset.energyTypeNo)},
-                                  same=${mine != null and mine.targetValue.compareTo(preset.targetValue) == 0}"
-                         th:classappend="${same} ? 'cl-mine' : (${mine != null} ? 'cl-locked' : '')">
+                                  same=${mine != null and mine.targetValue.compareTo(preset.targetValue) == 0},
+                                  billed=${mine == null and billedTypes.contains(preset.energyTypeNo)}"
+                         th:classappend="${same} ? 'cl-mine' : (${mine != null or billed} ? 'cl-locked' : '')">
                         <div class="ctop">
                             <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 1}"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffc400"/></svg>
                             <svg viewBox="0 0 24 24" th:if="${preset.energyTypeNo == 2}"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z" fill="#2fa0f5"/></svg>
@@ -63,8 +64,10 @@
                             성공 인원 <span th:text="|${preset.participation.successCount}명|"></span> ·
                             성공률 <span th:text="${preset.participation.successRateText}"></span>
                         </div>
-                        <button type="submit" class="gv-btn" name="preset" th:if="${mine == null}"
+                        <button type="submit" class="gv-btn" name="preset" th:if="${mine == null and !billed}"
                                 th:value="|${preset.energyTypeNo}_${preset.targetValue}|">참여</button>
+                        <button type="button" class="gv-btn cl-no cl-billed" th:if="${billed}"
+                                onclick="document.getElementById('billedDialog').showModal();">참여</button>
                         <button type="button" class="gv-btn cl-done" disabled th:if="${same}"
                                 th:text="${mine.status == 'SUCCESS'} ? '성공한 챌린지' : (${mine.status == 'FAIL'} ? '실패한 챌린지' : '✓ 참여 중')">✓ 참여 중</button>
                         <button type="button" class="gv-btn cl-no" disabled th:if="${mine != null and !same}"
@@ -74,5 +77,13 @@
             </form>
         </div>
     </div>
+
+    <!-- 고지서 등록 완료 안내 상자 (회색 참여 버튼을 누르면 열림) -->
+    <dialog id="billedDialog" class="cl-dialog">
+        <p>이미 고지서가 등록된 달이라 참여할 수 없어요.<br>다음 달에 도전해 주세요.</p>
+        <form method="dialog">
+            <button type="submit" class="cl-ok">확인</button>
+        </form>
+    </dialog>
 </body>
 </html>

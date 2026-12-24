@@ -116,12 +116,12 @@
 
             <div class="field">
                 <label for="name">이름</label>
-                <input type="text" id="name" name="name" th:value="${session.kakaoTempUser.nickname}" maxlength="20">
+                <input type="text" id="name" name="name" th:value="${session.kakaoTempUser.nickname}" maxlength="6">
             </div>
 
             <div class="field">
                 <label for="nickname">닉네임*</label>
-                <input type="text" id="nickname" name="nickname" th:value="${session.kakaoTempUser.nickname}" maxlength="30" required>
+                <input type="text" id="nickname" placeholder="최대 10글자" name="nickname" th:value="${session.kakaoTempUser.nickname}" maxlength="10" required>
                 <span id="nicknameMsg"></span>
             </div>
 

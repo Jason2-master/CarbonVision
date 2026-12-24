@@ -154,6 +154,7 @@ public class PersonalChallengeController {
     private String showEnrollForm(Model model, int memberNo, String month, String errorMessage) {
         model.addAttribute("joined", personalChallengeService.selectJoinedChallenges(memberNo, month));
         model.addAttribute("presetList", personalChallengeService.selectPresetList(month));
+        model.addAttribute("billedTypes", personalChallengeService.selectBilledTypes(memberNo, month));
         model.addAttribute("thisMonth", YearMonth.now().toString());
         model.addAttribute("month", month);
         model.addAttribute("errorMessage", errorMessage);
