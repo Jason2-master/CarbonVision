@@ -229,8 +229,10 @@ public class MemberRestController {
 	}
 	
 	@PutMapping("edit")
-	public String editInfo(@ModelAttribute Member m, @RequestParam(value ="originProfile", required=false) MultipartFile profile
-							,@RequestParam(value = "profileAction", defaultValue = "keep") String profileAction,HttpSession session) {
+	public String editInfo(@ModelAttribute Member m, 
+			@RequestParam(value ="originProfile", required=false) MultipartFile profile
+			,@RequestParam(value = "profileAction", defaultValue = "keep") String profileAction,
+			HttpSession session) {
 		
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		m.setMemberNo(loginUser.getMemberNo());
@@ -261,7 +263,9 @@ public class MemberRestController {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 			int ranNum = (int)(Math.random()*100000);
 			String originalFileName = profile.getOriginalFilename();
-			renameProfile = sdf.format(new Date()) + ranNum + originalFileName.substring(originalFileName.lastIndexOf("."));
+			renameProfile = 
+					sdf.format(new Date()) + ranNum 
+					+ originalFileName.substring(originalFileName.lastIndexOf("."));
 			saveFile = new File(folder,renameProfile);
 			m.setProfile(renameProfile);
 			try {
@@ -292,6 +296,7 @@ public class MemberRestController {
 		}
 	}
 	
+	// 로컬 프로필 삭제 헬퍼 (외부 카카오 URL 보호)
 	private void deleteLocalProfile(String profileName) {
 		if(profileName == null || profileName.isBlank()) {
 			return;
